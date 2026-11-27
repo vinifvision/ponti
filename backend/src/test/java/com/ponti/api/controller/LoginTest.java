@@ -84,16 +84,7 @@ class LoginTest {
             // Fluxo completo: cadastra pela API e em seguida faz login com a mesma senha
             mockMvc.perform(post("/auth/cadastro/mentor")
                             .contentType(MediaType.APPLICATION_JSON)
-                            .content(objectMapper.writeValueAsString(Map.of(
-                                    "nome", "Maria Souza",
-                                    "areaAtuacao", "Produto",
-                                    "anosExperiencia", 10,
-                                    "sobre", "Mentora de produto.",
-                                    "email", "maria@email.com",
-                                    "senha", "senhaSegura123",
-                                    "whatsapp", "81999998888",
-                                    "valorSessao", 150,
-                                    "duracaoSessaoMinutos", 60))))
+                            .content(objectMapper.writeValueAsString(AuthControllerTest.mentorValido())))
                     .andExpect(status().isCreated());
 
             login("maria@email.com", "senhaSegura123")

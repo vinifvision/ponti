@@ -4,6 +4,7 @@ import com.ponti.api.model.Tema;
 import com.ponti.api.model.Usuario;
 import com.ponti.api.model.Whatsapp;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.AssertTrue;
 import jakarta.validation.constraints.DecimalMax;
 import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.Digits;
@@ -45,7 +46,12 @@ public record CadastroMentor(
 
         // Etapa 3: como é a mentoria. Valor 0 = mentoria gratuita.
         @NotNull @DecimalMin("0") @DecimalMax("100000") @Digits(integer = 6, fraction = 2) BigDecimal valorSessao,
-        @NotNull @Min(15) @Max(240) Integer duracaoSessaoMinutos) {
+        @NotNull @Min(15) @Max(240) Integer duracaoSessaoMinutos,
+        // LGPD: aceite obrigatório dos Termos de Uso e da Política de Privacidade, com a versão que a pessoa leu
+        @NotNull(message = "é preciso aceitar os Termos de Uso e a Política de Privacidade")
+        @AssertTrue(message = "é preciso aceitar os Termos de Uso e a Política de Privacidade")
+        Boolean aceitouTermos,
+        @NotBlank @Size(max = 20) String versaoTermos) {
 
     // Normaliza antes da validação, para " Ana@Email.com " ser aceito e não duplicar "ana@email.com"
     public CadastroMentor {

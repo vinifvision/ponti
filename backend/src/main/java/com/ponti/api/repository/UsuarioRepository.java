@@ -19,6 +19,10 @@ public interface UsuarioRepository extends JpaRepository<Usuario, Long> {
     // Contas bloqueadas pelo admin (somem das buscas e recomendações, ver ContasBloqueadas)
     List<Usuario> findByBloqueadoTrue();
 
+    // Dono de um perfil (usado na exclusão de conta e no download dos dados)
+    Optional<Usuario> findByStartupId(Long startupId);
+    Optional<Usuario> findByMentorId(Long mentorId);
+
     // Usado ao excluir a conta (ver ContaService)
     void deleteByStartupId(Long startupId);
     void deleteByMentorId(Long mentorId);

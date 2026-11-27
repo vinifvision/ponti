@@ -55,6 +55,14 @@ public class Usuario {
     @JsonIgnore
     private String motivoBloqueio;
 
+    // LGPD: versão dos Termos de Uso e da Política de Privacidade aceita no cadastro, e quando.
+    // Nulos nas contas criadas antes do aceite existir (ex.: contas de demonstração).
+    @JsonIgnore
+    private String termosVersao;
+
+    @JsonIgnore
+    private Instant termosAceitosEm;
+
     @PrePersist
     void antesDeCriar() {
         if (criadoEm == null) {
@@ -70,6 +78,11 @@ public class Usuario {
         bloqueado = true;
         bloqueadoEm = agora;
         motivoBloqueio = motivo;
+    }
+
+    public void aceitarTermos(String versao, Instant agora) {
+        termosVersao = versao;
+        termosAceitosEm = agora;
     }
 
     public void desbloquear() {
@@ -113,4 +126,6 @@ public class Usuario {
     public void setCriadoEm(Instant criadoEm) { this.criadoEm = criadoEm; }
     public Instant getBloqueadoEm() { return bloqueadoEm; }
     public String getMotivoBloqueio() { return motivoBloqueio; }
+    public String getTermosVersao() { return termosVersao; }
+    public Instant getTermosAceitosEm() { return termosAceitosEm; }
 }

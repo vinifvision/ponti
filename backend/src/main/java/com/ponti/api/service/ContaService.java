@@ -1,5 +1,11 @@
 package com.ponti.api.service;
 
+import com.ponti.api.model.RegistroAuditoria;
+import com.ponti.api.model.Usuario;
+import com.ponti.api.repository.RegistroAuditoriaRepository;
+import java.time.Clock;
+import java.time.Instant;
+import java.util.Optional;
 import com.ponti.api.repository.AgendamentoRepository;
 import com.ponti.api.repository.AvaliacaoRepository;
 import com.ponti.api.repository.CertificacaoRepository;
@@ -27,6 +33,8 @@ public class ContaService {
     private final DisponibilidadeRepository disponibilidadeRepository;
     private final AvaliacaoRepository avaliacaoRepository;
     private final AcompanhamentoService acompanhamentoService;
+    private final RegistroAuditoriaRepository auditoriaRepository;
+    private final Clock relogio;
 
     public ContaService(StartupRepository startupRepository,
                         MentorRepository mentorRepository,
@@ -36,7 +44,9 @@ public class ContaService {
                         CertificacaoRepository certificacaoRepository,
                         DisponibilidadeRepository disponibilidadeRepository,
                         AvaliacaoRepository avaliacaoRepository,
-                        AcompanhamentoService acompanhamentoService) {
+                        AcompanhamentoService acompanhamentoService,
+                        RegistroAuditoriaRepository auditoriaRepository,
+                        Clock relogio) {
         this.startupRepository = startupRepository;
         this.mentorRepository = mentorRepository;
         this.usuarioRepository = usuarioRepository;
@@ -46,6 +56,14 @@ public class ContaService {
         this.disponibilidadeRepository = disponibilidadeRepository;
         this.avaliacaoRepository = avaliacaoRepository;
         this.acompanhamentoService = acompanhamentoService;
+        this.auditoriaRepository = auditoriaRepository;
+        this.relogio = relogio;
+    }
+
+    // LGPD: fica a prova de que a conta foi excluída (com o e-mail mascarado), na mesma transação da exclusão
+    private void registrarExclusao(Optional<Usuario> usuario, String descricao) {
+        usuario.ifPresent(u -> auditoriaRepository.save(
+                RegistroAuditoria.exclusaoDeConta(u, descricao, Instant.now(relogio))));
     }
 
     @Transactional
@@ -53,6 +71,7 @@ public class ContaService {
         if (!startupRepository.existsById(startupId)) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Startup não encontrada");
         }
+        registrarExclusao(usuarioRepository.findByStartupId(startupId), "Conta de startup");
         acompanhamentoService.apagarDaStartup(startupId);
         avaliacaoRepository.deleteByStartupId(startupId);
         agendamentoRepository.deleteByStartupId(startupId);
@@ -67,6 +86,7 @@ public class ContaService {
         if (!mentorRepository.existsById(mentorId)) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Mentor não encontrado(a)");
         }
+        registrarExclusao(usuarioRepository.findByMentorId(mentorId), "Conta de mentor");
         acompanhamentoService.apagarDoMentor(mentorId);
         avaliacaoRepository.deleteByMentorId(mentorId);
         agendamentoRepository.deleteByMentorId(mentorId);

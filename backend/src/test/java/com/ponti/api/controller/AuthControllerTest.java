@@ -12,6 +12,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.ponti.api.model.Mentor;
 import com.ponti.api.model.Startup;
+import com.ponti.api.model.Termos;
 import com.ponti.api.model.TipoUsuario;
 import com.ponti.api.model.Usuario;
 import com.ponti.api.repository.MentorRepository;
@@ -61,6 +62,8 @@ class AuthControllerTest {
         body.put("sobre", "Monitoramento de lavouras com sensores de baixo custo.");
         body.put("email", "contato@agrotech.com");
         body.put("senha", "senhaSegura123");
+        body.put("aceitouTermos", true);
+        body.put("versaoTermos", Termos.VERSAO_ATUAL);
         return body;
     }
 
@@ -75,6 +78,8 @@ class AuthControllerTest {
         body.put("whatsapp", "(81) 99999-8888");
         body.put("valorSessao", 150);
         body.put("duracaoSessaoMinutos", 60);
+        body.put("aceitouTermos", true);
+        body.put("versaoTermos", Termos.VERSAO_ATUAL);
         return body;
     }
 
