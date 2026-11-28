@@ -53,9 +53,7 @@ import { ATUALIZADO_EM, EMAIL_CONTATO, POLITICA_DE_PRIVACIDADE, TERMOS_DE_USO, V
 
       <nav class="mt-8 flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm">
         <a [routerLink]="outro().rota" class="text-auth-marinho underline decoration-auth-lilas underline-offset-4">Ler a {{ outro().nome }}</a>
-        <a [routerLink]="logado() ? '/configuracoes' : '/bem-vindo'" class="text-auth-marinho underline decoration-auth-lilas underline-offset-4">
-          {{ logado() ? 'Voltar para Configurações' : 'Voltar ao início' }}
-        </a>
+        <a [routerLink]="voltar().rota" class="text-auth-marinho underline decoration-auth-lilas underline-offset-4">{{ voltar().texto }}</a>
       </nav>
     </article>
   `,
@@ -79,7 +77,12 @@ export class DocumentoLegalComponent {
   readonly outro = computed(() =>
     this.ehPrivacidade ? { rota: '/termos', nome: 'Termos de Uso' } : { rota: '/privacidade', nome: 'Política de Privacidade' },
   );
-  readonly logado = computed(() => this.sessao.logado());
+  // Para onde o link de voltar leva: o admin volta ao painel dele, startup e mentor às Configurações
+  readonly voltar = computed(() => {
+    if (!this.sessao.logado()) return { rota: '/bem-vindo', texto: 'Voltar ao início' };
+    if (this.sessao.tipo() === 'ADMIN') return { rota: '/admin/painel', texto: 'Voltar ao painel' };
+    return { rota: '/configuracoes', texto: 'Voltar para Configurações' };
+  });
   readonly versao = VERSAO_TERMOS;
   readonly atualizadoEm = ATUALIZADO_EM;
   readonly email = EMAIL_CONTATO;
