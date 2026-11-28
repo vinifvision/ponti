@@ -2,6 +2,8 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
+import { AceiteTermosComponent } from '../../shared/aceite-termos/aceite-termos.component';
+import { VERSAO_TERMOS } from '../termos/termos';
 import { AuthService } from '../../auth/auth.service';
 import { mensagemDeErro } from '../../auth/mensagem-erro';
 import { SessaoService } from '../../auth/sessao.service';
@@ -28,7 +30,7 @@ import {
 @Component({
   selector: 'app-cadastro-startup',
   standalone: true,
-  imports: [AuthCabecalhoComponent, FormsModule, SeletorBuscaComponent, SeletorTemasComponent],
+  imports: [AceiteTermosComponent, AuthCabecalhoComponent, FormsModule, SeletorBuscaComponent, SeletorTemasComponent],
   templateUrl: './cadastro-startup.component.html',
 })
 export class CadastroStartupComponent {
@@ -64,6 +66,7 @@ export class CadastroStartupComponent {
   whatsapp = '';
   // A startup decide se o WhatsApp aparece para o mentor nas mentorias confirmadas (começa desmarcado)
   compartilharWhatsapp = false;
+  aceitouTermos = false;
   senha = '';
   necessidades = signal<string[]>([]);
 
@@ -127,13 +130,17 @@ export class CadastroStartupComponent {
       this.erro.set('Escolha pelo menos um tema em que a sua startup precisa de ajuda.');
       return;
     }
+    if (!this.aceitouTermos) {
+      this.erro.set('Para criar a conta, aceite os Termos de Uso e a Política de Privacidade.');
+      return;
+    }
 
     this.salvando.set(true);
     this.erro.set('');
 
     const whatsapp = this.whatsapp.trim() || undefined;
     const compartilharWhatsapp = !!whatsapp && this.compartilharWhatsapp;
-    this.auth.cadastrarStartup({ ...campos, whatsapp, compartilharWhatsapp, necessidades: this.necessidades() }).subscribe({
+    this.auth.cadastrarStartup({ ...campos, whatsapp, compartilharWhatsapp, necessidades: this.necessidades(), aceitouTermos: true, versaoTermos: VERSAO_TERMOS }).subscribe({
       // Conta criada e login feito: agora grava o nível do questionário
       next: () => {
         this.contaCriada.set(true);
