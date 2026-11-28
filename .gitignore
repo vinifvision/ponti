@@ -2,3 +2,5 @@ node_modules/
 target/
 dist/
 .angular/
+# Arquivos compactados não vão para o repositório
+*.zip
