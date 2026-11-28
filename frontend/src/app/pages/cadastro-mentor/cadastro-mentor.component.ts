@@ -2,6 +2,8 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
+import { AceiteTermosComponent } from '../../shared/aceite-termos/aceite-termos.component';
+import { VERSAO_TERMOS } from '../termos/termos';
 import { AuthService } from '../../auth/auth.service';
 import { mensagemDeErro } from '../../auth/mensagem-erro';
 import { SENHA_MAXIMA, SENHA_MINIMA, validarWhatsapp } from '../../auth/validacao-cadastro';
@@ -20,7 +22,7 @@ const ANO_ATUAL = new Date().getFullYear();
 @Component({
   selector: 'app-cadastro-mentor',
   standalone: true,
-  imports: [AuthCabecalhoComponent, FormsModule, SeletorBuscaComponent, SeletorTemasComponent],
+  imports: [AceiteTermosComponent, AuthCabecalhoComponent, FormsModule, SeletorBuscaComponent, SeletorTemasComponent],
   templateUrl: './cadastro-mentor.component.html',
 })
 export class CadastroMentorComponent {
@@ -41,6 +43,7 @@ export class CadastroMentorComponent {
   whatsapp = '';
   // A pessoa decide se o WhatsApp aparece para a startup nas mentorias confirmadas (começa desmarcado)
   compartilharWhatsapp = false;
+  aceitouTermos = false;
   senha = '';
 
   // Etapa 2: perfil profissional
@@ -124,6 +127,10 @@ export class CadastroMentorComponent {
         return;
       }
     }
+    if (!this.aceitouTermos) {
+      this.erro.set('Para criar a conta, aceite os Termos de Uso e a Política de Privacidade.');
+      return;
+    }
 
     this.salvando.set(true);
     this.erro.set('');
@@ -146,6 +153,8 @@ export class CadastroMentorComponent {
         certificacoes: this.certificacoes(),
         valorSessao: this.gratuita ? 0 : this.valorSessao!,
         duracaoSessaoMinutos: this.duracaoSessaoMinutos,
+        aceitouTermos: true,
+        versaoTermos: VERSAO_TERMOS,
       })
       .subscribe({
         next: () => this.router.navigate(['/agenda'], { queryParams: { novo: 1 } }),

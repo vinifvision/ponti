@@ -131,6 +131,10 @@
       }
     }
 
+    @if (etapa() === etapas.length - 1) {
+      <app-aceite-termos [(aceito)]="aceitouTermos" />
+    }
+
     @if (erro()) {
       <p class="text-center text-sm text-red-600" role="alert">{{ erro() }}</p>
     }

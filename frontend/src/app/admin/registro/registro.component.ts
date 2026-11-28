@@ -1,11 +1,11 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { mensagemDeErro } from '../../auth/mensagem-erro';
-import { AcaoAuditoria, Pagina, RegistroAuditoria } from '../admin.models';
+import { Pagina, RegistroAuditoria } from '../admin.models';
 import { AdminService } from '../admin.service';
-import { dataHoraDoInstante } from '../admin.utils';
+import { dataHoraDoInstante, estiloAcao } from '../admin.utils';
 
-// Registro de auditoria: tudo o que os admins fizeram, do mais recente para o mais antigo.
+// Registro de auditoria: ações dos admins (bloqueios) e ações sensíveis das contas (LGPD), do mais recente para o mais antigo.
 @Component({
   selector: 'app-registro-admin',
   standalone: true,
@@ -26,12 +26,12 @@ import { dataHoraDoInstante } from '../admin.utils';
           @for (x of r.itens; track x.id; let i = $index) {
             <li class="surgir relative" [style.animation-delay.ms]="40 * i">
               <span class="absolute -left-[31px] top-1 size-3.5 rounded-full ring-4 ring-white"
-                    [class]="x.acao === 'BLOQUEAR_USUARIO' ? 'bg-red-500' : 'bg-green-500'" aria-hidden="true"></span>
+                    [class]="estilo(x.acao).ponto" aria-hidden="true"></span>
               <p class="text-xs font-medium uppercase tracking-wide text-gray-400">{{ quando(x.criadoEm) }}</p>
               <p class="mt-1 text-gray-900">
                 <span class="mr-1 rounded-full px-2 py-0.5 text-xs font-semibold"
-                      [class]="x.acao === 'BLOQUEAR_USUARIO' ? 'bg-red-50 text-red-700' : 'bg-green-50 text-green-700'">
-                  {{ rotulo(x.acao) }}
+                      [class]="estilo(x.acao).etiqueta">
+                  {{ estilo(x.acao).rotulo }}
                 </span>
                 <strong class="font-semibold">{{ x.alvoDescricao ?? 'Conta excluída' }}</strong>
               </p>
@@ -41,7 +41,7 @@ import { dataHoraDoInstante } from '../admin.utils';
               <p class="mt-1 text-xs text-gray-500">Por {{ x.autorEmail }}</p>
             </li>
           } @empty {
-            <li class="py-8 text-gray-500">Nenhuma ação registrada ainda. Quando você bloquear ou desbloquear uma conta, ela aparece aqui.</li>
+            <li class="py-8 text-gray-500">Nenhuma ação registrada ainda. Bloqueios, aceites dos termos, downloads de dados e exclusões de conta aparecem aqui.</li>
           }
         </ol>
 
@@ -103,7 +103,5 @@ export class RegistroComponent implements OnInit {
 
   protected quando = dataHoraDoInstante;
 
-  protected rotulo(acao: AcaoAuditoria): string {
-    return { BLOQUEAR_USUARIO: 'Bloqueou', DESBLOQUEAR_USUARIO: 'Desbloqueou' }[acao];
-  }
+  protected estilo = estiloAcao;
 }

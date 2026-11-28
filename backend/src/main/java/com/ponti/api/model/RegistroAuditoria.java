@@ -48,6 +48,27 @@ public class RegistroAuditoria {
         this.criadoEm = criadoEm;
     }
 
+    // Exclusão de conta (LGPD): a conta some, mas fica a prova de que a exclusão aconteceu.
+    // Guarda só o e-mail mascarado (v***@gmail.com), para o dado pessoal não ficar depois da exclusão.
+    public static RegistroAuditoria exclusaoDeConta(Usuario usuario, String descricao, Instant agora) {
+        RegistroAuditoria registro = new RegistroAuditoria(usuario, AcaoAuditoria.EXCLUIR_CONTA, usuario.getId(),
+                descricao, null, agora);
+        registro.autorEmail = mascararEmail(usuario.getEmail());
+        return registro;
+    }
+
+    // "vinicius@gmail.com" vira "v***@gmail.com". Sem "@" (não deveria acontecer), esconde tudo.
+    public static String mascararEmail(String email) {
+        if (email == null) {
+            return null;
+        }
+        int arroba = email.indexOf('@');
+        if (arroba < 1) {
+            return "***";
+        }
+        return email.charAt(0) + "***" + email.substring(arroba);
+    }
+
     public Long getId() { return id; }
     public Long getAutorUsuarioId() { return autorUsuarioId; }
     public String getAutorEmail() { return autorEmail; }

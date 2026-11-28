@@ -31,23 +31,27 @@ public class CadastroService {
     private final CertificacaoRepository certificacaoRepository;
     private final PasswordEncoder passwordEncoder;
     private final Clock relogio;
+    private final TermosService termosService;
 
     public CadastroService(UsuarioRepository usuarioRepository,
                            StartupRepository startupRepository,
                            MentorRepository mentorRepository,
                            CertificacaoRepository certificacaoRepository,
                            PasswordEncoder passwordEncoder,
-                           Clock relogio) {
+                           Clock relogio,
+                           TermosService termosService) {
         this.usuarioRepository = usuarioRepository;
         this.startupRepository = startupRepository;
         this.mentorRepository = mentorRepository;
         this.certificacaoRepository = certificacaoRepository;
         this.passwordEncoder = passwordEncoder;
         this.relogio = relogio;
+        this.termosService = termosService;
     }
 
     @Transactional
     public Usuario cadastrarStartup(CadastroStartup dados) {
+        TermosService.exigirAceite(dados.aceitouTermos(), dados.versaoTermos());
         Usuario usuario = novoUsuario(dados.email(), dados.senha(), TipoUsuario.STARTUP);
 
         Startup startup = new Startup();
@@ -65,11 +69,12 @@ public class CadastroService {
         // estagioMaturidade fica vazio: é preenchido depois, pelo formulário de maturidade
 
         usuario.setStartupId(startupRepository.save(startup).getId());
-        return usuarioRepository.save(usuario);
+        return termosService.registrarAceite(usuario, "Cadastro de startup");
     }
 
     @Transactional
     public Usuario cadastrarMentor(CadastroMentor dados) {
+        TermosService.exigirAceite(dados.aceitouTermos(), dados.versaoTermos());
         Usuario usuario = novoUsuario(dados.email(), dados.senha(), TipoUsuario.MENTOR);
 
         Mentor mentor = new Mentor();
@@ -98,7 +103,7 @@ public class CadastroService {
         }
 
         usuario.setMentorId(mentorId);
-        return usuarioRepository.save(usuario);
+        return termosService.registrarAceite(usuario, "Cadastro de mentor");
     }
 
     private Usuario novoUsuario(String email, String senha, TipoUsuario tipo) {

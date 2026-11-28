@@ -1,6 +1,26 @@
-import { Dashboard, Etapa } from './admin.models';
+import { AcaoAuditoria, Dashboard, Etapa } from './admin.models';
 
 // Regras de texto e de conta do painel do admin, sem Angular (fáceis de testar em admin.utils.spec.ts)
+
+// Como cada ação aparece na tela Registro: nome, cor do ponto da linha do tempo e cor da etiqueta
+export interface EstiloAcao {
+  rotulo: string;
+  ponto: string;
+  etiqueta: string;
+}
+
+export const ACOES_AUDITORIA: Record<AcaoAuditoria, EstiloAcao> = {
+  BLOQUEAR_USUARIO: { rotulo: 'Bloqueou', ponto: 'bg-red-500', etiqueta: 'bg-red-50 text-red-700' },
+  DESBLOQUEAR_USUARIO: { rotulo: 'Desbloqueou', ponto: 'bg-green-500', etiqueta: 'bg-green-50 text-green-700' },
+  ACEITAR_TERMOS: { rotulo: 'Aceitou os termos', ponto: 'bg-ponti-roxo', etiqueta: 'bg-ponti-lilas/20 text-ponti-marinho' },
+  BAIXAR_DADOS: { rotulo: 'Baixou os dados', ponto: 'bg-sky-500', etiqueta: 'bg-sky-50 text-sky-700' },
+  EXCLUIR_CONTA: { rotulo: 'Excluiu a conta', ponto: 'bg-gray-400', etiqueta: 'bg-gray-100 text-gray-700' },
+};
+
+// Ação desconhecida (ex.: backend mais novo que o site) aparece com o nome técnico, sem quebrar a tela
+export function estiloAcao(acao: string): EstiloAcao {
+  return ACOES_AUDITORIA[acao as AcaoAuditoria] ?? { rotulo: acao, ponto: 'bg-gray-400', etiqueta: 'bg-gray-100 text-gray-700' };
+}
 
 export interface Variacao {
   texto: string;

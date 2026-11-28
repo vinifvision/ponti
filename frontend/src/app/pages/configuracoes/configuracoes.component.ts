@@ -1,7 +1,10 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
+import { ContaService } from '../../auth/conta.service';
+import { nomeArquivoMeusDados, salvarArquivo } from '../../shared/download.utils';
+import { EMAIL_CONTATO } from '../termos/termos';
 import { Observable } from 'rxjs';
 import { SessaoService } from '../../auth/sessao.service';
 import { mensagemDeErro } from '../../auth/mensagem-erro';
@@ -12,7 +15,7 @@ import { StartupService } from '../../startups/startup.service';
 @Component({
   selector: 'app-configuracoes',
   standalone: true,
-  imports: [FormsModule],
+  imports: [FormsModule, RouterLink],
   template: `
     <section class="max-w-3xl pb-12 pt-6">
       <h1 class="text-3xl font-medium sm:text-4xl">Configurações</h1>
@@ -35,6 +38,26 @@ import { StartupService } from '../../startups/startup.service';
           confirmada, e apenas se você autorizar em "Editar perfil". As sessões acontecem pelo link do Google Meet
           enviado pelo mentor, e do cartão guardamos só a bandeira e os 4 últimos dígitos.
         </p>
+        <p class="mt-3 text-gray-600">
+          Leia os <a routerLink="/termos" class="font-medium text-ponti-marinho underline decoration-ponti-lilas underline-offset-4">Termos de Uso</a>
+          e a <a routerLink="/privacidade" class="font-medium text-ponti-marinho underline decoration-ponti-lilas underline-offset-4">Política de Privacidade</a>.
+          Dúvidas ou pedidos sobre seus dados: <a [href]="'mailto:' + emailContato" class="font-medium text-ponti-marinho underline decoration-ponti-lilas underline-offset-4">{{ emailContato }}</a>
+        </p>
+
+        <div class="mt-5 rounded-lg bg-ponti-lilas/10 p-4">
+          <h3 class="font-medium text-ponti-marinho">Seus dados</h3>
+          <p class="mt-1 text-sm text-gray-600">Baixe um arquivo com tudo que a Ponti guarda sobre você: conta, perfil, mentorias, avaliações e acompanhamentos.</p>
+          @if (erroDownload()) {
+            <p class="mt-2 text-sm text-red-700" role="alert">{{ erroDownload() }}</p>
+          }
+          @if (baixou()) {
+            <p class="mt-2 text-sm text-green-700" role="status">Pronto! O arquivo foi salvo na sua pasta de downloads.</p>
+          }
+          <button type="button" (click)="baixarDados()" [disabled]="baixando()"
+                  class="mt-3 cursor-pointer rounded-lg bg-ponti-roxo px-5 py-2 font-medium text-white transition hover:brightness-95 disabled:cursor-default disabled:opacity-60">
+            {{ baixando() ? 'Preparando...' : 'Baixar meus dados' }}
+          </button>
+        </div>
       </div>
 
       <div class="mt-6 rounded-xl border border-red-200 bg-red-50/50 p-6">
@@ -66,12 +89,37 @@ export class ConfiguracoesComponent {
   private mentorService = inject(MentorService);
   private startupService = inject(StartupService);
   private router = inject(Router);
+  private contaService = inject(ContaService);
+
+  readonly emailContato = EMAIL_CONTATO;
+  baixando = signal(false);
+  baixou = signal(false);
+  erroDownload = signal('');
 
   email = computed(() => this.sessao.usuario()?.email ?? '');
   tipo = computed(() => (this.sessao.tipo() === 'MENTOR' ? 'Mentor' : 'Startup'));
   confirmacao = '';
   excluindo = signal(false);
   erro = signal('');
+
+  // LGPD: baixa o arquivo com todos os dados da conta (o download fica no registro de auditoria)
+  baixarDados() {
+    if (this.baixando()) return;
+    this.baixando.set(true);
+    this.baixou.set(false);
+    this.erroDownload.set('');
+    this.contaService.baixarMeusDados().subscribe({
+      next: (arquivo) => {
+        salvarArquivo(arquivo, nomeArquivoMeusDados());
+        this.baixando.set(false);
+        this.baixou.set(true);
+      },
+      error: () => {
+        this.baixando.set(false);
+        this.erroDownload.set('Não foi possível baixar seus dados agora. Tente de novo em instantes.');
+      },
+    });
+  }
 
   sair() {
     this.sessao.sair();

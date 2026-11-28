@@ -22,7 +22,13 @@ export interface UsuarioAdmin {
   ultimoAcessoEm: string | null;
 }
 
-export type AcaoAuditoria = 'BLOQUEAR_USUARIO' | 'DESBLOQUEAR_USUARIO';
+export type AcaoAuditoria =
+  | 'BLOQUEAR_USUARIO'
+  | 'DESBLOQUEAR_USUARIO'
+  // LGPD: ações da própria pessoa
+  | 'ACEITAR_TERMOS'
+  | 'BAIXAR_DADOS'
+  | 'EXCLUIR_CONTA';
 
 export interface RegistroAuditoria {
   id: number;

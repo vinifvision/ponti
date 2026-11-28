@@ -2,6 +2,7 @@ package com.ponti.api.dto;
 
 import com.ponti.api.model.TipoUsuario;
 import com.ponti.api.model.Usuario;
+import com.ponti.api.service.TermosService;
 
 // Dados públicos do usuário (cadastro, login e /auth/me): o id do perfil (startupId ou mentorId)
 // e o nome da startup ou do mentor, para o front mostrar quem está logado.
@@ -12,7 +13,9 @@ public record UsuarioResumo(
         TipoUsuario tipo,
         Long startupId,
         Long mentorId,
-        String nome) {
+        String nome,
+        // LGPD: true = ainda não aceitou a versão atual dos termos (o site pede o aceite antes de liberar o uso)
+        boolean termosPendentes) {
 
     public static UsuarioResumo de(Usuario usuario, String nome) {
         return new UsuarioResumo(
@@ -21,6 +24,7 @@ public record UsuarioResumo(
                 usuario.getTipo(),
                 usuario.getStartupId(),
                 usuario.getMentorId(),
-                nome);
+                nome,
+                TermosService.pendente(usuario));
     }
 }

@@ -20,6 +20,8 @@ import { EditarPerfilComponent } from './pages/editar-perfil/editar-perfil.compo
 import { sairSemSalvarGuard } from './shared/sair-sem-salvar.guard';
 import { ConfiguracoesComponent } from './pages/configuracoes/configuracoes.component';
 
+import { DocumentoLegalComponent } from './pages/termos/documento-legal.component';
+
 export const routes: Routes = [
   // Primeira tela ao abrir o site
   { path: '', pathMatch: 'full', redirectTo: 'bem-vindo' },
@@ -36,6 +38,9 @@ export const routes: Routes = [
       { path: 'cadastro/startup', component: CadastroStartupComponent, title: 'Cadastro de Startup | Ponti' },
       { path: 'cadastro/mentor', component: CadastroMentorComponent, title: 'Cadastro de Mentor | Ponti' },
       // TEMPORÁRIO: tela ainda não desenhada
+      // LGPD: textos abertos a qualquer pessoa (também linkados no cadastro e em Configurações)
+      { path: 'termos', component: DocumentoLegalComponent, data: { documento: 'termos' }, title: 'Termos de Uso | Ponti' },
+      { path: 'privacidade', component: DocumentoLegalComponent, data: { documento: 'privacidade' }, title: 'Política de Privacidade | Ponti' },
       { path: 'recuperar-senha', component: EmBreveComponent, data: { titulo: 'Recuperar senha' }, title: 'Recuperar senha | Ponti' },
     ],
   },

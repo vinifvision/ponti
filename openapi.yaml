@@ -17,7 +17,7 @@ info:
     `PONTI_ADMIN_EMAIL` e `PONTI_ADMIN_SENHA` (não existe senha no código). Só ela usa as rotas
     `/admin`; startups e mentores recebem 403 nelas, e o admin recebe 403 nas outras.
     Contas bloqueadas pelo admin não entram (403 no login) e o token que tinham deixa de valer (401).
-  version: 1.3.0
+  version: 1.4.0
 servers:
   - url: http://localhost:8080
     description: Servidor local
@@ -36,6 +36,8 @@ tags:
       a startup escolhe um horário livre e paga (pagamento SIMULADO), e o mentor confirma
       com o link do Google Meet ou recusa.
   - name: Auth
+  - name: Conta
+    description: Dados da própria conta (LGPD)
   - name: Admin
     description: >
       Área do administrador: dashboard (funil, prova do match, oferta x demanda, saúde dos
@@ -894,6 +896,47 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/UsuarioResumo"
+  /conta/meus-dados:
+    get:
+      tags: [Conta]
+      summary: "Baixar meus dados (LGPD): tudo que a Ponti guarda sobre a pessoa logada"
+      description: >-
+        Devolve um arquivo JSON (Content-Disposition attachment, Cache-Control no-store) com conta, perfil,
+        contato privado, certificações, agenda, convites, mentorias, avaliações, acompanhamentos e o histórico
+        da conta. Não inclui o hash da senha, o e-mail do admin nem o caminho interno dos anexos.
+        Cada download fica no registro de auditoria (BAIXAR_DADOS).
+      security:
+        - bearerAuth: []
+      responses:
+        "401": { $ref: "#/components/responses/SemLogin" }
+        "403":
+          description: Admin (não tem perfil) ou conta bloqueada
+        "200":
+          description: Arquivo ponti-meus-dados.json
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MeusDados"
+  /conta/aceite-termos:
+    post:
+      tags: [Conta]
+      summary: "Aceite pendente dos termos (conta antiga ou termos que mudaram de versão)"
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [versaoTermos]
+              properties:
+                versaoTermos: { type: string, maxLength: 20, example: "1.0" }
+      responses:
+        "204": { description: "Aceite gravado (ou já existia para a versão atual)" }
+        "400": { description: "Versão diferente da atual" }
+        "401": { $ref: "#/components/responses/SemLogin" }
+        "403": { description: "Admin (não tem perfil)" }
   /acompanhamentos:
     get:
       tags: [Acompanhamentos]
@@ -1713,8 +1756,10 @@ components:
     CadastroStartup:
       type: object
       description: O nível de maturidade não entra no cadastro; é definido depois, em outro formulário.
-      required: [nome, areaAtuacao, sobre, email, senha]
+      required: [nome, areaAtuacao, sobre, email, senha, aceitouTermos, versaoTermos]
       properties:
+        aceitouTermos: { type: boolean, description: "LGPD: precisa ser true (aceite dos Termos de Uso e da Política de Privacidade)", example: true }
+        versaoTermos: { type: string, maxLength: 20, description: "Versão dos termos que a pessoa leu; precisa ser a atual", example: "1.0" }
         necessidades:
           type: array
           maxItems: 3
@@ -1751,8 +1796,10 @@ components:
         site: { type: string, maxLength: 500 }
     CadastroMentor:
       type: object
-      required: [nome, areaAtuacao, anosExperiencia, sobre, email, senha, valorSessao, duracaoSessaoMinutos]
+      required: [nome, areaAtuacao, anosExperiencia, sobre, email, senha, valorSessao, duracaoSessaoMinutos, aceitouTermos, versaoTermos]
       properties:
+        aceitouTermos: { type: boolean, description: "LGPD: precisa ser true (aceite dos Termos de Uso e da Política de Privacidade)", example: true }
+        versaoTermos: { type: string, maxLength: 20, description: "Versão dos termos que a pessoa leu; precisa ser a atual", example: "1.0" }
         temas:
           type: array
           maxItems: 5
@@ -1811,6 +1858,9 @@ components:
     UsuarioResumo:
       type: object
       properties:
+        termosPendentes:
+          type: boolean
+          description: "LGPD: true se a startup ou o mentor ainda não aceitou a versão atual dos termos (o site pede o aceite)"
         id:
           type: integer
           format: int64
@@ -2033,11 +2083,46 @@ components:
         id: { type: integer, format: int64 }
         autorUsuarioId: { type: integer, format: int64 }
         autorEmail: { type: string }
-        acao: { type: string, enum: [BLOQUEAR_USUARIO, DESBLOQUEAR_USUARIO] }
+        acao: { type: string, enum: [BLOQUEAR_USUARIO, DESBLOQUEAR_USUARIO, ACEITAR_TERMOS, BAIXAR_DADOS, EXCLUIR_CONTA] }
         alvoUsuarioId: { type: integer, format: int64, nullable: true }
         alvoDescricao: { type: string, nullable: true, example: "VetNorte (vetnorte@exemplo.com)" }
         motivo: { type: string, nullable: true }
         criadoEm: { type: string, format: date-time }
+    MeusDados:
+      type: object
+      properties:
+        geradoEm: { type: string, format: date-time }
+        sobre: { type: string }
+        conta:
+          type: object
+          properties:
+            id: { type: integer, format: int64 }
+            email: { type: string }
+            tipo: { type: string, enum: [STARTUP, MENTOR] }
+            criadoEm: { type: string, format: date-time, nullable: true }
+            ultimoAcessoEm: { type: string, format: date-time, nullable: true }
+            termosVersao: { type: string, nullable: true, example: "1.0" }
+            termosAceitosEm: { type: string, format: date-time, nullable: true }
+        perfil: { type: object, description: "Perfil completo da startup ou do mentor" }
+        contato:
+          type: object
+          properties:
+            whatsapp: { type: string, nullable: true }
+            compartilharWhatsapp: { type: boolean }
+        certificacoes: { type: array, items: { type: object } }
+        disponibilidade: { type: array, items: { type: object }, description: "Só para mentor" }
+        convites: { type: array, items: { type: object } }
+        agendamentos: { type: array, items: { type: object } }
+        avaliacoes: { type: array, items: { type: object } }
+        acompanhamentos: { type: array, items: { type: object }, description: "Com metas, atividades, entregas, comentários e anexos (nome e tamanho)" }
+        historico:
+          type: array
+          items:
+            type: object
+            properties:
+              acao: { type: string }
+              motivo: { type: string, nullable: true }
+              criadoEm: { type: string, format: date-time }
     PaginaAuditoria:
       type: object
       properties:

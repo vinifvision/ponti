@@ -1,5 +1,26 @@
 import { Dashboard } from './admin.models';
-import { decisoes, iniciais, juntar, largura, ultimosDias, variacao } from './admin.utils';
+import { ACOES_AUDITORIA, decisoes, estiloAcao, iniciais, juntar, largura, ultimosDias, variacao } from './admin.utils';
+
+describe('estiloAcao', () => {
+  it('toda ação do registro tem nome e cores', () => {
+    for (const estilo of Object.values(ACOES_AUDITORIA)) {
+      expect(estilo.rotulo).toBeTruthy();
+      expect(estilo.ponto).toMatch(/^bg-/);
+      expect(estilo.etiqueta).toContain('text-');
+    }
+    expect(Object.keys(ACOES_AUDITORIA).length).toBe(5);
+  });
+
+  it('mostra as ações da LGPD com nomes em português', () => {
+    expect(estiloAcao('ACEITAR_TERMOS').rotulo).toBe('Aceitou os termos');
+    expect(estiloAcao('BAIXAR_DADOS').rotulo).toBe('Baixou os dados');
+    expect(estiloAcao('EXCLUIR_CONTA').rotulo).toBe('Excluiu a conta');
+  });
+
+  it('ação desconhecida não quebra a tela', () => {
+    expect(estiloAcao('NOVA_ACAO').rotulo).toBe('NOVA_ACAO');
+  });
+});
 
 describe('variacao', () => {
   it('mostra a porcentagem de mudança em relação ao período anterior', () => {

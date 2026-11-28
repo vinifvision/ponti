@@ -10,6 +10,8 @@ export interface UsuarioLogado {
   startupId: number | null;
   mentorId: number | null;
   nome: string | null;
+  // LGPD: true = ainda não aceitou a versão atual dos termos (aparece a janela de aceite)
+  termosPendentes?: boolean;
 }
 
 // Resposta do backend em POST /auth/login
@@ -47,6 +49,14 @@ export class SessaoService {
       localStorage.setItem(CHAVE, JSON.stringify(dados));
     } catch {
       // Sem localStorage (ex.: modo privado): a sessão vale só até recarregar a página.
+    }
+  }
+
+  // Depois do aceite pendente dos termos: tira a pendência da sessão salva
+  marcarTermosAceitos() {
+    const dados = this.dados();
+    if (dados) {
+      this.entrar({ ...dados, usuario: { ...dados.usuario, termosPendentes: false } });
     }
   }
 
