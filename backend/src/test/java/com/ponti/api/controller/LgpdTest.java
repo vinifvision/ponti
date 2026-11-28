@@ -1,13 +1,26 @@
 package com.ponti.api.controller;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.hasItems;
+import static org.hamcrest.Matchers.hasSize;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.ponti.api.model.AcaoAuditoria;
+import com.ponti.api.model.Agendamento;
+import com.ponti.api.model.Startup;
+import com.ponti.api.model.StatusAgendamento;
+import com.ponti.api.model.StatusPagamento;
+import com.ponti.api.repository.AgendamentoRepository;
+import com.ponti.api.repository.StartupRepository;
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
 import com.ponti.api.model.RegistroAuditoria;
 import com.ponti.api.model.Termos;
 import com.ponti.api.model.Usuario;
@@ -36,6 +49,8 @@ class LgpdTest {
     @Autowired ObjectMapper objectMapper;
     @Autowired UsuarioRepository usuarioRepository;
     @Autowired RegistroAuditoriaRepository auditoriaRepository;
+    @Autowired AgendamentoRepository agendamentoRepository;
+    @Autowired StartupRepository startupRepository;
 
     ResultActions enviar(String rota, Map<String, Object> body) throws Exception {
         return mockMvc.perform(post(rota).contentType(MediaType.APPLICATION_JSON)
@@ -172,6 +187,92 @@ class LgpdTest {
 
             assertThat(usuarioRepository.findById(usuario.getId())).isPresent();
             assertThat(registros(usuario.getId(), AcaoAuditoria.EXCLUIR_CONTA)).isEmpty();
+        }
+    }
+
+    @Nested
+    class BaixarMeusDados {
+
+        Usuario cadastrar(String rota, Map<String, Object> body, String email) throws Exception {
+            enviar(rota, body).andExpect(status().isCreated());
+            return usuarioRepository.findByEmail(email).orElseThrow();
+        }
+
+        void agendar(Long startupId, Long mentorId) {
+            Agendamento a = new Agendamento();
+            a.setStartupId(startupId);
+            a.setMentorId(mentorId);
+            a.setInicio(LocalDateTime.now().plusDays(3));
+            a.setFim(LocalDateTime.now().plusDays(3).plusHours(1));
+            a.setValor(BigDecimal.ZERO);
+            a.setStatus(StatusAgendamento.PENDENTE);
+            a.setStatusPagamento(StatusPagamento.GRATUITA);
+            agendamentoRepository.save(a);
+        }
+
+        @Test
+        void startupBaixaOsPropriosDadosComAceiteEHistorico() throws Exception {
+            Usuario usuario = cadastrar("/auth/cadastro/startup", AuthControllerTest.startupValida(), "contato@agrotech.com");
+
+            mockMvc.perform(get("/conta/meus-dados").with(Login.comoStartup(usuario.getStartupId())))
+                    .andExpect(status().isOk())
+                    .andExpect(header().string("Content-Disposition", containsString("ponti-meus-dados.json")))
+                    .andExpect(header().string("Cache-Control", containsString("no-store")))
+                    .andExpect(jsonPath("$.conta.email").value("contato@agrotech.com"))
+                    .andExpect(jsonPath("$.conta.tipo").value("STARTUP"))
+                    .andExpect(jsonPath("$.conta.termosVersao").value(Termos.VERSAO_ATUAL))
+                    .andExpect(jsonPath("$.conta.senhaHash").doesNotExist())
+                    .andExpect(jsonPath("$.perfil.id").value(usuario.getStartupId()))
+                    .andExpect(jsonPath("$.perfil.nome").value("AgroTech Recife"))
+                    .andExpect(jsonPath("$.contato.compartilharWhatsapp").value(false))
+                    .andExpect(jsonPath("$.historico[*].acao", hasItems("ACEITAR_TERMOS", "BAIXAR_DADOS")))
+                    .andExpect(jsonPath("$.historico[0].autorEmail").doesNotExist());
+
+            assertThat(registros(usuario.getId(), AcaoAuditoria.BAIXAR_DADOS)).hasSize(1);
+        }
+
+        @Test
+        void mentorBaixaOsDadosComOWhatsappPrivado() throws Exception {
+            Usuario usuario = cadastrar("/auth/cadastro/mentor", AuthControllerTest.mentorValido(), "maria@email.com");
+
+            mockMvc.perform(get("/conta/meus-dados").with(Login.comoMentor(usuario.getMentorId())))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.conta.tipo").value("MENTOR"))
+                    .andExpect(jsonPath("$.perfil.nome").value("Maria Souza"))
+                    .andExpect(jsonPath("$.contato.whatsapp").value("5581999998888"));
+        }
+
+        @Test
+        void arquivoTrazSoAsMentoriasDaPropriaPessoa() throws Exception {
+            Usuario startup = cadastrar("/auth/cadastro/startup", AuthControllerTest.startupValida(), "contato@agrotech.com");
+            Usuario mentor = cadastrar("/auth/cadastro/mentor", AuthControllerTest.mentorValido(), "maria@email.com");
+            Startup outra = new Startup();
+            outra.setNome("Outra Startup");
+            Long outraId = startupRepository.save(outra).getId();
+
+            agendar(startup.getStartupId(), mentor.getMentorId());
+            agendar(outraId, mentor.getMentorId());
+
+            mockMvc.perform(get("/conta/meus-dados").with(Login.comoStartup(startup.getStartupId())))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.agendamentos", hasSize(1)))
+                    .andExpect(jsonPath("$.agendamentos[0].startupId").value(startup.getStartupId()));
+
+            // O mentor participou das duas
+            mockMvc.perform(get("/conta/meus-dados").with(Login.comoMentor(mentor.getMentorId())))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.agendamentos", hasSize(2)));
+        }
+
+        @Test
+        void adminNaoTemDadosDePerfilParaBaixar() throws Exception {
+            mockMvc.perform(get("/conta/meus-dados").with(Login.comoAdmin(1L)))
+                    .andExpect(status().isForbidden());
+        }
+
+        @Test
+        void semLoginNaoBaixaNada() throws Exception {
+            mockMvc.perform(get("/conta/meus-dados")).andExpect(status().isUnauthorized());
         }
     }
 

@@ -16,7 +16,7 @@ public class LoginService {
 
     private static final String CREDENCIAIS_INVALIDAS = "E-mail ou senha inválidos";
     public static final String CONTA_BLOQUEADA =
-            "Sua conta está bloqueada. Se achar que é um engano, fale com a equipe da Ponti.";
+            "Sua conta está bloqueada. Se achar que é um engano, ou para pedir seus dados, escreva para ponti.mentorias@gmail.com.";
 
     private final UsuarioRepository usuarioRepository;
     private final PasswordEncoder passwordEncoder;
