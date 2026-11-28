@@ -1,9 +1,5 @@
 package com.ponti.api.service;
 
-import com.ponti.api.model.AcaoAuditoria;
-import com.ponti.api.model.RegistroAuditoria;
-import com.ponti.api.model.Termos;
-import com.ponti.api.repository.RegistroAuditoriaRepository;
 import com.ponti.api.dto.CadastroMentor;
 import com.ponti.api.dto.CadastroStartup;
 import com.ponti.api.dto.NovaCertificacao;
@@ -35,7 +31,7 @@ public class CadastroService {
     private final CertificacaoRepository certificacaoRepository;
     private final PasswordEncoder passwordEncoder;
     private final Clock relogio;
-    private final RegistroAuditoriaRepository auditoriaRepository;
+    private final TermosService termosService;
 
     public CadastroService(UsuarioRepository usuarioRepository,
                            StartupRepository startupRepository,
@@ -43,19 +39,19 @@ public class CadastroService {
                            CertificacaoRepository certificacaoRepository,
                            PasswordEncoder passwordEncoder,
                            Clock relogio,
-                           RegistroAuditoriaRepository auditoriaRepository) {
+                           TermosService termosService) {
         this.usuarioRepository = usuarioRepository;
         this.startupRepository = startupRepository;
         this.mentorRepository = mentorRepository;
         this.certificacaoRepository = certificacaoRepository;
         this.passwordEncoder = passwordEncoder;
         this.relogio = relogio;
-        this.auditoriaRepository = auditoriaRepository;
+        this.termosService = termosService;
     }
 
     @Transactional
     public Usuario cadastrarStartup(CadastroStartup dados) {
-        exigirAceite(dados.aceitouTermos(), dados.versaoTermos());
+        TermosService.exigirAceite(dados.aceitouTermos(), dados.versaoTermos());
         Usuario usuario = novoUsuario(dados.email(), dados.senha(), TipoUsuario.STARTUP);
 
         Startup startup = new Startup();
@@ -73,12 +69,12 @@ public class CadastroService {
         // estagioMaturidade fica vazio: é preenchido depois, pelo formulário de maturidade
 
         usuario.setStartupId(startupRepository.save(startup).getId());
-        return salvarComAceite(usuario, "Cadastro de startup");
+        return termosService.registrarAceite(usuario, "Cadastro de startup");
     }
 
     @Transactional
     public Usuario cadastrarMentor(CadastroMentor dados) {
-        exigirAceite(dados.aceitouTermos(), dados.versaoTermos());
+        TermosService.exigirAceite(dados.aceitouTermos(), dados.versaoTermos());
         Usuario usuario = novoUsuario(dados.email(), dados.senha(), TipoUsuario.MENTOR);
 
         Mentor mentor = new Mentor();
@@ -107,30 +103,7 @@ public class CadastroService {
         }
 
         usuario.setMentorId(mentorId);
-        return salvarComAceite(usuario, "Cadastro de mentor");
-    }
-
-    // LGPD: o cadastro só passa com o aceite da versão atual dos Termos de Uso e da Política de Privacidade.
-    // Se o texto mudou enquanto a pessoa preenchia o formulário, ela precisa ler e aceitar de novo.
-    private static void exigirAceite(Boolean aceitou, String versao) {
-        if (!Boolean.TRUE.equals(aceitou)) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
-                    "É preciso aceitar os Termos de Uso e a Política de Privacidade");
-        }
-        if (!Termos.VERSAO_ATUAL.equals(versao)) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
-                    "Os Termos de Uso mudaram. Recarregue a página e aceite a versão atual.");
-        }
-    }
-
-    // Grava a conta com a data e a versão do aceite, e deixa o aceite no registro de auditoria
-    private Usuario salvarComAceite(Usuario usuario, String descricao) {
-        Instant agora = Instant.now(relogio);
-        usuario.aceitarTermos(Termos.VERSAO_ATUAL, agora);
-        Usuario salvo = usuarioRepository.save(usuario);
-        auditoriaRepository.save(new RegistroAuditoria(salvo, AcaoAuditoria.ACEITAR_TERMOS, salvo.getId(), descricao,
-                "Termos de Uso e Política de Privacidade, versão " + Termos.VERSAO_ATUAL, agora));
-        return salvo;
+        return termosService.registrarAceite(usuario, "Cadastro de mentor");
     }
 
     private Usuario novoUsuario(String email, String senha, TipoUsuario tipo) {

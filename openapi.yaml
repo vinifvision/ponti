@@ -917,6 +917,26 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/MeusDados"
+  /conta/aceite-termos:
+    post:
+      tags: [Conta]
+      summary: "Aceite pendente dos termos (conta antiga ou termos que mudaram de versão)"
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [versaoTermos]
+              properties:
+                versaoTermos: { type: string, maxLength: 20, example: "1.0" }
+      responses:
+        "204": { description: "Aceite gravado (ou já existia para a versão atual)" }
+        "400": { description: "Versão diferente da atual" }
+        "401": { $ref: "#/components/responses/SemLogin" }
+        "403": { description: "Admin (não tem perfil)" }
   /acompanhamentos:
     get:
       tags: [Acompanhamentos]
@@ -1838,6 +1858,9 @@ components:
     UsuarioResumo:
       type: object
       properties:
+        termosPendentes:
+          type: boolean
+          description: "LGPD: true se a startup ou o mentor ainda não aceitou a versão atual dos termos (o site pede o aceite)"
         id:
           type: integer
           format: int64

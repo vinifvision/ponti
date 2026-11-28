@@ -23,6 +23,9 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import com.ponti.api.model.RegistroAuditoria;
 import com.ponti.api.model.Termos;
+import com.ponti.api.model.TipoUsuario;
+import com.ponti.api.dto.UsuarioResumo;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import com.ponti.api.model.Usuario;
 import com.ponti.api.repository.RegistroAuditoriaRepository;
 import com.ponti.api.repository.UsuarioRepository;
@@ -51,6 +54,7 @@ class LgpdTest {
     @Autowired RegistroAuditoriaRepository auditoriaRepository;
     @Autowired AgendamentoRepository agendamentoRepository;
     @Autowired StartupRepository startupRepository;
+    @Autowired PasswordEncoder passwordEncoder;
 
     ResultActions enviar(String rota, Map<String, Object> body) throws Exception {
         return mockMvc.perform(post(rota).contentType(MediaType.APPLICATION_JSON)
@@ -273,6 +277,97 @@ class LgpdTest {
         @Test
         void semLoginNaoBaixaNada() throws Exception {
             mockMvc.perform(get("/conta/meus-dados")).andExpect(status().isUnauthorized());
+        }
+    }
+
+    @Nested
+    class AceitePendente {
+
+        // Conta criada antes do aceite existir (como as contas de demonstração)
+        Usuario contaAntiga() {
+            Startup s = new Startup();
+            s.setNome("Startup Antiga");
+            Long startupId = startupRepository.save(s).getId();
+            Usuario u = new Usuario();
+            u.setEmail("antiga@teste.com");
+            u.setSenhaHash(passwordEncoder.encode("senhaSegura123"));
+            u.setTipo(TipoUsuario.STARTUP);
+            u.setStartupId(startupId);
+            return usuarioRepository.save(u);
+        }
+
+        ResultActions login() throws Exception {
+            return enviar("/auth/login", Map.of("email", "antiga@teste.com", "senha", "senhaSegura123"));
+        }
+
+        ResultActions aceitar(Long startupId, String versao) throws Exception {
+            return mockMvc.perform(post("/conta/aceite-termos").with(Login.comoStartup(startupId))
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content(objectMapper.writeValueAsString(Map.of("versaoTermos", versao))));
+        }
+
+        @Test
+        void contaSemAceiteFicaPendenteNoLogin() throws Exception {
+            contaAntiga();
+            login().andExpect(status().isOk()).andExpect(jsonPath("$.usuario.termosPendentes").value(true));
+        }
+
+        @Test
+        void aceiteResolveAPendenciaEFicaNaAuditoria() throws Exception {
+            Usuario u = contaAntiga();
+
+            aceitar(u.getStartupId(), Termos.VERSAO_ATUAL).andExpect(status().isNoContent());
+
+            Usuario depois = usuarioRepository.findById(u.getId()).orElseThrow();
+            assertThat(depois.getTermosVersao()).isEqualTo(Termos.VERSAO_ATUAL);
+            assertThat(depois.getTermosAceitosEm()).isNotNull();
+            assertThat(registros(u.getId(), AcaoAuditoria.ACEITAR_TERMOS)).hasSize(1);
+            login().andExpect(jsonPath("$.usuario.termosPendentes").value(false));
+        }
+
+        @Test
+        void aceitarDeNovoNaoDuplicaORegistro() throws Exception {
+            Usuario u = contaAntiga();
+            aceitar(u.getStartupId(), Termos.VERSAO_ATUAL).andExpect(status().isNoContent());
+            aceitar(u.getStartupId(), Termos.VERSAO_ATUAL).andExpect(status().isNoContent());
+
+            assertThat(registros(u.getId(), AcaoAuditoria.ACEITAR_TERMOS)).hasSize(1);
+        }
+
+        @Test
+        void versaoAntigaNaoResolveAPendencia() throws Exception {
+            Usuario u = contaAntiga();
+            aceitar(u.getStartupId(), "0.9").andExpect(status().isBadRequest());
+
+            assertThat(usuarioRepository.findById(u.getId()).orElseThrow().getTermosVersao()).isNull();
+        }
+
+        @Test
+        void cadastroNovoNaoFicaPendente() throws Exception {
+            enviar("/auth/cadastro/startup", AuthControllerTest.startupValida())
+                    .andExpect(status().isCreated())
+                    .andExpect(jsonPath("$.termosPendentes").value(false));
+        }
+
+        @Test
+        void adminNuncaFicaPendente() {
+            Usuario admin = new Usuario();
+            admin.setTipo(TipoUsuario.ADMIN);
+            assertThat(UsuarioResumo.de(admin, "Administrador").termosPendentes()).isFalse();
+        }
+
+        @Test
+        void adminNaoUsaARotaDeAceite() throws Exception {
+            mockMvc.perform(post("/conta/aceite-termos").with(Login.comoAdmin(1L))
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(objectMapper.writeValueAsString(Map.of("versaoTermos", Termos.VERSAO_ATUAL))))
+                    .andExpect(status().isForbidden());
+        }
+
+        @Test
+        void semLoginNaoAceita() throws Exception {
+            enviar("/conta/aceite-termos", Map.of("versaoTermos", Termos.VERSAO_ATUAL))
+                    .andExpect(status().isUnauthorized());
         }
     }
 
