@@ -5,6 +5,10 @@ import jakarta.validation.constraints.NotNull;
 import java.time.Instant;
 
 @Entity
+// Só pode existir um convite por par startup + mentor, seja qual for o sentido.
+// A regra fica no banco para barrar até dois pedidos chegando ao mesmo tempo.
+@Table(uniqueConstraints = @UniqueConstraint(name = "uk_convite_startup_mentor",
+        columnNames = {"startup_id", "mentor_id"}))
 public class Convite {
 
     @Id
@@ -12,9 +16,11 @@ public class Convite {
     private Long id;
 
     @NotNull
+    @Column(name = "startup_id")
     private Long startupId;
 
     @NotNull
+    @Column(name = "mentor_id")
     private Long mentorId;
 
     @Enumerated(EnumType.STRING)
