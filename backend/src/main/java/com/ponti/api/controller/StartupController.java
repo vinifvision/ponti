@@ -3,6 +3,8 @@ package com.ponti.api.controller;
 import com.ponti.api.dto.AtualizacaoStartup;
 import com.ponti.api.dto.ContatoPrivado;
 import com.ponti.api.dto.NovaCertificacao;
+import com.ponti.api.dto.QuestionarioMaturidade;
+import com.ponti.api.dto.ResultadoMaturidade;
 import com.ponti.api.dto.StartupRecomendada;
 import com.ponti.api.model.Certificacao;
 import com.ponti.api.model.Startup;
@@ -13,6 +15,7 @@ import com.ponti.api.seguranca.UsuarioLogado;
 import com.ponti.api.service.ContaService;
 import com.ponti.api.service.ContasBloqueadas;
 import com.ponti.api.service.MatchService;
+import com.ponti.api.service.MaturidadeService;
 import jakarta.validation.Valid;
 import java.util.List;
 import org.springframework.http.HttpStatus;
@@ -29,11 +32,13 @@ public class StartupController {
     private final Acesso acesso;
     private final MatchService matchService;
     private final ContasBloqueadas contasBloqueadas;
+    private final MaturidadeService maturidadeService;
 
     public StartupController(StartupRepository repository, CertificacaoRepository certificacaoRepository,
                              ContaService contaService, Acesso acesso, MatchService matchService,
-                             ContasBloqueadas contasBloqueadas) {
+                             ContasBloqueadas contasBloqueadas, MaturidadeService maturidadeService) {
         this.contasBloqueadas = contasBloqueadas;
+        this.maturidadeService = maturidadeService;
         this.repository = repository;
         this.certificacaoRepository = certificacaoRepository;
         this.contaService = contaService;
@@ -120,7 +125,25 @@ public class StartupController {
         // O WhatsApp e a autorização não vêm no JSON (@JsonIgnore); sem isto o PUT os apagaria
         body.setWhatsapp(atual.getWhatsapp());
         body.setCompartilharWhatsapp(atual.isCompartilharWhatsapp());
+        // Nível e provas são só leitura no JSON (chegam vazios); só mudam pelo questionário
+        body.setEstagioMaturidade(atual.getEstagioMaturidade());
+        body.setLinkPrototipo(atual.getLinkPrototipo());
+        body.setOndeTestou(atual.getOndeTestou());
+        body.setUsuariosAtivos(atual.getUsuariosAtivos());
+        body.setFaixaFaturamento(atual.getFaixaFaturamento());
         return repository.save(body);
+    }
+
+    // Questionário de maturidade: a startup manda as respostas e as provas, e o servidor calcula o nível.
+    // Só a própria startup responde o dela. Sem a prova de um nível alto, o nível para no anterior.
+    @PutMapping("/{id}/maturidade")
+    public ResultadoMaturidade responderMaturidade(@PathVariable Long id,
+                                                   @Valid @RequestBody QuestionarioMaturidade questionario) {
+        acesso.exigirStartup(id);
+        Startup s = buscar(id);
+        ResultadoMaturidade resultado = maturidadeService.aplicar(s, questionario);
+        repository.save(s);
+        return resultado;
     }
 
     // UPDATE parcial: só os campos enviados mudam (usado pela tela "Meu perfil")
@@ -138,7 +161,6 @@ public class StartupController {
         if (dados.estado() != null) s.setEstado(texto(dados.estado().toUpperCase()));
         if (dados.site() != null) s.setSite(texto(dados.site()));
         if (dados.necessidades() != null) s.setNecessidades(dados.necessidades());
-        if (dados.estagioMaturidade() != null) s.setEstagioMaturidade(dados.estagioMaturidade());
         if (dados.whatsapp() != null) s.setWhatsapp(texto(dados.whatsapp()));
         if (dados.compartilharWhatsapp() != null) s.setCompartilharWhatsapp(dados.compartilharWhatsapp());
         if (dados.orcamentoSessao() != null) s.setOrcamentoSessao(dados.orcamentoSessao());

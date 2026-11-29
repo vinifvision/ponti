@@ -1,6 +1,7 @@
 package com.ponti.api.model;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
@@ -55,9 +56,36 @@ public class Startup {
     @Column(name = "tema")
     private Set<Tema> necessidades = new LinkedHashSet<>();
 
-    // Escala de maturidade (inspirada no TRL): 1 a 9
+    // Escala de maturidade (inspirada no TRL): 1 a 9.
+    // Só leitura no JSON: quem calcula é o servidor, pelo questionário (PUT /startups/{id}/maturidade).
+    // Um estagioMaturidade enviado no PUT ou no PATCH do perfil é ignorado.
+    @JsonProperty(access = JsonProperty.Access.READ_ONLY)
     @Min(1) @Max(9)
     private Integer estagioMaturidade;
+
+    // Provas dos níveis altos do questionário (também só leitura no JSON).
+    // Aparecem no perfil para o mentor conferir. Ficam vazias se a startup não alcançou o nível.
+    // Nível 6: link do protótipo ou MVP
+    @JsonProperty(access = JsonProperty.Access.READ_ONLY)
+    @Size(max = 500)
+    @Column(length = 500)
+    private String linkPrototipo;
+
+    // Nível 7: onde e com quem a solução foi testada
+    @JsonProperty(access = JsonProperty.Access.READ_ONLY)
+    @Size(max = 300)
+    @Column(length = 300)
+    private String ondeTestou;
+
+    // Nível 8: quantos usuários usam a solução hoje
+    @JsonProperty(access = JsonProperty.Access.READ_ONLY)
+    private Integer usuariosAtivos;
+
+    // Nível 9: faixa de faturamento mensal (nunca um valor exato)
+    @JsonProperty(access = JsonProperty.Access.READ_ONLY)
+    @Enumerated(EnumType.STRING)
+    @Column(length = 20)
+    private FaixaFaturamento faixaFaturamento;
 
     // Quanto a startup pretende investir por sessão (opcional). Gravado como texto (ex.: "ATE_100").
     @Enumerated(EnumType.STRING)
@@ -95,6 +123,14 @@ public class Startup {
     public void setNecessidades(Set<Tema> necessidades) { this.necessidades = necessidades == null ? new LinkedHashSet<>() : new LinkedHashSet<>(necessidades); }
     public Integer getEstagioMaturidade() { return estagioMaturidade; }
     public void setEstagioMaturidade(Integer estagioMaturidade) { this.estagioMaturidade = estagioMaturidade; }
+    public String getLinkPrototipo() { return linkPrototipo; }
+    public void setLinkPrototipo(String linkPrototipo) { this.linkPrototipo = linkPrototipo; }
+    public String getOndeTestou() { return ondeTestou; }
+    public void setOndeTestou(String ondeTestou) { this.ondeTestou = ondeTestou; }
+    public Integer getUsuariosAtivos() { return usuariosAtivos; }
+    public void setUsuariosAtivos(Integer usuariosAtivos) { this.usuariosAtivos = usuariosAtivos; }
+    public FaixaFaturamento getFaixaFaturamento() { return faixaFaturamento; }
+    public void setFaixaFaturamento(FaixaFaturamento faixaFaturamento) { this.faixaFaturamento = faixaFaturamento; }
     public OrcamentoSessao getOrcamentoSessao() { return orcamentoSessao; }
     public void setOrcamentoSessao(OrcamentoSessao orcamentoSessao) { this.orcamentoSessao = orcamentoSessao; }
 }

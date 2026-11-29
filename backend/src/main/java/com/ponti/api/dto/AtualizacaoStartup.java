@@ -3,14 +3,13 @@ package com.ponti.api.dto;
 import com.ponti.api.model.OrcamentoSessao;
 import com.ponti.api.model.Tema;
 import com.ponti.api.model.Whatsapp;
-import jakarta.validation.constraints.Max;
-import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 import java.util.Set;
 
 // Corpo de PATCH /startups/{id}: só os campos enviados mudam; os que ficam de fora continuam iguais.
 // Texto vazio ("") apaga o campo.
+// O nível de maturidade não entra aqui: ele só muda pelo questionário (PUT /startups/{id}/maturidade).
 public record AtualizacaoStartup(
         @Size(min = 2, max = 120) String nome,
         @Size(max = 2000) String descricao,
@@ -21,7 +20,6 @@ public record AtualizacaoStartup(
         @Size(max = 120) String cidade,
         @Size(max = 2) String estado,
         @Size(max = 500) String site,
-        @Min(1) @Max(9) Integer estagioMaturidade,
         // Lista vazia apaga; ausente mantém
         @Size(max = 3) Set<Tema> necessidades,
         // Opcional para a startup: "" apaga o número
