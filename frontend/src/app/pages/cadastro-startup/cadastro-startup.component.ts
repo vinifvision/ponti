@@ -11,6 +11,7 @@ import { SENHA_MINIMA, validarConta, validarWhatsapp } from '../../auth/validaca
 import { AuthCabecalhoComponent } from '../../layout/auth-layout/auth-cabecalho.component';
 import { StartupService } from '../../startups/startup.service';
 import { SETORES } from '../../shared/areas-atuacao';
+import { OPCOES_ORCAMENTO, OrcamentoSessao } from '../../models';
 import { SeletorBuscaComponent } from '../../shared/seletor-busca/seletor-busca.component';
 import { SeletorTemasComponent } from '../../shared/seletor-temas/seletor-temas.component';
 import {
@@ -69,6 +70,9 @@ export class CadastroStartupComponent {
   aceitouTermos = false;
   senha = '';
   necessidades = signal<string[]>([]);
+  // Investimento pretendido por sessão (opcional): '' = não informou
+  orcamentoSessao: OrcamentoSessao | '' = '';
+  readonly opcoesOrcamento = OPCOES_ORCAMENTO;
 
   // Fica true quando a conta já foi criada mas o nível ainda não foi gravado (ex.: a rede caiu).
   // Assim, tentar de novo só regrava o nível, em vez de tentar criar a conta outra vez.
@@ -140,7 +144,7 @@ export class CadastroStartupComponent {
 
     const whatsapp = this.whatsapp.trim() || undefined;
     const compartilharWhatsapp = !!whatsapp && this.compartilharWhatsapp;
-    this.auth.cadastrarStartup({ ...campos, whatsapp, compartilharWhatsapp, necessidades: this.necessidades(), aceitouTermos: true, versaoTermos: VERSAO_TERMOS }).subscribe({
+    this.auth.cadastrarStartup({ ...campos, whatsapp, compartilharWhatsapp, necessidades: this.necessidades(), orcamentoSessao: this.orcamentoSessao || undefined, aceitouTermos: true, versaoTermos: VERSAO_TERMOS }).subscribe({
       // Conta criada e login feito: agora grava o nível do questionário
       next: () => {
         this.contaCriada.set(true);

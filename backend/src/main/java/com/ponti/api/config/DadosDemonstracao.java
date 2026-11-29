@@ -7,6 +7,7 @@ import com.ponti.api.model.Convite;
 import com.ponti.api.model.Disponibilidade;
 import com.ponti.api.model.Mentor;
 import com.ponti.api.model.MetodoPagamento;
+import com.ponti.api.model.OrcamentoSessao;
 import com.ponti.api.model.StatusAgendamento;
 import com.ponti.api.model.StatusConvite;
 import com.ponti.api.model.StatusPagamento;
@@ -222,6 +223,12 @@ public class DadosDemonstracao implements CommandLineRunner {
         startupRepository.save(s);
     }
 
+    private void orcamento(String chave, OrcamentoSessao faixa) {
+        Startup s = startups.get(chave);
+        s.setOrcamentoSessao(faixa);
+        startupRepository.save(s);
+    }
+
     private void criarStartups() {
         startup("agrosense", "AgroSense",
                 "Sensores de umidade de solo de baixo custo com alertas por WhatsApp para pequenos produtores do Vale do São Francisco.",
@@ -237,6 +244,13 @@ public class DadosDemonstracao implements CommandLineRunner {
                 "Impacto social", "Recife", "PE", 1);
         startups.get("mareslimpas").setFotoUrl("/demo/startups/mareslimpas.svg");
         startupRepository.save(startups.get("mareslimpas"));
+        // Orçamento por sessão (investimento pretendido), variado para o selo e o filtro aparecerem
+        orcamento("agrosense", OrcamentoSessao.ATE_100);
+        orcamento("edutrilha", OrcamentoSessao.ATE_100);
+        orcamento("finfacil", OrcamentoSessao.DE_100_A_250);
+        orcamento("mareslimpas", OrcamentoSessao.ACIMA_DE_250);
+        // PetCare é a conta de teste principal: com orçamento médio, a lista de mentores mostra os dois selos
+        if (startups.containsKey("petcare")) orcamento("petcare", OrcamentoSessao.DE_100_A_250);
     }
 
     // ---------------------------------------------------------------- histórico

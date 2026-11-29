@@ -1,3 +1,12 @@
+// Quanto a startup pretende investir por sessão de mentoria (investimento pretendido)
+export type OrcamentoSessao = 'ATE_100' | 'DE_100_A_250' | 'ACIMA_DE_250';
+
+export const OPCOES_ORCAMENTO: { valor: OrcamentoSessao; rotulo: string }[] = [
+  { valor: 'ATE_100', rotulo: 'Até R$ 100 por sessão' },
+  { valor: 'DE_100_A_250', rotulo: 'De R$ 100 a R$ 250 por sessão' },
+  { valor: 'ACIMA_DE_250', rotulo: 'Acima de R$ 250 por sessão' },
+];
+
 export interface Startup {
   id?: number;
   nome: string;
@@ -14,6 +23,7 @@ export interface Startup {
   estagioMaturidade?: number | null;
   // Temas em que a startup precisa de ajuda (códigos de GET /temas)
   necessidades?: string[];
+  orcamentoSessao?: OrcamentoSessao | null;
   // Só nas listas "recomendadas" do mentor: compatibilidade (0 a 100) e o porquê
   compatibilidade?: number;
   motivos?: string[];
@@ -71,6 +81,8 @@ export interface Mentor {
   // Só na lista "recomendados" da startup: compatibilidade (0 a 100) e o porquê
   compatibilidade?: number;
   motivos?: string[];
+  // Só na lista "recomendados": o valor da sessão cabe no orçamento da startup (null = ela não informou)
+  cabeNoOrcamento?: boolean | null;
   anosExperiencia?: number | null;
   valorSessao?: number | null;
   duracaoSessaoMinutos?: number | null;

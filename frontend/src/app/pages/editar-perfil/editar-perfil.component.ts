@@ -8,7 +8,7 @@ import { SessaoService } from '../../auth/sessao.service';
 import { mensagemDeErro } from '../../auth/mensagem-erro';
 import { validarWhatsapp } from '../../auth/validacao-cadastro';
 import { MentorService } from '../../mentores/mentor.service';
-import { ContatoPrivado, Mentor, Startup } from '../../models';
+import { ContatoPrivado, Mentor, Startup, OPCOES_ORCAMENTO } from '../../models';
 import { NOMES_NIVEIS } from '../../shared/maturidade';
 import { StartupService } from '../../startups/startup.service';
 import { iniciais } from '../../shared/texto.utils';
@@ -53,6 +53,7 @@ export class EditarPerfilComponent implements OnInit, ProtegeSaida {
   // Temas escolhidos (mentor: em que ajuda; startup: do que precisa)
   temasMentor = signal<string[]>([]);
   necessidadesStartup = signal<string[]>([]);
+  readonly opcoesOrcamento = OPCOES_ORCAMENTO;
   // Contato privado: vem de GET .../contato (o perfil público não traz o WhatsApp)
   whatsapp = '';
   compartilharWhatsapp = false;
@@ -86,7 +87,8 @@ export class EditarPerfilComponent implements OnInit, ProtegeSaida {
     } else if (startupId !== null) {
       forkJoin([this.startupService.buscar(startupId), this.startupService.contato(startupId)]).subscribe({
         next: ([s, contato]) => {
-          this.startup = { ...s };
+          // null (e não undefined) para o select mostrar "Não informado" nas contas sem orçamento
+          this.startup = { ...s, orcamentoSessao: s.orcamentoSessao ?? null };
           this.preencherContato(contato);
           this.suportaLinkedin.set('linkedinUrl' in s);
           this.necessidadesStartup.set([...(s.necessidades ?? [])]);
@@ -161,6 +163,8 @@ export class EditarPerfilComponent implements OnInit, ProtegeSaida {
             estagioMaturidade: this.startup.estagioMaturidade ?? undefined,
             ...(this.suportaLinkedin() ? { linkedinUrl: this.startup.linkedinUrl ?? '' } : {}),
             necessidades: this.necessidadesStartup(),
+            // Sem faixa escolhida, pede para apagar (o PATCH não diferencia "ausente" de null)
+            ...(this.startup.orcamentoSessao ? { orcamentoSessao: this.startup.orcamentoSessao } : { removerOrcamento: true }),
             ...contato,
           });
 

@@ -1,5 +1,6 @@
 package com.ponti.api.dto;
 
+import com.ponti.api.model.OrcamentoSessao;
 import com.ponti.api.model.Tema;
 import com.ponti.api.model.Usuario;
 import com.ponti.api.model.Whatsapp;
@@ -34,6 +35,8 @@ public record CadastroStartup(
         Boolean compartilharWhatsapp,
         // Temas em que a startup precisa de ajuda (até 3); alimentam o match com os mentores
         @Size(max = 3) Set<Tema> necessidades,
+        // Quanto pretende investir por sessão (opcional)
+        OrcamentoSessao orcamentoSessao,
         // LGPD: aceite obrigatório dos Termos de Uso e da Política de Privacidade, com a versão que a pessoa leu
         @NotNull(message = "é preciso aceitar os Termos de Uso e a Política de Privacidade")
         @AssertTrue(message = "é preciso aceitar os Termos de Uso e a Política de Privacidade")

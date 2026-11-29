@@ -84,7 +84,10 @@ public class MatchService {
                     Resultado r = matches.get(id);
                     List<String> motivos = new ArrayList<>(r.motivos());
                     motivos.addAll(c.nota().motivos());
-                    return new MentorRecomendado(mentores.get(id), r.pontos(), motivos);
+                    MentorResposta mentor = mentores.get(id);
+                    Boolean cabe = startup.getOrcamentoSessao() == null ? null
+                            : startup.getOrcamentoSessao().comporta(mentor.valorSessao());
+                    return new MentorRecomendado(mentor, r.pontos(), motivos, cabe);
                 })
                 .toList();
     }
