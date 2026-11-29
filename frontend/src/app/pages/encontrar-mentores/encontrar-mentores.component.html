@@ -35,6 +35,22 @@
     <app-filtro-select rotulo="Ordenar" placeholder="Mais compatíveis" [opcoes]="opcoesOrdenacao" [(valor)]="ordenacao" />
   </div>
 
+  @if (temOrcamento()) {
+    <button
+      type="button"
+      role="switch"
+      [attr.aria-checked]="soNoOrcamento()"
+      (click)="alternarOrcamento()"
+      class="mt-4 inline-flex cursor-pointer items-center gap-3 rounded-full border px-4 py-2 text-base transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ponti-roxo"
+      [class]="soNoOrcamento() ? 'border-ponti-roxo bg-ponti-lilas/30 text-ponti-marinho' : 'border-gray-300 bg-white text-gray-700 hover:border-ponti-roxo'"
+    >
+      <span class="relative h-5 w-9 shrink-0 rounded-full transition-colors duration-200" [class]="soNoOrcamento() ? 'bg-ponti-roxo' : 'bg-gray-300'" aria-hidden="true">
+        <span class="absolute top-0.5 size-4 rounded-full bg-white shadow transition-all duration-200" [class]="soNoOrcamento() ? 'left-[1.125rem]' : 'left-0.5'"></span>
+      </span>
+      Só os que cabem no meu orçamento
+    </button>
+  }
+
 
   <div class="mt-8">
     @if (carregando()) {

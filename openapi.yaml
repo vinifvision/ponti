@@ -17,7 +17,7 @@ info:
     `PONTI_ADMIN_EMAIL` e `PONTI_ADMIN_SENHA` (não existe senha no código). Só ela usa as rotas
     `/admin`; startups e mentores recebem 403 nelas, e o admin recebe 403 nas outras.
     Contas bloqueadas pelo admin não entram (403 no login) e o token que tinham deixa de valer (401).
-  version: 1.4.0
+  version: 1.5.0
 servers:
   - url: http://localhost:8080
     description: Servidor local
@@ -1386,6 +1386,16 @@ components:
           type: array
           items: { type: string }
           example: ["Ajuda com Validação de ideia e Pitch e captação (2 de 3 temas que você precisa)", "Conhece o setor PetTech"]
+        cabeNoOrcamento:
+          type: boolean
+          nullable: true
+          description: "O valor da sessão do mentor cabe no orçamento da startup. Ausente quando a startup não informou o orçamento. Não muda a compatibilidade."
+          example: true
+    OrcamentoSessao:
+      type: string
+      enum: [ATE_100, DE_100_A_250, ACIMA_DE_250]
+      description: "Quanto a startup pretende investir por sessão de mentoria (investimento pretendido): até R$ 100, de R$ 100 a R$ 250 ou acima de R$ 250."
+      example: DE_100_A_250
     StartupRecomendada:
       type: object
       properties:
@@ -1476,6 +1486,9 @@ components:
           maximum: 9
           description: Escala de maturidade inspirada no TRL (1 a 9).
           example: 3
+        orcamentoSessao:
+          allOf: [{ $ref: "#/components/schemas/OrcamentoSessao" }]
+          nullable: true
     Mentor:
       type: object
       required: [nome]
@@ -1573,6 +1586,8 @@ components:
         estado: { type: string, maxLength: 2 }
         site: { type: string, maxLength: 500 }
         estagioMaturidade: { type: integer, minimum: 1, maximum: 9 }
+        orcamentoSessao: { $ref: "#/components/schemas/OrcamentoSessao" }
+        removerOrcamento: { type: boolean, description: "true apaga a faixa de orçamento escolhida" }
     Certificacao:
       type: object
       required: [titulo]
@@ -1765,6 +1780,7 @@ components:
           maxItems: 3
           items: { $ref: "#/components/schemas/Tema" }
           description: "Temas em que a startup precisa de ajuda (escolha de 1 a 3 na tela de cadastro)."
+        orcamentoSessao: { $ref: "#/components/schemas/OrcamentoSessao" }
         nome:
           type: string
           maxLength: 255

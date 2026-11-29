@@ -2,7 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable, switchMap, tap } from 'rxjs';
 import { API_URL } from '../api.config';
-import { Certificacao } from '../models';
+import { Certificacao, OrcamentoSessao } from '../models';
 import { VERSAO_TERMOS } from '../pages/termos/termos';
 import { DadosSessao, SessaoService } from './sessao.service';
 
@@ -20,6 +20,8 @@ export interface CadastroStartup {
   compartilharWhatsapp?: boolean;
   // Temas em que a startup precisa de ajuda (1 a 3)
   necessidades?: string[];
+  // Quanto pretende investir por sessão (opcional)
+  orcamentoSessao?: OrcamentoSessao;
   // LGPD: aceite obrigatório dos termos, com a versão que a pessoa leu
   aceitouTermos: boolean;
   versaoTermos: string;

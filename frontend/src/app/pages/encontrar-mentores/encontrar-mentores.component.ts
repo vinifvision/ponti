@@ -41,6 +41,9 @@ export class EncontrarMentoresComponent implements OnInit {
   experiencia = this.busca.experiencia;
   faixaPreco = this.busca.faixaPreco;
   ordenacao = this.busca.ordenacaoMentores;
+  // Filtro "Só os que cabem no meu orçamento" (aparece só se a startup informou o orçamento)
+  soNoOrcamento = signal(false);
+  temOrcamento = computed(() => this.mentores().some((m) => m.cabeNoOrcamento != null));
   selecionadoId = signal<number | undefined>(undefined);
   focoId = signal<number | undefined>(undefined);
 
@@ -60,7 +63,8 @@ export class EncontrarMentoresComponent implements OnInit {
       const passaArea = !area || separarLista(m.ecossistemas).some((e) => e.toLowerCase() === area);
       const passaExperiencia = atendeFaixaExperiencia(m.anosExperiencia, this.experiencia());
       const passaPreco = atendeFaixaPreco(m.valorSessao, this.faixaPreco());
-      return passaBusca && passaArea && passaExperiencia && passaPreco;
+      const passaOrcamento = !this.soNoOrcamento() || m.cabeNoOrcamento === true;
+      return passaBusca && passaArea && passaExperiencia && passaPreco && passaOrcamento;
     });
 
     switch (this.ordenacao()) {
@@ -95,6 +99,10 @@ export class EncontrarMentoresComponent implements OnInit {
         this.carregando.set(false);
       },
     });
+  }
+
+  alternarOrcamento() {
+    this.soNoOrcamento.update((v) => !v);
   }
 
   selecionar(mentor: Mentor) {

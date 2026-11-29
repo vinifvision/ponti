@@ -66,6 +66,7 @@ public class CadastroService {
         startup.setWhatsapp(dados.whatsapp());
         startup.setCompartilharWhatsapp(dados.compartilharWhatsapp());
         startup.setNecessidades(dados.necessidades());
+        startup.setOrcamentoSessao(dados.orcamentoSessao());
         // estagioMaturidade fica vazio: é preenchido depois, pelo formulário de maturidade
 
         usuario.setStartupId(startupRepository.save(startup).getId());

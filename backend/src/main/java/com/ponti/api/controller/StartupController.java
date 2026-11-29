@@ -141,6 +141,8 @@ public class StartupController {
         if (dados.estagioMaturidade() != null) s.setEstagioMaturidade(dados.estagioMaturidade());
         if (dados.whatsapp() != null) s.setWhatsapp(texto(dados.whatsapp()));
         if (dados.compartilharWhatsapp() != null) s.setCompartilharWhatsapp(dados.compartilharWhatsapp());
+        if (dados.orcamentoSessao() != null) s.setOrcamentoSessao(dados.orcamentoSessao());
+        if (Boolean.TRUE.equals(dados.removerOrcamento())) s.setOrcamentoSessao(null);
         return repository.save(s);
     }
 

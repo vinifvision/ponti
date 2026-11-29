@@ -154,9 +154,19 @@
               <span class="text-sm font-medium text-gray-700">Estágio de maturidade</span>
               <select name="estagio" [(ngModel)]="startup.estagioMaturidade" class="campo">
                 @for (n of niveis; track n.nivel) {
-                  <option [ngValue]="n.nivel">Nível {{ n.nivel }} · {{ n.nome }}</option>
+                  <option [ngValue]="n.nivel">Nível {{ n.nivel }}: {{ n.nome }}</option>
                 }
               </select>
+            </label>
+            <label class="grid gap-1 sm:col-span-2">
+              <span class="text-sm font-medium text-gray-700">Investimento pretendido por sessão</span>
+              <select name="orcamentoSessao" [(ngModel)]="startup.orcamentoSessao" class="campo">
+                <option [ngValue]="null">Não informado</option>
+                @for (o of opcoesOrcamento; track o.valor) {
+                  <option [ngValue]="o.valor">{{ o.rotulo }}</option>
+                }
+              </select>
+              <span class="text-xs text-gray-500">Usamos para mostrar quais mentores cabem no seu orçamento.</span>
             </label>
             <label class="grid gap-1">
               <span class="text-sm font-medium text-gray-700">Cidade</span>

@@ -1,5 +1,6 @@
 package com.ponti.api.dto;
 
+import com.ponti.api.model.OrcamentoSessao;
 import com.ponti.api.model.Tema;
 import com.ponti.api.model.Whatsapp;
 import jakarta.validation.constraints.Max;
@@ -26,7 +27,11 @@ public record AtualizacaoStartup(
         // Opcional para a startup: "" apaga o número
         @Pattern(regexp = "(" + Whatsapp.FORMATO + ")?", message = "WhatsApp inválido: informe DDD + número")
         String whatsapp,
-        Boolean compartilharWhatsapp) {
+        Boolean compartilharWhatsapp,
+        // Quanto pretende investir por sessão; ausente mantém
+        OrcamentoSessao orcamentoSessao,
+        // true apaga a faixa escolhida (o JSON não diferencia "ausente" de null)
+        Boolean removerOrcamento) {
 
     public AtualizacaoStartup {
         if (whatsapp != null) whatsapp = whatsapp.isBlank() ? "" : Whatsapp.normalizar(whatsapp);

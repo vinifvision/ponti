@@ -28,7 +28,8 @@ export class StartupService extends CrudService<Startup> {
   }
 
   // PATCH: muda só os campos enviados (tela "Meu perfil"). O WhatsApp vai junto, mas nunca volta na resposta.
-  atualizarParcial(id: number, campos: Partial<Startup> & ContatoParcial): Observable<Startup> {
+  // removerOrcamento: true apaga a faixa de orçamento (o backend não diferencia "ausente" de null)
+  atualizarParcial(id: number, campos: Partial<Startup> & ContatoParcial & { removerOrcamento?: boolean }): Observable<Startup> {
     return this.http.patch<Startup>(`${this.url}/${id}`, campos);
   }
 

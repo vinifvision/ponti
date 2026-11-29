@@ -59,6 +59,11 @@ public class Startup {
     @Min(1) @Max(9)
     private Integer estagioMaturidade;
 
+    // Quanto a startup pretende investir por sessão (opcional). Gravado como texto (ex.: "ATE_100").
+    @Enumerated(EnumType.STRING)
+    @Column(length = 20)
+    private OrcamentoSessao orcamentoSessao;
+
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
     public String getNome() { return nome; }
@@ -90,4 +95,6 @@ public class Startup {
     public void setNecessidades(Set<Tema> necessidades) { this.necessidades = necessidades == null ? new LinkedHashSet<>() : new LinkedHashSet<>(necessidades); }
     public Integer getEstagioMaturidade() { return estagioMaturidade; }
     public void setEstagioMaturidade(Integer estagioMaturidade) { this.estagioMaturidade = estagioMaturidade; }
+    public OrcamentoSessao getOrcamentoSessao() { return orcamentoSessao; }
+    public void setOrcamentoSessao(OrcamentoSessao orcamentoSessao) { this.orcamentoSessao = orcamentoSessao; }
 }

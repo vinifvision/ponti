@@ -14,8 +14,17 @@ export class MentorService extends CrudService<Mentor> {
   // O backend devolve { mentor, compatibilidade, motivos }; aqui vira um Mentor com esses dois campos a mais.
   recomendados(): Observable<Mentor[]> {
     return this.http
-      .get<{ mentor: Mentor; compatibilidade: number; motivos: string[] }[]>(`${this.url}/recomendados`)
-      .pipe(map((lista) => lista.map((r) => ({ ...r.mentor, compatibilidade: r.compatibilidade, motivos: r.motivos }))));
+      .get<{ mentor: Mentor; compatibilidade: number; motivos: string[]; cabeNoOrcamento?: boolean | null }[]>(`${this.url}/recomendados`)
+      .pipe(
+        map((lista) =>
+          lista.map((r) => ({
+            ...r.mentor,
+            compatibilidade: r.compatibilidade,
+            motivos: r.motivos,
+            cabeNoOrcamento: r.cabeNoOrcamento ?? null,
+          })),
+        ),
+      );
   }
 
   // GET /mentores/{id}/certificacoes -> seção "Experiência" do perfil
