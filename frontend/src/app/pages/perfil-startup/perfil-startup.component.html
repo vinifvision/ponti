@@ -43,7 +43,7 @@
             <app-icone nome="grafico" [tamanho]="20" />
             <span class="sr-only">Maturidade:</span>
             @if (nivel(); as n) {
-              Nível {{ n }} de {{ nivelMaximo }} · {{ nomeNivel() }}
+              Nível {{ n }} de {{ nivelMaximo }}: {{ nomeNivel() }}
             } @else {
               Maturidade ainda não informada
             }
@@ -97,6 +97,40 @@
         @if (ehMentor() && !proprio()) {
           <app-compatibilidade class="mt-8 block" [pontos]="c.pontos" [motivos]="c.motivos" />
         }
+      }
+
+      <!-- Provas de maturidade (níveis 6 a 9), para o mentor conferir -->
+      @if (temProvas()) {
+        <h2 class="mt-10 text-2xl font-medium">Provas de maturidade</h2>
+        <p class="mt-1 text-sm text-gray-500">Informadas pela própria startup no questionário de maturidade.</p>
+        <dl class="mt-4 grid gap-4 rounded-lg border border-gray-200 p-5 sm:grid-cols-2">
+          @if (linkPrototipo(); as link) {
+            <div class="min-w-0">
+              <dt class="text-sm text-gray-500">Protótipo ou MVP</dt>
+              <dd>
+                <a [href]="link" target="_blank" rel="noopener noreferrer" class="break-all font-medium text-ponti-roxo hover:underline">{{ link }}</a>
+              </dd>
+            </div>
+          }
+          @if (s.ondeTestou) {
+            <div class="min-w-0">
+              <dt class="text-sm text-gray-500">Onde e com quem testou</dt>
+              <dd class="text-gray-900">{{ s.ondeTestou }}</dd>
+            </div>
+          }
+          @if (s.usuariosAtivos) {
+            <div>
+              <dt class="text-sm text-gray-500">Usuários hoje</dt>
+              <dd class="text-gray-900">{{ s.usuariosAtivos }}</dd>
+            </div>
+          }
+          @if (s.faixaFaturamento) {
+            <div>
+              <dt class="text-sm text-gray-500">Faturamento</dt>
+              <dd class="text-gray-900">{{ rotulosFaturamento[s.faixaFaturamento] }}</dd>
+            </div>
+          }
+        </dl>
       }
 
       <!-- Startup Pitch -->

@@ -16,6 +16,7 @@ import { MinhaAgendaComponent } from './pages/minha-agenda/minha-agenda.componen
 import { EncontrarMentoresComponent } from './pages/encontrar-mentores/encontrar-mentores.component';
 import { EmBreveComponent } from './pages/em-breve/em-breve.component';
 import { MeuPerfilComponent } from './pages/meu-perfil/meu-perfil.component';
+import { RefazerMaturidadeComponent } from './pages/refazer-maturidade/refazer-maturidade.component';
 import { EditarPerfilComponent } from './pages/editar-perfil/editar-perfil.component';
 import { sairSemSalvarGuard } from './shared/sair-sem-salvar.guard';
 import { ConfiguracoesComponent } from './pages/configuracoes/configuracoes.component';
@@ -84,6 +85,7 @@ export const routes: Routes = [
       { path: 'startups/:id/perfil', component: PerfilStartupComponent, title: 'Perfil da startup | Ponti' },
       // /perfil mostra o próprio perfil; o botão "Editar perfil" leva para /perfil/editar
       { path: 'perfil', component: MeuPerfilComponent, title: 'Meu perfil | Ponti' },
+      { path: 'perfil/maturidade', component: RefazerMaturidadeComponent, canActivate: [tipoGuard('STARTUP')], title: 'Questionário de maturidade | Ponti' },
       { path: 'perfil/editar', component: EditarPerfilComponent, canDeactivate: [sairSemSalvarGuard], title: 'Editar perfil | Ponti' },
       { path: 'configuracoes', component: ConfiguracoesComponent, title: 'Configurações | Ponti' },
     ],

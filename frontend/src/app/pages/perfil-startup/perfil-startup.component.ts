@@ -13,6 +13,7 @@ import { lerCompatibilidadeDaNavegacao } from '../../shared/compatibilidade/comp
 import { TemasChipsComponent } from '../../shared/temas-chips/temas-chips.component';
 import { IconeComponent } from '../../shared/icone/icone.component';
 import { NIVEL_MAXIMO, nomeDoNivel } from '../../shared/maturidade.utils';
+import { ROTULOS_FATURAMENTO } from '../../shared/maturidade';
 import { formatarPeriodo, idVideoYoutube, linkSeguro } from '../../shared/mentoria.utils';
 import { blocosDeTexto, iniciais } from '../../shared/texto.utils';
 import { StartupService } from '../../startups/startup.service';
@@ -47,6 +48,7 @@ export class PerfilStartupComponent implements OnInit {
   enviando = signal(false);
 
   readonly nivelMaximo = NIVEL_MAXIMO;
+  readonly rotulosFaturamento = ROTULOS_FATURAMENTO;
   readonly formatarPeriodo = formatarPeriodo;
   readonly compat = lerCompatibilidadeDaNavegacao();
   ehMentor = computed(() => this.sessao.mentorId() !== null);
@@ -58,6 +60,12 @@ export class PerfilStartupComponent implements OnInit {
   iniciais = computed(() => iniciais(this.startup()?.nome ?? ''));
   nivel = computed(() => this.startup()?.estagioMaturidade ?? null);
   nomeNivel = computed(() => nomeDoNivel(this.nivel()));
+  // Provas do questionário (níveis 6 a 9). O link só vira link se for http(s).
+  linkPrototipo = computed(() => linkSeguro(this.startup()?.linkPrototipo));
+  temProvas = computed(() => {
+    const s = this.startup();
+    return !!(this.linkPrototipo() || s?.ondeTestou || s?.usuariosAtivos || s?.faixaFaturamento);
+  });
   linkedin = computed(() => linkSeguro(this.startup()?.linkedinUrl));
 
   descricao = computed(() => this.startup()?.descricao?.trim() ?? '');

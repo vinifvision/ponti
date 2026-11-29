@@ -9,7 +9,7 @@ import { mensagemDeErro } from '../../auth/mensagem-erro';
 import { validarWhatsapp } from '../../auth/validacao-cadastro';
 import { MentorService } from '../../mentores/mentor.service';
 import { ContatoPrivado, Mentor, Startup, OPCOES_ORCAMENTO } from '../../models';
-import { NOMES_NIVEIS } from '../../shared/maturidade';
+import { NIVEL_MAXIMO, nomeDoNivel } from '../../shared/maturidade.utils';
 import { StartupService } from '../../startups/startup.service';
 import { iniciais } from '../../shared/texto.utils';
 import { formatarWhatsapp } from '../../shared/whatsapp.utils';
@@ -38,7 +38,9 @@ export class EditarPerfilComponent implements OnInit, ProtegeSaida {
   private perfilLogado = inject(PerfilLogadoService);
   private saida = viewChild.required(DialogoConfirmacaoComponent);
 
-  readonly niveis = Object.entries(NOMES_NIVEIS).map(([n, nome]) => ({ nivel: Number(n), nome }));
+  // O nível de maturidade é só leitura aqui: muda pelo questionário (/perfil/maturidade)
+  readonly nivelMaximo = NIVEL_MAXIMO;
+  readonly nomeDoNivel = nomeDoNivel;
   readonly duracoes = [30, 45, 60, 90, 120];
 
   ehMentor = computed(() => this.sessao.mentorId() !== null);
@@ -160,7 +162,6 @@ export class EditarPerfilComponent implements OnInit, ProtegeSaida {
             estado: this.startup.estado ?? '',
             site: this.startup.site ?? '',
             videoPitchUrl: this.startup.videoPitchUrl ?? '',
-            estagioMaturidade: this.startup.estagioMaturidade ?? undefined,
             ...(this.suportaLinkedin() ? { linkedinUrl: this.startup.linkedinUrl ?? '' } : {}),
             necessidades: this.necessidadesStartup(),
             // Sem faixa escolhida, pede para apagar (o PATCH não diferencia "ausente" de null)

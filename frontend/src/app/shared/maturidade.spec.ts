@@ -49,7 +49,7 @@ describe('descrição da maturidade', () => {
   });
 
   it('mostra o nível e o nome', () => {
-    expect(descreverMaturidade(4)).toBe('Nível 4 de 9 · Prova de conceito pronta');
+    expect(descreverMaturidade(4)).toBe('Nível 4 de 9: Prova de conceito pronta');
     expect(nomeDoNivel(1)).toBe('Ideia inicial');
   });
 });

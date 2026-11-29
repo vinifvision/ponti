@@ -1,7 +1,7 @@
 import { Component, computed, output, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { FaixaFaturamento, RespostasMaturidade } from '../../models';
-import { OPCOES_FATURAMENTO, PERGUNTAS_MATURIDADE, PROVAS_MATURIDADE, calcularNivel } from '../maturidade';
+import { NIVEL_MAXIMO, OPCOES_FATURAMENTO, PERGUNTAS_MATURIDADE, PROVAS_MATURIDADE, calcularNivel } from '../maturidade';
 
 const LINK_VALIDO = /^https?:\/\/\S+$/;
 
@@ -19,6 +19,8 @@ export class QuestionarioMaturidadeComponent {
   concluido = output<RespostasMaturidade>();
 
   readonly perguntas = PERGUNTAS_MATURIDADE;
+  // O topo mostra só "Nível X de 9" (o número da pergunta confundia, porque começa no nível 2)
+  readonly nivelMaximo = NIVEL_MAXIMO;
   readonly opcoesFaturamento = OPCOES_FATURAMENTO;
 
   // Respostas dadas até agora, na ordem das perguntas
