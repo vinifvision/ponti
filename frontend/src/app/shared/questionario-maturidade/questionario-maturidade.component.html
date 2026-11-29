@@ -1,0 +1,132 @@
+<h1 class="mt-12 text-center text-3xl font-semibold text-auth-marinho">
+  Em que nível de maturidade está a sua startup?
+</h1>
+<p class="mt-2 text-center text-xl">Responda uma pergunta por vez</p>
+
+<div class="mt-10 w-full">
+  <p class="text-base font-semibold text-auth-marinho">Nível {{ perguntaAtual().nivel }} de {{ nivelMaximo }}</p>
+  <div
+    class="mt-2 h-2 w-full overflow-hidden rounded-full bg-neutral-200"
+    role="progressbar"
+    aria-label="Progresso do questionário"
+    aria-valuemin="0"
+    aria-valuemax="100"
+    [attr.aria-valuenow]="progresso()"
+  >
+    <div class="h-full rounded-full bg-auth-lilas transition-all" [style.width.%]="progresso()"></div>
+  </div>
+</div>
+
+<div class="mt-8 w-full rounded-3xl border border-auth-lilas bg-white px-8 py-7" aria-live="polite">
+  <h2 class="text-base font-semibold text-auth-marinho">{{ perguntaAtual().titulo }}</h2>
+
+  @if (pedindoProva() && provaAtual(); as prova) {
+    <p class="mt-3 text-xl leading-snug">{{ prova.pergunta }}</p>
+    <div class="mt-5">
+      @switch (perguntaAtual().nivel) {
+        @case (6) {
+          <input
+            type="url"
+            inputmode="url"
+            aria-label="Link do protótipo ou do MVP"
+            placeholder="https://"
+            maxlength="500"
+            [(ngModel)]="linkPrototipo"
+            (keydown.enter)="confirmarProva()"
+            class="w-full rounded-full border border-neutral-200 bg-neutral-200 px-6 py-4 text-lg text-gray-900 placeholder:text-neutral-400 focus:border-auth-lilas focus:outline-none focus:ring-2 focus:ring-auth-lilas/50"
+          />
+        }
+        @case (7) {
+          <textarea
+            rows="3"
+            aria-label="Onde e com quem a solução foi testada"
+            placeholder="Ex.: piloto com a escola X, em Recife"
+            maxlength="300"
+            [(ngModel)]="ondeTestou"
+            class="w-full resize-none rounded-3xl border border-neutral-200 bg-neutral-200 px-6 py-4 text-lg text-gray-900 placeholder:text-neutral-400 focus:border-auth-lilas focus:outline-none focus:ring-2 focus:ring-auth-lilas/50"
+          ></textarea>
+        }
+        @case (8) {
+          <input
+            type="number"
+            inputmode="numeric"
+            min="1"
+            step="1"
+            aria-label="Quantos usuários usam a solução hoje"
+            placeholder="Ex.: 40"
+            [(ngModel)]="usuariosAtivos"
+            (keydown.enter)="confirmarProva()"
+            class="w-full rounded-full border border-neutral-200 bg-neutral-200 px-6 py-4 text-lg text-gray-900 placeholder:text-neutral-400 focus:border-auth-lilas focus:outline-none focus:ring-2 focus:ring-auth-lilas/50"
+          />
+        }
+        @case (9) {
+          <select
+            aria-label="Faixa de faturamento por mês"
+            [(ngModel)]="faixaFaturamento"
+            class="w-full cursor-pointer appearance-none rounded-full border border-neutral-200 bg-neutral-200 px-6 py-4 text-lg text-gray-900 focus:border-auth-lilas focus:outline-none focus:ring-2 focus:ring-auth-lilas/50"
+          >
+            <option value="">Escolha a faixa</option>
+            @for (o of opcoesFaturamento; track o.valor) {
+              <option [value]="o.valor">{{ o.rotulo }}</option>
+            }
+          </select>
+        }
+      }
+    </div>
+    <p class="mt-4 text-sm text-neutral-500">
+      <span class="font-semibold">Por que pedimos:</span> {{ prova.ajuda }}
+    </p>
+    @if (erroProva()) {
+      <p class="mt-3 text-sm text-red-600" role="alert">{{ erroProva() }}</p>
+    }
+  } @else {
+    <p class="mt-3 text-xl leading-snug">{{ perguntaAtual().pergunta }}</p>
+    <p class="mt-4 text-sm text-neutral-500">
+      <span class="font-semibold">Ajuda:</span> {{ perguntaAtual().ajuda }}
+    </p>
+  }
+</div>
+
+<div class="mt-8 flex w-full flex-col gap-4">
+  @if (pedindoProva()) {
+    <button
+      type="button"
+      (click)="confirmarProva()"
+      class="w-full cursor-pointer rounded-full bg-auth-lilas py-5 text-xl font-medium text-white transition hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-auth-marinho"
+    >
+      Confirmar
+    </button>
+    <button
+      type="button"
+      (click)="semProva()"
+      class="w-full cursor-pointer rounded-full border border-auth-lilas bg-white py-5 text-xl text-auth-marinho transition-colors hover:bg-auth-lilas/15 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-auth-marinho"
+    >
+      Ainda não tenho como mostrar
+    </button>
+  } @else {
+    <button
+      type="button"
+      (click)="responder(true)"
+      class="w-full cursor-pointer rounded-full bg-auth-lilas py-5 text-xl font-medium text-white transition hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-auth-marinho"
+    >
+      Sim
+    </button>
+    <button
+      type="button"
+      (click)="responder(false)"
+      class="w-full cursor-pointer rounded-full border border-auth-lilas bg-white py-5 text-xl text-auth-marinho transition-colors hover:bg-auth-lilas/15 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-auth-marinho"
+    >
+      Não
+    </button>
+  }
+</div>
+
+@if (indice() > 0 || pedindoProva()) {
+  <button
+    type="button"
+    (click)="voltar()"
+    class="mt-8 cursor-pointer text-base font-semibold text-auth-marinho hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-auth-marinho"
+  >
+    {{ pedindoProva() ? 'Voltar para a pergunta' : 'Voltar para a pergunta anterior' }}
+  </button>
+}

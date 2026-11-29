@@ -7,6 +7,27 @@ export const OPCOES_ORCAMENTO: { valor: OrcamentoSessao; rotulo: string }[] = [
   { valor: 'ACIMA_DE_250', rotulo: 'Acima de R$ 250 por sessão' },
 ];
 
+// Faixa de faturamento mensal: prova do nível 9 do questionário de maturidade (nunca um valor exato)
+export type FaixaFaturamento = 'SEM_FATURAMENTO' | 'ATE_10_MIL' | 'ACIMA_DE_10_MIL';
+
+// Corpo de PUT /startups/{id}/maturidade: respostas Sim/Não na ordem das perguntas e as provas.
+// A startup não manda o nível: quem calcula é o servidor.
+export interface RespostasMaturidade {
+  respostas: boolean[];
+  linkPrototipo?: string;
+  ondeTestou?: string;
+  usuariosAtivos?: number;
+  faixaFaturamento?: FaixaFaturamento;
+}
+
+// Resposta de PUT /startups/{id}/maturidade.
+// nivelDasRespostas: o que as respostas dariam; provaFaltando: o que faltou para subir mais (ou null).
+export interface ResultadoMaturidade {
+  nivel: number;
+  nivelDasRespostas: number;
+  provaFaltando: string | null;
+}
+
 export interface Startup {
   id?: number;
   nome: string;
@@ -20,7 +41,13 @@ export interface Startup {
   site?: string;
   // Ainda não existe no backend: o perfil só mostra a seção "Redes de contato" quando a API passar a mandar este campo
   linkedinUrl?: string | null;
+  // Calculado pelo servidor (só leitura): muda só pelo questionário (PUT /startups/{id}/maturidade)
   estagioMaturidade?: number | null;
+  // Provas dos níveis 6 a 9 (só leitura). Vazias se a startup não alcançou o nível.
+  linkPrototipo?: string | null;
+  ondeTestou?: string | null;
+  usuariosAtivos?: number | null;
+  faixaFaturamento?: FaixaFaturamento | null;
   // Temas em que a startup precisa de ajuda (códigos de GET /temas)
   necessidades?: string[];
   orcamentoSessao?: OrcamentoSessao | null;

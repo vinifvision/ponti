@@ -1,0 +1,61 @@
+<section class="mx-auto flex w-full max-w-[30rem] flex-col items-center pb-12">
+  @if (resultado(); as r) {
+    <h1 class="mt-12 text-center text-3xl font-semibold text-auth-marinho">Seu nível de maturidade</h1>
+    <p class="mt-2 text-center text-xl">Calculado a partir das suas respostas</p>
+
+    <div class="mt-10 flex w-full flex-col items-center rounded-3xl border border-auth-lilas bg-white px-8 py-10" aria-live="polite">
+      <p class="text-6xl font-semibold text-auth-marinho">Nível {{ r.nivel }}</p>
+      <p class="mt-3 text-center text-2xl">{{ nomeNivel() }}</p>
+
+      <div class="mt-8 flex w-full gap-1.5" aria-hidden="true">
+        @for (n of niveis; track n) {
+          <span class="h-2 flex-1 rounded-full" [class]="n <= r.nivel ? 'bg-auth-lilas' : 'bg-neutral-200'"></span>
+        }
+      </div>
+      <p class="mt-3 text-sm text-neutral-500">Nível {{ r.nivel }} de {{ niveis.length }}</p>
+
+      @if (r.provaFaltando) {
+        <p class="mt-6 text-center text-sm text-neutral-600">
+          Seu nível ficou em {{ r.nivel }} porque faltou {{ r.provaFaltando }}.
+        </p>
+      }
+    </div>
+
+    <div class="mt-8 flex w-full flex-col items-center gap-6">
+      <a
+        routerLink="/perfil/editar"
+        class="w-full rounded-full bg-auth-lilas py-5 text-center text-xl font-medium text-white transition hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-auth-marinho"
+      >
+        Voltar para o perfil
+      </a>
+      <button
+        type="button"
+        (click)="refazer()"
+        class="cursor-pointer text-base font-semibold text-auth-marinho hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-auth-marinho"
+      >
+        Refazer o questionário
+      </button>
+    </div>
+  } @else if (enviando() || erro()) {
+    <div class="mt-24 flex flex-col items-center gap-6 text-center" aria-live="polite">
+      @if (enviando()) {
+        <p class="text-xl text-auth-marinho">Calculando o seu nível...</p>
+      } @else {
+        <p class="text-sm text-red-600" role="alert">{{ erro() }}</p>
+        <button
+          type="button"
+          (click)="enviar()"
+          class="cursor-pointer rounded-full bg-auth-lilas px-10 py-4 text-lg font-medium text-white transition hover:brightness-95"
+        >
+          Tentar de novo
+        </button>
+        <button type="button" (click)="refazer()" class="cursor-pointer text-base font-semibold text-auth-marinho hover:underline">
+          Refazer o questionário
+        </button>
+      }
+    </div>
+  } @else {
+    <app-questionario-maturidade (concluido)="concluir($event)" />
+    <a routerLink="/perfil/editar" class="mt-6 text-sm text-neutral-500 hover:underline">Cancelar e voltar para o perfil</a>
+  }
+</section>

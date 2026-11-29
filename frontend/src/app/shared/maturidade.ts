@@ -1,6 +1,9 @@
 // Questionário de maturidade da startup, baseado nos níveis de TRL (Technology Readiness Level) da NASA.
 // Os níveis 7 a 9 foram adaptados de "ambiente espacial / voo / missão" para "ambiente real / operação / produção".
 // O nível 1 ("Ideia inicial") é o ponto de partida de toda startup, por isso o questionário começa no nível 2.
+// Dos níveis 6 a 9, o "Sim" só vale com uma prova (PROVAS_MATURIDADE). O servidor confere de novo e grava o nível.
+
+import type { FaixaFaturamento } from '../models';
 
 export interface PerguntaMaturidade {
   /** Nível que a startup alcança se responder "Sim" a esta pergunta (2 a 9). */
@@ -78,6 +81,43 @@ export const PERGUNTAS_MATURIDADE: PerguntaMaturidade[] = [
     pergunta: 'A solução da sua startup já foi comprovada em operação real, com resultado bem-sucedido?',
     ajuda: 'a solução está em uso real e funcionou com sucesso.',
   },
+];
+
+export interface ProvaMaturidade {
+  pergunta: string;
+  ajuda: string;
+}
+
+// Prova pedida logo depois do "Sim" de cada nível alto. Sem ela, a resposta conta como "Não".
+export const PROVAS_MATURIDADE: Record<number, ProvaMaturidade> = {
+  6: {
+    pergunta: 'Cole o link do protótipo ou do MVP.',
+    ajuda: 'o link aparece no seu perfil para o mentor abrir e conferir.',
+  },
+  7: {
+    pergunta: 'Onde e com quem a solução foi testada?',
+    ajuda: 'um texto curto, por exemplo: piloto com a escola X, em Recife.',
+  },
+  8: {
+    pergunta: 'Quantos usuários usam a solução hoje?',
+    ajuda: 'conte só quem usa de verdade, não quem apenas se cadastrou.',
+  },
+  9: {
+    pergunta: 'Qual é a faixa de faturamento por mês?',
+    ajuda: 'no seu perfil aparece só a faixa, nunca o valor exato.',
+  },
+};
+
+export const ROTULOS_FATURAMENTO: Record<FaixaFaturamento, string> = {
+  SEM_FATURAMENTO: 'Ainda não fatura',
+  ATE_10_MIL: 'Até R$ 10 mil por mês',
+  ACIMA_DE_10_MIL: 'Acima de R$ 10 mil por mês',
+};
+
+// No questionário só aparecem as faixas de quem já fatura (quem não fatura responde "Não" no nível 9)
+export const OPCOES_FATURAMENTO: { valor: FaixaFaturamento; rotulo: string }[] = [
+  { valor: 'ATE_10_MIL', rotulo: ROTULOS_FATURAMENTO.ATE_10_MIL },
+  { valor: 'ACIMA_DE_10_MIL', rotulo: ROTULOS_FATURAMENTO.ACIMA_DE_10_MIL },
 ];
 
 /**

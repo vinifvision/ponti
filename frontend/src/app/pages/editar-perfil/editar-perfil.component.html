@@ -150,14 +150,19 @@
               <span class="text-sm font-medium text-gray-700">Segmento</span>
               <input name="segmento" maxlength="255" [(ngModel)]="startup.segmento" class="campo" placeholder="Ex.: Agritech" />
             </label>
-            <label class="grid gap-1">
+            <div class="grid gap-1">
               <span class="text-sm font-medium text-gray-700">Estágio de maturidade</span>
-              <select name="estagio" [(ngModel)]="startup.estagioMaturidade" class="campo">
-                @for (n of niveis; track n.nivel) {
-                  <option [ngValue]="n.nivel">Nível {{ n.nivel }}: {{ n.nome }}</option>
+              <p class="py-2 text-gray-900">
+                @if (startup.estagioMaturidade; as n) {
+                  Nível {{ n }} de {{ nivelMaximo }}: {{ nomeDoNivel(n) }}
+                } @else {
+                  Ainda não informado
                 }
-              </select>
-            </label>
+              </p>
+              <a routerLink="/perfil/maturidade" class="text-sm font-medium text-ponti-roxo hover:underline">
+                Refazer questionário
+              </a>
+            </div>
             <label class="grid gap-1 sm:col-span-2">
               <span class="text-sm font-medium text-gray-700">Investimento pretendido por sessão</span>
               <select name="orcamentoSessao" [(ngModel)]="startup.orcamentoSessao" class="campo">

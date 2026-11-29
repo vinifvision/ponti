@@ -86,9 +86,10 @@ class PerfilParcialTest {
         s.setEstagioMaturidade(2);
         s = startupRepository.save(s);
 
+        // O nível enviado é ignorado: ele só muda pelo questionário (ver MaturidadeTest)
         patchJson("/startups/" + s.getId(), Login.comoStartup(s.getId()), Map.of("estagioMaturidade", 4, "cidade", "Recife"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.estagioMaturidade").value(4))
+                .andExpect(jsonPath("$.estagioMaturidade").value(2))
                 .andExpect(jsonPath("$.cidade").value("Recife"))
                 .andExpect(jsonPath("$.segmento").value("Agritech"));
         assertThat(startupRepository.findById(s.getId()).orElseThrow().getNome()).isEqualTo("Startup Original");
