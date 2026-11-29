@@ -11,27 +11,29 @@ import { SENHA_MINIMA, validarConta, validarWhatsapp } from '../../auth/validaca
 import { AuthCabecalhoComponent } from '../../layout/auth-layout/auth-cabecalho.component';
 import { StartupService } from '../../startups/startup.service';
 import { SETORES } from '../../shared/areas-atuacao';
-import { OPCOES_ORCAMENTO, OrcamentoSessao } from '../../models';
+import { OPCOES_ORCAMENTO, OrcamentoSessao, RespostasMaturidade } from '../../models';
 import { SeletorBuscaComponent } from '../../shared/seletor-busca/seletor-busca.component';
 import { SeletorTemasComponent } from '../../shared/seletor-temas/seletor-temas.component';
-import {
-  NIVEL_MAXIMO,
-  NOMES_NIVEIS,
-  PERGUNTAS_MATURIDADE,
-  calcularNivel,
-} from '../../shared/maturidade';
+import { QuestionarioMaturidadeComponent } from '../../shared/questionario-maturidade/questionario-maturidade.component';
+import { NIVEL_MAXIMO, NOMES_NIVEIS, calcularNivel } from '../../shared/maturidade';
 
 // Cadastro da startup em três etapas:
-// 1. questionário de maturidade (uma pergunta por vez);
-// 2. resultado com o nível calculado;
+// 1. questionário de maturidade (componente app-questionario-maturidade, com prova nos níveis 6 a 9);
+// 2. resultado com o nível (prévia calculada aqui, com a mesma regra do servidor);
 // 3. criação da conta (nome, área de atuação, sobre, e-mail e senha).
 // O cadastro na API não recebe o nível: logo depois de criar a conta (e entrar),
-// o nível é gravado na startup com um PUT separado.
-// Um "Não" encerra o questionário; o nível é o da última resposta "Sim" consecutiva.
+// as respostas e as provas vão para PUT /startups/{id}/maturidade, e o servidor calcula e grava o nível.
 @Component({
   selector: 'app-cadastro-startup',
   standalone: true,
-  imports: [AceiteTermosComponent, AuthCabecalhoComponent, FormsModule, SeletorBuscaComponent, SeletorTemasComponent],
+  imports: [
+    AceiteTermosComponent,
+    AuthCabecalhoComponent,
+    FormsModule,
+    QuestionarioMaturidadeComponent,
+    SeletorBuscaComponent,
+    SeletorTemasComponent,
+  ],
   templateUrl: './cadastro-startup.component.html',
 })
 export class CadastroStartupComponent {
@@ -40,14 +42,16 @@ export class CadastroStartupComponent {
   private sessao = inject(SessaoService);
   private startupService = inject(StartupService);
 
-  readonly perguntas = PERGUNTAS_MATURIDADE;
   readonly niveis = Array.from({ length: NIVEL_MAXIMO }, (_, i) => i + 1);
   readonly senhaMinima = SENHA_MINIMA;
 
-  // Respostas dadas até agora, na ordem das perguntas.
-  respostas = signal<boolean[]>([]);
-  // Só tem valor quando o questionário terminou.
-  nivel = signal<number | null>(null);
+  // Respostas e provas do questionário. Só tem valor quando ele terminou.
+  maturidade = signal<RespostasMaturidade | null>(null);
+  // Prévia do nível (o servidor recalcula com a mesma regra ao gravar)
+  nivel = computed(() => {
+    const m = this.maturidade();
+    return m ? calcularNivel(m.respostas) : null;
+  });
 
   // Depois do resultado do questionário vem a etapa de criar a conta.
   etapaConta = signal(false);
@@ -80,28 +84,14 @@ export class CadastroStartupComponent {
   salvando = signal(false);
   erro = signal('');
 
-  indice = computed(() => this.respostas().length);
-  perguntaAtual = computed(() => this.perguntas[this.indice()]);
-  progresso = computed(() => (this.indice() / this.perguntas.length) * 100);
   nomeNivel = computed(() => NOMES_NIVEIS[this.nivel() ?? 1]);
 
-  responder(sim: boolean) {
-    const respostas = [...this.respostas(), sim];
-    this.respostas.set(respostas);
-
-    // Terminou se respondeu "Não" ou se respondeu a última pergunta.
-    if (!sim || respostas.length === this.perguntas.length) {
-      this.nivel.set(calcularNivel(respostas));
-    }
-  }
-
-  voltarPergunta() {
-    this.respostas.update((r) => r.slice(0, -1));
+  concluir(respostas: RespostasMaturidade) {
+    this.maturidade.set(respostas);
   }
 
   refazer() {
-    this.respostas.set([]);
-    this.nivel.set(null);
+    this.maturidade.set(null);
     this.erro.set('');
   }
 
@@ -157,16 +147,16 @@ export class CadastroStartupComponent {
     });
   }
 
-  // Grava o nível na startup da conta recém-criada e entra no sistema
+  // Envia o questionário da startup recém-criada (o servidor calcula e grava o nível) e entra no sistema
   private salvarNivel() {
-    const nivel = this.nivel();
+    const maturidade = this.maturidade();
     const startupId = this.sessao.startupId();
-    if (nivel === null || startupId === null) return;
+    if (maturidade === null || startupId === null) return;
 
     this.salvando.set(true);
     this.erro.set('');
 
-    this.startupService.atualizarMaturidade(startupId, nivel).subscribe({
+    this.startupService.responderMaturidade(startupId, maturidade).subscribe({
       next: () => this.router.navigateByUrl('/encontrar-mentores'),
       error: (e: HttpErrorResponse) => {
         this.erro.set(mensagemDeErro(e, 'Sua conta foi criada, mas não foi possível salvar o nível. Tente de novo.'));

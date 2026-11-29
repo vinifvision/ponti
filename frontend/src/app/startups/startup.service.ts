@@ -2,7 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Observable, map } from 'rxjs';
 import { CrudService } from '../crud.service';
-import { Certificacao, ContatoParcial, ContatoPrivado, Startup } from '../models';
+import { Certificacao, ContatoParcial, ContatoPrivado, RespostasMaturidade, ResultadoMaturidade, Startup } from '../models';
 
 @Injectable({ providedIn: 'root' })
 export class StartupService extends CrudService<Startup> {
@@ -33,8 +33,8 @@ export class StartupService extends CrudService<Startup> {
     return this.http.patch<Startup>(`${this.url}/${id}`, campos);
   }
 
-  // Troca só o nível de maturidade (1 a 9)
-  atualizarMaturidade(id: number, nivel: number): Observable<Startup> {
-    return this.atualizarParcial(id, { estagioMaturidade: nivel });
+  // PUT /startups/{id}/maturidade: envia as respostas e as provas; o servidor calcula e grava o nível
+  responderMaturidade(id: number, respostas: RespostasMaturidade): Observable<ResultadoMaturidade> {
+    return this.http.put<ResultadoMaturidade>(`${this.url}/${id}/maturidade`, respostas);
   }
 }
