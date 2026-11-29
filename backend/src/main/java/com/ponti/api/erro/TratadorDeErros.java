@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.Map;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
@@ -76,6 +77,16 @@ public class TratadorDeErros extends ResponseEntityExceptionHandler {
         ProblemDetail problema = Problemas.criar(HttpStatus.PAYLOAD_TOO_LARGE,
                 "Cada arquivo pode ter até 10 MB.", rota(request));
         return ResponseEntity.status(HttpStatus.PAYLOAD_TOO_LARGE).body(problema);
+    }
+
+    // Regra do banco quebrada (ex.: convite repetido para o mesmo par, criado por dois cliques ao mesmo tempo).
+    // O detalhe técnico vai só para o log, nunca para a resposta.
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    public ResponseEntity<Object> integridade(DataIntegrityViolationException ex, WebRequest request) {
+        log.warn("Violação de integridade em {}: {}", rota(request), ex.getMostSpecificCause().getMessage());
+        ProblemDetail problema = Problemas.criar(HttpStatus.CONFLICT,
+                "Não foi possível salvar porque já existe um registro igual. Atualize a página e confira.", rota(request));
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(problema);
     }
 
     // Qualquer erro não previsto: registra no log e não expõe detalhes internos
