@@ -1,0 +1,39 @@
+<section class="flex w-full max-w-[30rem] flex-col items-center">
+  <app-auth-cabecalho voltarPara="/login" />
+
+  <h1 class="surgir mt-12 text-center text-4xl font-semibold text-auth-marinho">Esqueceu sua senha?</h1>
+  <p class="surgir mt-4 text-center text-xl" style="animation-delay: 80ms">
+    Para recuperar sua senha, fale com a gente pelo e-mail abaixo. Envie a mensagem do mesmo e-mail da sua conta na Ponti
+    para a gente encontrar seu cadastro.
+  </p>
+
+  <a
+    [href]="linkEmail"
+    class="surgir mt-10 w-full rounded-full border-2 border-auth-lilas px-8 py-5 text-center text-lg font-semibold text-auth-marinho transition hover:bg-auth-lilas/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-auth-marinho"
+    style="animation-delay: 160ms"
+  >
+    {{ emailPonti }}
+  </a>
+
+  <button
+    type="button"
+    (click)="copiarEmail()"
+    class="surgir mt-3 cursor-pointer text-sm font-semibold text-auth-marinho transition hover:underline focus-visible:outline-2 focus-visible:outline-auth-marinho"
+    style="animation-delay: 180ms"
+  >
+    {{ copiado() ? 'E-mail copiado!' : 'Copiar e-mail' }}
+  </button>
+  <span class="sr-only" aria-live="polite">{{ copiado() ? 'E-mail copiado' : '' }}</span>
+
+  <p class="surgir mt-4 text-center text-sm text-neutral-500" style="animation-delay: 200ms">
+    Nunca envie sua senha por e-mail. A equipe da Ponti não vai pedir sua senha.
+  </p>
+
+  <a
+    routerLink="/login"
+    class="surgir mt-10 w-full rounded-full bg-auth-lilas py-5 text-center text-xl font-medium text-white transition hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-auth-marinho"
+    style="animation-delay: 240ms"
+  >
+    Voltar para o login
+  </a>
+</section>
