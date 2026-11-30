@@ -58,3 +58,16 @@
     }
   }
 }
+
+/* Quem pede "reduzir movimento" no sistema fica sem animações e transições no app todo.
+   0.01ms em vez de none para os eventos de fim de animação continuarem disparando. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
