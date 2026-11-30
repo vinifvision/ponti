@@ -12,6 +12,7 @@ import { CompatibilidadeComponent } from '../../shared/compatibilidade/compatibi
 import { lerCompatibilidadeDaNavegacao } from '../../shared/compatibilidade/compatibilidade.utils';
 import { TemasChipsComponent } from '../../shared/temas-chips/temas-chips.component';
 import { IconeComponent } from '../../shared/icone/icone.component';
+import { SeloComponent } from '../../shared/selo/selo.component';
 import { NIVEL_MAXIMO, nomeDoNivel } from '../../shared/maturidade.utils';
 import { ROTULOS_FATURAMENTO } from '../../shared/maturidade';
 import { formatarPeriodo, idVideoYoutube, linkSeguro } from '../../shared/mentoria.utils';
@@ -26,7 +27,7 @@ import { StartupService } from '../../startups/startup.service';
 @Component({
   selector: 'app-perfil-startup',
   standalone: true,
-  imports: [IconeComponent, RouterLink, TemasChipsComponent, CompatibilidadeComponent, ModalPropostaComponent],
+  imports: [IconeComponent, RouterLink, TemasChipsComponent, CompatibilidadeComponent, ModalPropostaComponent, SeloComponent],
   templateUrl: './perfil-startup.component.html',
 })
 export class PerfilStartupComponent implements OnInit {

@@ -10,6 +10,7 @@ import { DiaSemana, ExcecaoDia, FaixaDisponibilidade } from '../../models';
 import { diaSemanaDe, PASSO_MINUTOS, validarFaixas } from '../../agenda/agenda.utils';
 import { dataIso, dataPorExtenso, nomeDoMes } from '../../shared/data.utils';
 import { IconeComponent } from '../../shared/icone/icone.component';
+import { SeloComponent } from '../../shared/selo/selo.component';
 import { formatarDuracao } from '../../shared/mentoria.utils';
 
 interface Faixa {
@@ -45,7 +46,7 @@ interface DiaCalendario {
 @Component({
   selector: 'app-minha-agenda',
   standalone: true,
-  imports: [FormsModule, IconeComponent],
+  imports: [FormsModule, IconeComponent, SeloComponent],
   templateUrl: './minha-agenda.component.html',
 })
 export class MinhaAgendaComponent implements OnInit {

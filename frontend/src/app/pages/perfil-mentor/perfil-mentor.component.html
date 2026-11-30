@@ -1,11 +1,11 @@
-<section class="max-w-5xl pt-6">
+<section class="mx-auto max-w-6xl pb-12 pt-6">
   @if (!proprio()) {
     <button
       type="button"
       (click)="voltar()"
-      class="flex cursor-pointer items-center gap-3 text-2xl font-medium hover:text-ponti-roxo sm:text-3xl"
+      class="flex cursor-pointer items-center gap-2 text-lg font-medium text-ponti-marinho hover:text-ponti-roxo sm:text-xl"
     >
-      <app-icone nome="seta-esquerda" [tamanho]="28" />
+      <app-icone nome="seta-esquerda" [tamanho]="22" />
       Mentores recomendados
     </button>
   }
@@ -15,179 +15,221 @@
   } @else if (erro()) {
     <p class="mt-8 rounded-lg bg-red-50 p-4 text-red-700" role="alert">{{ erro() }}</p>
   } @else {
-  @if (mentor(); as m) {
-    <!-- Cabeçalho -->
-    <div class="mt-8 flex flex-col gap-6 sm:flex-row">
-      @if (m.fotoUrl && !fotoQuebrou()) {
-        <img [src]="m.fotoUrl" (error)="fotoQuebrou.set(true)" [alt]="'Foto de ' + m.nome" class="size-40 shrink-0 rounded-md border border-gray-300 object-cover" />
-      } @else {
-        <div
-          class="flex size-40 shrink-0 items-center justify-center rounded-md bg-ponti-lilas/40 text-4xl font-semibold text-ponti-marinho"
-          aria-hidden="true"
-        >
-          {{ iniciais() }}
-        </div>
-      }
-
-      <div class="flex min-w-0 flex-col">
-        <h1 class="text-3xl font-bold">{{ m.nome }}</h1>
-        @if (m.notaMedia; as nota) {
-          <p class="mt-1 flex flex-wrap items-center gap-2 text-gray-700">
-            <app-estrelas [nota]="nota" />
-            <span class="font-semibold">{{ nota.toLocaleString('pt-BR', { minimumFractionDigits: 1 }) }}</span>
-            <span class="text-gray-500">({{ m.totalAvaliacoes }} {{ m.totalAvaliacoes === 1 ? 'avaliação' : 'avaliações' }}) · {{ m.totalMentorias }} {{ m.totalMentorias === 1 ? 'mentoria' : 'mentorias' }}</span>
-          </p>
+    @if (mentor(); as m) {
+      <!-- Cabeçalho: quem é, o essencial em selos e a ação principal sempre acima da dobra -->
+      <header class="mt-5 flex flex-col gap-6 rounded-2xl border border-gray-300 bg-white p-5 shadow-sm sm:p-6 lg:flex-row lg:items-center">
+        @if (m.fotoUrl && !fotoQuebrou()) {
+          <img [src]="m.fotoUrl" (error)="fotoQuebrou.set(true)" [alt]="'Foto de ' + m.nome" class="size-32 shrink-0 rounded-xl border border-gray-300 object-cover sm:size-36" />
         } @else {
-          <p class="mt-1 text-sm font-medium text-ponti-roxo">Novo na Ponti</p>
-        }
-        @if (m.areasAtuacao) {
-          <p class="mt-2 flex items-center gap-2 text-gray-600">
-            <app-icone nome="maleta" [tamanho]="20" />
-            <span class="sr-only">Áreas de atuação:</span>
-            {{ m.areasAtuacao }}
-          </p>
-        }
-        @if (m.ecossistemas) {
-          <p class="mt-1 flex items-center gap-2 text-gray-600">
-            <app-icone nome="alvo" [tamanho]="20" />
-            <span class="sr-only">Setores:</span>
-            {{ m.ecossistemas }}
-          </p>
-        }
-        @if (m.cargoAtual) {
-          <p class="mt-1 text-gray-600">{{ m.cargoAtual }}</p>
-        }
-        @if (local()) {
-          <p class="mt-1 text-sm text-gray-600">{{ local() }}</p>
-        }
-        @if (m.anosExperiencia !== null && m.anosExperiencia !== undefined) {
-          <p class="mt-1 text-gray-600">{{ m.anosExperiencia }} {{ m.anosExperiencia === 1 ? 'ano' : 'anos' }} de experiência</p>
+          <div
+            class="flex size-32 shrink-0 items-center justify-center rounded-xl bg-ponti-lilas/40 text-4xl font-semibold text-ponti-marinho sm:size-36"
+            aria-hidden="true"
+          >
+            {{ iniciais() }}
+          </div>
         }
 
-        <p class="mt-4 inline-flex w-fit flex-wrap items-baseline gap-x-2 rounded-lg bg-ponti-lilas/25 px-4 py-2 text-ponti-marinho">
-          <span class="text-2xl font-semibold">{{ valor() }}</span>
-          @if (duracao()) {
-            <span>por sessão de {{ duracao() }}</span>
+        <div class="flex min-w-0 flex-1 flex-col">
+          <h1 class="text-balance text-3xl font-bold text-ponti-marinho">{{ m.nome }}</h1>
+          @if (m.notaMedia; as nota) {
+            <p class="mt-1 flex flex-wrap items-center gap-2 text-gray-700">
+              <app-estrelas [nota]="nota" />
+              <span class="font-semibold">{{ nota.toLocaleString('pt-BR', { minimumFractionDigits: 1 }) }}</span>
+              <span class="text-gray-500">({{ m.totalAvaliacoes }} {{ m.totalAvaliacoes === 1 ? 'avaliação' : 'avaliações' }}) · {{ m.totalMentorias }} {{ m.totalMentorias === 1 ? 'mentoria' : 'mentorias' }}</span>
+            </p>
+          } @else {
+            <p class="mt-1"><app-selo tom="destaque">Novo na Ponti</app-selo></p>
           }
-        </p>
-      </div>
-    </div>
 
-    <!-- Ação do próprio mentor -->
-    @if (proprio()) {
-      <div class="mt-6 flex flex-wrap items-center gap-4">
-        <a
-          routerLink="/perfil/editar"
-          class="rounded-lg bg-ponti-roxo px-12 py-3 text-lg font-medium text-white transition-colors hover:bg-ponti-roxo/90"
-        >
-          Editar perfil
-        </a>
-        <p class="text-sm text-gray-500">É assim que as startups veem você. Um perfil completo recebe mais pedidos.</p>
-      </div>
-    }
-
-    <!-- Ações -->
-    @if (ehStartup()) {
-      <div class="mt-6 flex flex-wrap gap-4">
-        <a
-          [routerLink]="['/mentores', m.id, 'agendar']"
-          class="rounded-lg bg-ponti-roxo px-12 py-3 text-lg font-medium text-white transition-colors hover:bg-ponti-roxo/90"
-        >
-          Ver calendário e agendar
-        </a>
-      </div>
-    }
-
-    <!-- Compatibilidade com a startup (vem do card "Ver perfil" ou do cálculo de recomendados) -->
-    @if (ehStartup() && compat(); as c) {
-      <app-compatibilidade class="mt-8 block" [pontos]="c.pontos" [motivos]="c.motivos" />
-    }
-
-    <!-- Sobre mim -->
-    <h2 class="mt-10 text-2xl font-medium">Sobre mim</h2>
-    @if (video(); as url) {
-      <div class="mt-4 aspect-video w-full max-w-3xl overflow-hidden rounded-md border border-gray-300 bg-black">
-        <iframe
-          [src]="url"
-          class="size-full"
-          [title]="'Vídeo de apresentação de ' + m.nome"
-          allow="accelerometer; encrypted-media; gyroscope; picture-in-picture"
-          allowfullscreen
-        ></iframe>
-      </div>
-    }
-    <p class="mt-4 whitespace-pre-line text-pretty text-lg leading-relaxed text-gray-800">
-      {{ m.bio || 'Este mentor ainda não adicionou uma descrição.' }}
-    </p>
-    <app-temas-chips class="mt-4 block" [codigos]="m.temas" rotulo="Temas em que ajuda" />
-
-    <!-- Experiência -->
-    @if (certificacoes().length) {
-      <h2 class="mt-10 text-2xl font-medium">Experiência</h2>
-      <h3 class="mt-3 font-medium text-ponti-marinho">Certificações</h3>
-      <ul class="mt-4 flex flex-col gap-6">
-        @for (c of certificacoes(); track c.id) {
-          <li class="grid gap-1 sm:grid-cols-[9rem_1fr] sm:gap-6">
-            <span class="text-gray-600">{{ formatarPeriodo(c.anoInicio, c.anoFim) }}</span>
-            <div>
-              <p class="font-semibold">{{ c.titulo }}</p>
-              @if (c.instituicao) {
-                <p class="text-gray-600">{{ c.instituicao }}</p>
-              }
-              @if (c.descricao) {
-                <p class="mt-1 max-w-prose text-gray-700">{{ c.descricao }}</p>
-              }
-            </div>
-          </li>
-        }
-      </ul>
-    }
-
-    <!-- Avaliações -->
-    @if (avaliacoes().length) {
-      <h2 class="mt-10 flex items-center gap-3 text-2xl font-medium">
-        Avaliações das startups
-        <span class="text-base font-normal text-gray-500">{{ avaliacoes().length }}</span>
-      </h2>
-      <ul class="mt-4 grid gap-4 md:grid-cols-2">
-        @for (av of avaliacoes(); track av.id) {
-          <li class="rounded-xl border border-gray-200 bg-white p-5">
-            <div class="flex items-center gap-3">
-              @if (av.startupFotoUrl) {
-                <img [src]="av.startupFotoUrl" alt="" class="size-10 rounded-lg border border-gray-200 object-cover" />
-              } @else {
-                <span class="flex size-10 items-center justify-center rounded-lg bg-ponti-lilas/40 text-sm font-semibold text-ponti-marinho" aria-hidden="true">{{ iniciaisDe(av.startupNome) }}</span>
-              }
-              <div>
-                <p class="font-semibold">{{ av.startupNome }}</p>
-                <p class="text-xs text-gray-500">{{ dataAvaliacao(av.criadoEm) }}</p>
-              </div>
-              <app-estrelas class="ml-auto" [nota]="av.nota" [tamanho]="16" />
-            </div>
-            @if (av.comentario) {
-              <p class="mt-3 text-gray-700">"{{ av.comentario }}"</p>
+          <ul class="mt-4 flex flex-wrap gap-2" aria-label="Resumo do mentor">
+            @if (m.areasAtuacao) {
+              <li class="inline-flex items-center gap-2 rounded-full bg-ponti-lilas/25 px-3 py-1 text-sm font-medium text-ponti-marinho">
+                <app-icone nome="maleta" [tamanho]="16" />
+                <span class="sr-only">Áreas de atuação:</span>
+                {{ m.areasAtuacao }}
+              </li>
             }
-          </li>
-        }
-      </ul>
-    }
-
-    <!-- Redes de contato -->
-    <h2 class="mt-10 text-2xl font-medium">Redes de contato</h2>
-    <div class="mt-3 flex flex-col gap-4 pb-12">
-      @if (linkedin(); as link) {
-        <div>
-          <h3 class="font-medium text-ponti-marinho">LinkedIn</h3>
-          <a [href]="link" target="_blank" rel="noopener noreferrer" class="text-gray-700 underline-offset-2 hover:underline">
-            {{ m.linkedinUrl }}
-          </a>
+            @if (m.ecossistemas) {
+              <li class="inline-flex items-center gap-2 rounded-full bg-ponti-lilas/25 px-3 py-1 text-sm font-medium text-ponti-marinho">
+                <app-icone nome="alvo" [tamanho]="16" />
+                <span class="sr-only">Setores:</span>
+                {{ m.ecossistemas }}
+              </li>
+            }
+            @if (m.anosExperiencia !== null && m.anosExperiencia !== undefined) {
+              <li class="inline-flex items-center gap-2 rounded-full bg-gray-100 px-3 py-1 text-sm font-medium text-gray-700">
+                <app-icone nome="grafico" [tamanho]="16" />
+                {{ m.anosExperiencia }} {{ m.anosExperiencia === 1 ? 'ano' : 'anos' }} de experiência
+              </li>
+            }
+            @if (m.cargoAtual) {
+              <li class="inline-flex items-center gap-2 rounded-full bg-gray-100 px-3 py-1 text-sm font-medium text-gray-700">
+                <app-icone nome="usuario" [tamanho]="16" />
+                <span class="sr-only">Cargo atual:</span>
+                {{ m.cargoAtual }}
+              </li>
+            }
+            @if (local()) {
+              <li class="inline-flex items-center gap-2 rounded-full bg-gray-100 px-3 py-1 text-sm font-medium text-gray-700">
+                <span class="sr-only">Local:</span>
+                {{ local() }}
+              </li>
+            }
+          </ul>
         </div>
-      }
-      @if (!linkedin()) {
-        <p class="text-gray-600">Este mentor ainda não adicionou redes de contato.</p>
-      }
-      <p class="text-gray-600">As sessões acontecem pelo link do Google Meet que o mentor envia ao confirmar o horário.</p>
-    </div>
-  }
+
+        <!-- Valor e ação -->
+        <div class="flex w-full shrink-0 flex-col gap-3 lg:w-60">
+          <p class="rounded-xl bg-ponti-lilas/25 px-4 py-3 leading-tight text-ponti-marinho">
+            <span class="block text-3xl font-bold text-ponti-roxo">{{ valor() }}</span>
+            @if (duracao()) {
+              <span class="text-sm">por sessão de {{ duracao() }}</span>
+            }
+          </p>
+          @if (proprio()) {
+            <a
+              routerLink="/perfil/editar"
+              class="rounded-lg bg-ponti-roxo px-6 py-3 text-center text-lg font-medium text-white transition-colors hover:bg-ponti-roxo/90"
+            >
+              Editar perfil
+            </a>
+            <p class="text-sm text-gray-600">É assim que as startups veem você. Um perfil completo recebe mais pedidos.</p>
+          }
+          @if (ehStartup()) {
+            <a
+              [routerLink]="['/mentores', m.id, 'agendar']"
+              class="rounded-lg bg-ponti-roxo px-6 py-3 text-center text-lg font-medium text-white transition-colors hover:bg-ponti-roxo/90"
+            >
+              Ver calendário e agendar
+            </a>
+          }
+        </div>
+      </header>
+
+      <div class="mt-6 grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
+        <!-- Coluna principal -->
+        <div class="flex min-w-0 flex-col gap-6">
+          <!-- Sobre mim -->
+          <section class="rounded-2xl border border-gray-300 bg-white p-5 shadow-sm sm:p-6" aria-labelledby="titulo-sobre">
+            <h2 id="titulo-sobre" class="flex items-center gap-2 text-xl font-semibold text-ponti-marinho">
+              <app-icone nome="usuario" [tamanho]="22" />
+              Sobre mim
+            </h2>
+            @if (video(); as url) {
+              <div class="mt-4 aspect-video w-full overflow-hidden rounded-lg border border-gray-300 bg-black">
+                <iframe
+                  [src]="url"
+                  class="size-full"
+                  [title]="'Vídeo de apresentação de ' + m.nome"
+                  allow="accelerometer; encrypted-media; gyroscope; picture-in-picture"
+                  allowfullscreen
+                ></iframe>
+              </div>
+            }
+            <p class="mt-4 max-w-prose whitespace-pre-line text-pretty text-base leading-relaxed text-gray-800 sm:text-lg">
+              {{ m.bio || 'Este mentor ainda não adicionou uma descrição.' }}
+            </p>
+            @if (m.temas?.length) {
+              <h3 class="mt-5 text-sm font-semibold uppercase tracking-wide text-gray-500">Temas em que ajuda</h3>
+              <app-temas-chips class="mt-2 block" [codigos]="m.temas" rotulo="Temas em que ajuda" />
+            }
+          </section>
+
+          <!-- Experiência -->
+          @if (certificacoes().length) {
+            <section class="rounded-2xl border border-gray-300 bg-white p-5 shadow-sm sm:p-6" aria-labelledby="titulo-experiencia">
+              <h2 id="titulo-experiencia" class="flex items-center gap-2 text-xl font-semibold text-ponti-marinho">
+                <app-icone nome="maleta" [tamanho]="22" />
+                Experiência e certificações
+              </h2>
+              <ul class="mt-4 flex flex-col gap-4">
+                @for (c of certificacoes(); track c.id) {
+                  <li class="grid gap-1 rounded-lg bg-gray-50 p-4 sm:grid-cols-[8rem_1fr] sm:gap-5">
+                    <span class="text-sm font-medium text-ponti-roxo">{{ formatarPeriodo(c.anoInicio, c.anoFim) }}</span>
+                    <div>
+                      <p class="font-semibold">{{ c.titulo }}</p>
+                      @if (c.instituicao) {
+                        <p class="text-gray-600">{{ c.instituicao }}</p>
+                      }
+                      @if (c.descricao) {
+                        <p class="mt-1 max-w-prose text-gray-700">{{ c.descricao }}</p>
+                      }
+                    </div>
+                  </li>
+                }
+              </ul>
+            </section>
+          }
+
+          <!-- Avaliações -->
+          @if (avaliacoes().length) {
+            <section class="rounded-2xl border border-gray-300 bg-white p-5 shadow-sm sm:p-6" aria-labelledby="titulo-avaliacoes">
+              <h2 id="titulo-avaliacoes" class="flex items-center gap-2 text-xl font-semibold text-ponti-marinho">
+                <app-icone nome="mensagem" [tamanho]="22" />
+                Avaliações das startups
+                <app-selo tom="neutro">{{ avaliacoes().length }}</app-selo>
+              </h2>
+              <ul class="mt-4 grid gap-4 md:grid-cols-2">
+                @for (av of avaliacoes(); track av.id) {
+                  <li class="rounded-xl border border-gray-200 bg-white p-4">
+                    <div class="flex items-center gap-3">
+                      @if (av.startupFotoUrl) {
+                        <img [src]="av.startupFotoUrl" alt="" class="size-10 rounded-lg border border-gray-200 object-cover" />
+                      } @else {
+                        <span class="flex size-10 items-center justify-center rounded-lg bg-ponti-lilas/40 text-sm font-semibold text-ponti-marinho" aria-hidden="true">{{ iniciaisDe(av.startupNome) }}</span>
+                      }
+                      <div class="min-w-0">
+                        <p class="truncate font-semibold">{{ av.startupNome }}</p>
+                        <p class="text-xs text-gray-500">{{ dataAvaliacao(av.criadoEm) }}</p>
+                      </div>
+                      <app-estrelas class="ml-auto" [nota]="av.nota" [tamanho]="16" />
+                    </div>
+                    @if (av.comentario) {
+                      <p class="mt-3 text-gray-700">"{{ av.comentario }}"</p>
+                    }
+                  </li>
+                }
+              </ul>
+            </section>
+          }
+        </div>
+
+        <!-- Coluna lateral -->
+        <aside class="flex min-w-0 flex-col gap-6 lg:sticky lg:top-6" aria-label="Informações complementares">
+          @if (ehStartup() && compat(); as c) {
+            <app-compatibilidade class="block [&>div]:mt-0" [pontos]="c.pontos" [motivos]="c.motivos" />
+          }
+
+          <section class="rounded-2xl border border-gray-300 bg-white p-5 shadow-sm" aria-labelledby="titulo-contato">
+            <h2 id="titulo-contato" class="flex items-center gap-2 text-lg font-semibold text-ponti-marinho">
+              <app-icone nome="link" [tamanho]="20" />
+              Contato
+            </h2>
+            @if (linkedin(); as link) {
+              <a
+                [href]="link"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="mt-3 inline-flex max-w-full items-center gap-2 break-all rounded-lg border border-ponti-lilas px-3 py-2 text-gray-800 transition-colors hover:bg-ponti-lilas/20"
+              >
+                <app-icone nome="linkedin" [tamanho]="20" />
+                <span class="sr-only">LinkedIn:</span>
+                {{ m.linkedinUrl }}
+              </a>
+            } @else {
+              <p class="mt-3 text-gray-600">Este mentor ainda não adicionou redes de contato.</p>
+            }
+          </section>
+
+          <section class="rounded-2xl border border-ponti-lilas bg-ponti-lilas/10 p-5" aria-labelledby="titulo-como">
+            <h2 id="titulo-como" class="flex items-center gap-2 text-lg font-semibold text-ponti-marinho">
+              <app-icone nome="agenda-relogio" [tamanho]="20" />
+              Como funcionam as sessões
+            </h2>
+            <p class="mt-2 text-gray-700">As sessões acontecem pelo link do Google Meet que o mentor envia ao confirmar o horário.</p>
+          </section>
+        </aside>
+      </div>
+    }
   }
 </section>

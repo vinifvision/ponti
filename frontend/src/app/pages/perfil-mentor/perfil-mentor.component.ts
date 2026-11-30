@@ -15,6 +15,7 @@ import {
 import { EstrelasComponent } from '../../shared/estrelas/estrelas.component';
 import { TemasChipsComponent } from '../../shared/temas-chips/temas-chips.component';
 import { IconeComponent } from '../../shared/icone/icone.component';
+import { SeloComponent } from '../../shared/selo/selo.component';
 import {
   formatarDuracao,
   formatarPeriodo,
@@ -31,7 +32,7 @@ import { textoLocal } from '../../shared/ufs';
 @Component({
   selector: 'app-perfil-mentor',
   standalone: true,
-  imports: [IconeComponent, RouterLink, EstrelasComponent, TemasChipsComponent, CompatibilidadeComponent],
+  imports: [IconeComponent, RouterLink, EstrelasComponent, TemasChipsComponent, CompatibilidadeComponent, SeloComponent],
   templateUrl: './perfil-mentor.component.html',
 })
 export class PerfilMentorComponent implements OnInit {

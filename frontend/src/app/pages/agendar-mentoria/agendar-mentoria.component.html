@@ -1,54 +1,75 @@
-<section class="max-w-5xl pb-12 pt-6">
+<section class="mx-auto max-w-6xl pb-12 pt-6">
   <button
     type="button"
     (click)="etapa() === 2 ? voltarParaCalendario() : voltar()"
-    class="flex cursor-pointer items-center gap-3 text-2xl font-medium hover:text-ponti-roxo sm:text-3xl"
+    class="flex cursor-pointer items-center gap-2 text-lg font-medium text-ponti-marinho hover:text-ponti-roxo sm:text-xl"
   >
-    <app-icone nome="seta-esquerda" [tamanho]="28" />
+    <app-icone nome="seta-esquerda" [tamanho]="22" />
     {{ etapa() === 2 ? 'Escolher outro horário' : 'Mentores recomendados' }}
   </button>
 
   @if (mentor(); as m) {
-    <!-- Cabeçalho do mentor -->
-    <div class="mt-8 flex flex-col gap-6 sm:flex-row">
+    <!-- Cabeçalho do mentor: cartão compacto, para o calendário aparecer sem rolar -->
+    <header class="mt-5 flex flex-col gap-4 rounded-xl border border-gray-300 bg-white p-4 shadow-sm sm:flex-row sm:items-center sm:p-5">
       @if (m.fotoUrl) {
-        <img [src]="m.fotoUrl" [alt]="'Foto de ' + m.nome" class="size-44 shrink-0 rounded-md border border-gray-300 object-cover" />
+        <img [src]="m.fotoUrl" [alt]="'Foto de ' + m.nome" class="size-20 shrink-0 rounded-lg border border-gray-300 object-cover sm:size-24" />
       } @else {
-        <div class="flex size-44 shrink-0 items-center justify-center rounded-md bg-ponti-lilas/40 text-4xl font-semibold text-ponti-marinho" aria-hidden="true">
+        <div class="flex size-20 shrink-0 items-center justify-center rounded-lg bg-ponti-lilas/40 text-3xl font-semibold text-ponti-marinho sm:size-24" aria-hidden="true">
           {{ iniciais() }}
         </div>
       }
-      <div class="flex min-w-0 flex-col">
-        <h1 class="text-3xl font-bold">{{ m.nome }}</h1>
+      <div class="flex min-w-0 flex-1 flex-col">
+        <h1 class="text-balance text-2xl font-bold">{{ m.nome }}</h1>
         @if (m.notaMedia) {
-          <p class="mt-1 flex items-center gap-2 text-gray-700">
-            <app-estrelas [nota]="m.notaMedia" />
+          <p class="mt-0.5 flex flex-wrap items-center gap-2 text-sm text-gray-700">
+            <app-estrelas [nota]="m.notaMedia" [tamanho]="16" />
             <span class="font-semibold">{{ m.notaMedia.toLocaleString('pt-BR', { minimumFractionDigits: 1 }) }}</span>
             <span class="text-gray-500">· {{ m.totalAvaliacoes }} {{ m.totalAvaliacoes === 1 ? 'avaliação' : 'avaliações' }} · {{ m.totalMentorias }} {{ m.totalMentorias === 1 ? 'mentoria' : 'mentorias' }}</span>
           </p>
+        } @else {
+          <p class="mt-0.5 text-sm font-medium text-ponti-roxo">Novo na Ponti</p>
         }
-        @if (m.areasAtuacao) {
-          <p class="mt-2 flex items-center gap-2 text-gray-600">
-            <app-icone nome="maleta" [tamanho]="20" />
-            {{ m.areasAtuacao }}
-          </p>
-        }
-        @if (m.ecossistemas) {
-          <p class="mt-1 flex items-center gap-2 text-gray-600">
-            <app-icone nome="alvo" [tamanho]="20" />
-            {{ m.ecossistemas }}
-          </p>
-        }
-        @if (m.anosExperiencia !== null && m.anosExperiencia !== undefined) {
-          <p class="mt-1 text-gray-600">{{ m.anosExperiencia }} {{ m.anosExperiencia === 1 ? 'ano' : 'anos' }} de experiência</p>
-        }
+        <div class="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm text-gray-600">
+          @if (m.areasAtuacao) {
+            <span class="flex items-center gap-1.5"><app-icone nome="maleta" [tamanho]="16" />{{ m.areasAtuacao }}</span>
+          }
+          @if (m.ecossistemas) {
+            <span class="flex items-center gap-1.5"><app-icone nome="alvo" [tamanho]="16" />{{ m.ecossistemas }}</span>
+          }
+          @if (m.anosExperiencia !== null && m.anosExperiencia !== undefined) {
+            <span>{{ m.anosExperiencia }} {{ m.anosExperiencia === 1 ? 'ano' : 'anos' }} de experiência</span>
+          }
+        </div>
       </div>
-    </div>
+      <p class="flex w-fit shrink-0 flex-col justify-center rounded-lg bg-ponti-lilas/25 px-5 py-2 leading-tight sm:text-right">
+        <span class="text-2xl font-bold text-ponti-roxo">{{ valor() }}</span>
+        <span class="text-sm text-ponti-marinho">{{ duracao() }} de sessão</span>
+      </p>
+    </header>
 
-    <p class="mt-6 flex w-fit flex-col justify-center rounded-lg border border-ponti-lilas px-5 py-2 leading-tight">
-      <span class="text-2xl font-bold text-ponti-roxo">{{ valor() }}</span>
-      <span class="text-sm text-gray-600">{{ duracao() }} de sessão</span>
-    </p>
+    @if (ehStartup() && etapa() < 4) {
+      <!-- Passos do agendamento -->
+      <ol class="mt-5 flex items-center gap-2 text-sm sm:gap-3" aria-label="Passos do agendamento">
+        @for (p of passos; track p.numero) {
+          <li class="flex items-center gap-2" [attr.aria-current]="p.numero === passoAtual() ? 'step' : null">
+            <span
+              class="flex size-7 items-center justify-center rounded-full text-sm font-semibold"
+              [class]="p.numero < passoAtual() ? 'bg-ponti-roxo text-white' : p.numero === passoAtual() ? 'bg-ponti-marinho text-white' : 'bg-gray-200 text-gray-600'"
+            >
+              @if (p.numero < passoAtual()) {
+                <app-icone nome="check" [tamanho]="14" />
+              } @else {
+                {{ p.numero }}
+              }
+            </span>
+            <span [class]="p.numero === passoAtual() ? 'font-semibold text-ponti-marinho' : 'text-gray-600'">{{ p.rotulo }}</span>
+            @if (!$last) {
+              <span class="mx-1 hidden h-px w-8 bg-gray-300 sm:block" aria-hidden="true"></span>
+            }
+          </li>
+        }
+      </ol>
+    }
 
     @if (!ehStartup()) {
       <p class="mt-8 rounded-lg bg-ponti-lilas/20 p-4 text-ponti-marinho">
@@ -57,14 +78,19 @@
       </p>
     } @else {
       @switch (etapa()) {
-        <!-- Etapa 1: calendário -->
+        <!-- Etapa 1: calendário e horários lado a lado, com o resumo e o botão "Seguinte" sempre à vista -->
         @case (1) {
-          <h2 class="mt-10 text-3xl font-medium">Agendar</h2>
+          <div class="mt-5 grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_19rem]">
+            <div class="rounded-xl border border-gray-300 bg-white p-5 shadow-sm sm:p-6">
+              <h2 class="flex items-center gap-2 text-xl font-medium text-ponti-marinho">
+                <app-icone nome="agenda" [tamanho]="22" />
+                Escolha o dia e o horário
+              </h2>
 
-          <div class="mt-6 grid gap-10 lg:grid-cols-[minmax(0,26rem)_16rem]">
-            <!-- Calendário do mês -->
+              <div class="mt-4 grid gap-6 md:grid-cols-[minmax(0,24rem)_minmax(0,1fr)]">
+                <!-- Calendário do mês -->
             <div>
-              <div class="flex items-center gap-4">
+              <div class="flex items-center justify-between gap-2">
                 <button
                   type="button"
                   (click)="mudarMes(-1)"
@@ -74,15 +100,15 @@
                 >
                   &#9664;
                 </button>
-                <span class="min-w-40 text-center text-xl">{{ tituloMes() }}</span>
+                <span class="min-w-40 text-center text-lg font-medium">{{ tituloMes() }}</span>
                 <button type="button" (click)="mudarMes(1)" class="cursor-pointer rounded p-1 text-gray-800" aria-label="Próximo mês">
                   &#9654;
                 </button>
               </div>
 
-              <div class="mt-6 grid grid-cols-7 gap-2 text-center" role="grid" aria-label="Dias do mês">
+              <div class="mt-4 grid grid-cols-7 gap-1.5 text-center" role="grid" aria-label="Dias do mês">
                 @for (d of diasDaSemana; track $index) {
-                  <span class="pb-2 text-lg font-medium text-gray-800">{{ d }}</span>
+                  <span class="pb-1 font-medium text-gray-700">{{ d }}</span>
                 }
                 @for (dia of grade(); track dia.iso) {
                   @if (!dia.doMes) {
@@ -93,13 +119,13 @@
                       (click)="escolherDia(dia)"
                       [attr.aria-pressed]="diaSelecionado() === dia.iso"
                       [attr.aria-label]="'Dia ' + diaDoMes(dia) + ' com horários livres'"
-                      class="mx-auto flex size-12 cursor-pointer items-center justify-center rounded-full text-lg font-semibold transition-colors"
+                      class="mx-auto flex size-11 cursor-pointer items-center justify-center rounded-full font-semibold transition-colors"
                       [class]="diaSelecionado() === dia.iso ? 'bg-ponti-lilas text-ponti-marinho ring-2 ring-ponti-roxo' : 'bg-gray-200 text-ponti-marinho hover:bg-ponti-lilas/50'"
                     >
                       {{ diaDoMes(dia) }}
                     </button>
                   } @else {
-                    <span class="mx-auto flex size-12 items-center justify-center text-lg text-gray-400">{{ diaDoMes(dia) }}</span>
+                    <span class="mx-auto flex size-11 items-center justify-center text-gray-400">{{ diaDoMes(dia) }}</span>
                   }
                 }
               </div>
@@ -113,55 +139,62 @@
               }
             </div>
 
-            <!-- Horários do dia -->
-            <div>
-              <h3 class="text-xl font-medium">Selecionar horário</h3>
-              @if (horariosDoDia().length) {
-                <div class="mt-4 flex flex-col gap-2">
-                  @for (h of horariosDoDia(); track h) {
-                    <button
-                      type="button"
-                      (click)="escolherHorario(h)"
-                      [attr.aria-pressed]="horarioSelecionado() === h"
-                      class="cursor-pointer rounded-lg border py-3 text-lg transition-colors"
-                      [class]="horarioSelecionado() === h ? 'border-ponti-lilas bg-ponti-lilas font-semibold text-white' : 'border-ponti-lilas bg-white hover:bg-ponti-lilas/20'"
-                    >
-                      {{ horarioCurto(h) }}
-                    </button>
+
+                <!-- Horários do dia -->
+                <div>
+                  <h3 class="text-lg font-medium">Horários livres</h3>
+                  @if (horariosDoDia().length) {
+                    <p class="mt-1 text-sm text-gray-600">{{ diaSelecionado() ? 'Em ' + dataDoDiaSelecionado() : '' }}</p>
+                    <div class="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3 md:grid-cols-2">
+                      @for (h of horariosDoDia(); track h) {
+                        <button
+                          type="button"
+                          (click)="escolherHorario(h)"
+                          [attr.aria-pressed]="horarioSelecionado() === h"
+                          class="cursor-pointer rounded-lg border py-2.5 text-lg transition-colors"
+                          [class]="horarioSelecionado() === h ? 'border-ponti-roxo bg-ponti-roxo font-semibold text-white' : 'border-ponti-lilas bg-white hover:bg-ponti-lilas/20'"
+                        >
+                          {{ horarioCurto(h) }}
+                        </button>
+                      }
+                    </div>
+                  } @else {
+                    <p class="mt-3 rounded-lg border border-dashed border-gray-300 p-4 text-gray-500">Escolha um dia destacado no calendário para ver os horários.</p>
                   }
                 </div>
-              } @else {
-                <p class="mt-4 text-gray-500">Escolha um dia destacado no calendário.</p>
-              }
+              </div>
             </div>
-          </div>
 
-          @if (erro()) {
-            <p class="mt-6 rounded-lg bg-red-50 p-4 text-red-700" role="alert">{{ erro() }}</p>
-          }
-
-          @if (horarioSelecionado()) {
-            <h3 class="mt-10 text-2xl font-medium">Data selecionada</h3>
-            <p class="mt-4 text-2xl">{{ textoSelecionado() }}</p>
-            <p class="mt-3 max-w-3xl text-gray-700">
-              Sessão de {{ duracao() }} pelo Google Meet. Depois do pagamento, o mentor confirma o horário e envia o link da reunião.
-            </p>
-            <div class="mt-8 flex justify-center">
+            <!-- Resumo da escolha -->
+            <aside class="rounded-xl border border-ponti-lilas bg-ponti-lilas/10 p-5 shadow-sm lg:sticky lg:top-6" aria-label="Resumo da escolha">
+              <h2 class="text-lg font-semibold text-ponti-marinho">Sua mentoria</h2>
+              @if (horarioSelecionado()) {
+                <p class="mt-3 text-xl font-medium">{{ textoSelecionado() }}</p>
+              } @else {
+                <p class="mt-3 text-gray-600">Nenhum horário escolhido ainda.</p>
+              }
+              <p class="mt-3 text-sm text-gray-700">
+                Sessão de {{ duracao() }} pelo Google Meet. Depois do pagamento, o mentor confirma o horário e envia o link da reunião.
+              </p>
+              @if (erro()) {
+                <p class="mt-4 rounded-lg bg-red-50 p-3 text-sm text-red-700" role="alert">{{ erro() }}</p>
+              }
               <button
                 type="button"
                 (click)="irParaPagamento()"
-                class="flex cursor-pointer items-center gap-3 rounded-lg bg-ponti-lilas px-10 py-3 text-xl font-medium text-white transition hover:bg-ponti-roxo"
+                [disabled]="!horarioSelecionado()"
+                class="mt-5 flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg bg-ponti-roxo px-6 py-3 text-lg font-medium text-white transition hover:bg-ponti-roxo/90 disabled:cursor-default disabled:opacity-50"
               >
                 Seguinte <span aria-hidden="true">&rarr;</span>
               </button>
-            </div>
-          }
+            </aside>
+          </div>
         }
 
         <!-- Etapa 2: resumo e pagamento -->
         @case (2) {
-          <h2 class="mt-10 text-3xl font-medium">Resumo e pagamento</h2>
-          <div class="mt-6 grid max-w-5xl gap-8 lg:grid-cols-[minmax(0,1fr)_20rem]">
+          <h2 class="mt-6 text-2xl font-medium text-ponti-marinho">Resumo e pagamento</h2>
+          <div class="mt-4 grid max-w-5xl gap-8 lg:grid-cols-[minmax(0,1fr)_20rem]">
             <div class="grid content-start gap-6">
               <label class="flex flex-col gap-2">
                 <span class="text-lg font-medium">O que você quer tratar na mentoria? (opcional)</span>
@@ -328,7 +361,7 @@
         <!-- Etapa 3: esperando o Pix -->
         @case (3) {
           @if (agendamento(); as a) {
-            <div class="mt-10 grid max-w-4xl gap-8 rounded-2xl border border-gray-200 bg-white p-6 shadow-sm sm:p-8 md:grid-cols-[16rem_minmax(0,1fr)]">
+            <div class="mx-auto mt-8 grid max-w-4xl gap-8 rounded-2xl border border-gray-200 bg-white p-6 shadow-sm sm:p-8 md:grid-cols-[16rem_minmax(0,1fr)]">
               <div class="mx-auto w-56 rounded-xl border border-gray-200 p-3 md:w-full">
                 @if (a.pagamento?.pixCopiaECola; as codigo) {
                   <app-pix-qr [codigo]="codigo" />
@@ -377,7 +410,7 @@
         <!-- Etapa 4: pagamento aprovado + comprovante -->
         @case (4) {
           @if (agendamento(); as a) {
-            <div class="mt-10 max-w-3xl overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm">
+            <div class="mx-auto mt-8 max-w-3xl overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm">
               <div class="flex items-center gap-4 bg-green-50 p-6 sm:p-8">
                 <span class="flex size-14 shrink-0 items-center justify-center rounded-full bg-green-600 text-white" aria-hidden="true">
                   <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6 9 17l-5-5"/></svg>

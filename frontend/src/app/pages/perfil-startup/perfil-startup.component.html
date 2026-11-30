@@ -1,11 +1,11 @@
-<section class="max-w-4xl pb-12 pt-6">
+<section class="mx-auto max-w-6xl pb-12 pt-6">
   @if (!proprio()) {
     <button
       type="button"
       (click)="voltar()"
-      class="flex cursor-pointer items-center gap-3 text-2xl font-medium hover:text-ponti-roxo sm:text-3xl"
+      class="flex cursor-pointer items-center gap-2 text-lg font-medium text-ponti-marinho hover:text-ponti-roxo sm:text-xl"
     >
-      <app-icone nome="seta-esquerda" [tamanho]="28" />
+      <app-icone nome="seta-esquerda" [tamanho]="22" />
       Startups na plataforma
     </button>
   }
@@ -16,255 +16,326 @@
     <p class="mt-8 rounded-lg bg-red-50 p-4 text-red-700" role="alert">{{ erro() }}</p>
   } @else {
     @if (startup(); as s) {
-      <!-- Cabeçalho -->
-      <div class="mt-8 flex flex-col gap-6 sm:flex-row">
+      <!-- Cabeçalho: identidade em selos e a ação principal acima da dobra -->
+      <header class="mt-5 flex flex-col gap-6 rounded-2xl border border-gray-300 bg-white p-5 shadow-sm sm:p-6 lg:flex-row lg:items-center">
         @if (s.fotoUrl && !fotoQuebrou()) {
-          <img [src]="s.fotoUrl" (error)="fotoQuebrou.set(true)" [alt]="'Logo de ' + s.nome" class="size-44 shrink-0 rounded-md border border-gray-300 object-cover" />
+          <img [src]="s.fotoUrl" (error)="fotoQuebrou.set(true)" [alt]="'Logo de ' + s.nome" class="size-32 shrink-0 rounded-xl border border-gray-300 object-cover sm:size-36" />
         } @else {
           <div
-            class="flex size-44 shrink-0 items-center justify-center rounded-md bg-ponti-lilas/40 text-4xl font-semibold text-ponti-marinho"
+            class="flex size-32 shrink-0 items-center justify-center rounded-xl bg-ponti-lilas/40 text-4xl font-semibold text-ponti-marinho sm:size-36"
             aria-hidden="true"
           >
             {{ iniciais() }}
           </div>
         }
 
-        <div class="flex min-w-0 flex-col">
-          <h1 class="text-balance text-3xl font-bold">{{ s.nome }}</h1>
-
-          @if (s.segmento) {
-            <p class="mt-3 flex items-center gap-2 text-gray-700">
-              <app-icone nome="alvo" [tamanho]="20" />
-              <span class="sr-only">Segmento:</span>
-              {{ s.segmento }}
-            </p>
-          }
-          <p class="flex items-center gap-2 text-gray-700" [class]="s.segmento ? 'mt-2' : 'mt-3'">
-            <app-icone nome="grafico" [tamanho]="20" />
-            <span class="sr-only">Maturidade:</span>
-            @if (nivel(); as n) {
-              Nível {{ n }} de {{ nivelMaximo }}: {{ nomeNivel() }}
-            } @else {
-              Maturidade ainda não informada
+        <div class="flex min-w-0 flex-1 flex-col">
+          <h1 class="text-balance text-3xl font-bold text-ponti-marinho">{{ s.nome }}</h1>
+          <ul class="mt-4 flex flex-wrap gap-2" aria-label="Resumo da startup">
+            @if (s.segmento) {
+              <li class="inline-flex items-center gap-2 rounded-full bg-ponti-lilas/25 px-3 py-1 text-sm font-medium text-ponti-marinho">
+                <app-icone nome="alvo" [tamanho]="16" />
+                <span class="sr-only">Segmento:</span>
+                {{ s.segmento }}
+              </li>
             }
-          </p>
-          @if (local()) {
-            <p class="mt-2 text-sm text-gray-600">{{ local() }}</p>
-          }
-
-          @if (textoLongo()) {
-            <p class="mt-4 line-clamp-3 whitespace-pre-line text-pretty text-lg text-gray-800">{{ descricao() }}</p>
-          }
+            <li class="inline-flex items-center gap-2 rounded-full bg-ponti-lilas/25 px-3 py-1 text-sm font-medium text-ponti-marinho">
+              <app-icone nome="grafico" [tamanho]="16" />
+              <span class="sr-only">Maturidade:</span>
+              @if (nivel(); as n) {
+                Nível {{ n }} de {{ nivelMaximo }}: {{ nomeNivel() }}
+              } @else {
+                Maturidade não informada
+              }
+            </li>
+            @if (local()) {
+              <li class="inline-flex items-center gap-2 rounded-full bg-gray-100 px-3 py-1 text-sm font-medium text-gray-700">
+                <span class="sr-only">Local:</span>
+                {{ local() }}
+              </li>
+            }
+          </ul>
         </div>
-      </div>
 
-      <!-- Ação conforme quem vê: dono edita, mentor sugere mentoria -->
-      @if (proprio()) {
-        <div class="mt-6">
-          <a
-            routerLink="/perfil/editar"
-            class="inline-flex rounded-lg bg-ponti-roxo px-10 py-3 text-lg font-medium text-white transition-colors hover:bg-ponti-roxo/90"
-          >
-            Editar perfil
-          </a>
-        </div>
-      } @else if (ehMentor()) {
-        <div class="mt-6 flex flex-wrap items-center gap-3">
-          <button
-            type="button"
-            (click)="convidar()"
-            [disabled]="!!convite() || enviando()"
-            class="cursor-pointer rounded-lg bg-ponti-roxo px-10 py-3 text-lg font-medium text-white transition-colors hover:bg-ponti-roxo/90 disabled:cursor-default disabled:bg-gray-200 disabled:text-gray-600"
-          >
-            {{ textoBotao() }}
-          </button>
-          @if (convite()?.status === 'PENDENTE') {
+        <!-- Ação conforme quem vê: dono edita, mentor sugere mentoria -->
+        @if (proprio()) {
+          <div class="flex w-full shrink-0 flex-col gap-3 lg:w-56">
+            <a
+              routerLink="/perfil/editar"
+              class="rounded-lg bg-ponti-roxo px-6 py-3 text-center text-lg font-medium text-white transition-colors hover:bg-ponti-roxo/90"
+            >
+              Editar perfil
+            </a>
+          </div>
+        } @else if (ehMentor()) {
+          <div class="flex w-full shrink-0 flex-col gap-3 lg:w-64">
             <button
               type="button"
-              (click)="cancelarConvite()"
-              [disabled]="cancelando()"
-              class="cursor-pointer rounded-lg border border-red-200 bg-white px-6 py-3 text-lg font-medium text-red-600 transition-colors hover:bg-red-50 disabled:cursor-default disabled:text-gray-400"
+              (click)="convidar()"
+              [disabled]="!!convite() || enviando()"
+              class="cursor-pointer rounded-lg bg-ponti-roxo px-6 py-3 text-lg font-medium text-white transition-colors hover:bg-ponti-roxo/90 disabled:cursor-default disabled:bg-gray-200 disabled:text-gray-600"
             >
-              {{ cancelando() ? 'Cancelando...' : 'Cancelar sugestão' }}
+              {{ textoBotao() }}
             </button>
-          }
-          <button
-            type="button"
-            (click)="proposta.abrir()"
-            class="cursor-pointer rounded-lg border border-ponti-roxo bg-white px-10 py-3 text-lg font-medium text-ponti-roxo transition-colors hover:bg-ponti-roxo/10"
-          >
-            Propor acompanhamento
-          </button>
-        </div>
-        @if (erroConvite()) {
-          <p class="mt-3 text-sm text-red-600" role="alert">{{ erroConvite() }}</p>
-        }
-        <app-modal-proposta #proposta [startupId]="s.id ?? 0" [nomeStartup]="s.nome" />
-      }
-
-      <!-- Compatibilidade com o mentor (vem do card "Ver perfil") -->
-      @if (compat; as c) {
-        @if (ehMentor() && !proprio()) {
-          <app-compatibilidade class="mt-8 block" [pontos]="c.pontos" [motivos]="c.motivos" />
-        }
-      }
-
-      <!-- Provas de maturidade (níveis 6 a 9), para o mentor conferir -->
-      @if (temProvas()) {
-        <h2 class="mt-10 text-2xl font-medium">Provas de maturidade</h2>
-        <p class="mt-1 text-sm text-gray-500">Informadas pela própria startup no questionário de maturidade.</p>
-        <dl class="mt-4 grid gap-4 rounded-lg border border-gray-200 p-5 sm:grid-cols-2">
-          @if (linkPrototipo(); as link) {
-            <div class="min-w-0">
-              <dt class="text-sm text-gray-500">Protótipo ou MVP</dt>
-              <dd>
-                <a [href]="link" target="_blank" rel="noopener noreferrer" class="break-all font-medium text-ponti-roxo hover:underline">{{ link }}</a>
-              </dd>
-            </div>
-          }
-          @if (s.ondeTestou) {
-            <div class="min-w-0">
-              <dt class="text-sm text-gray-500">Onde e com quem testou</dt>
-              <dd class="text-gray-900">{{ s.ondeTestou }}</dd>
-            </div>
-          }
-          @if (s.usuariosAtivos) {
-            <div>
-              <dt class="text-sm text-gray-500">Usuários hoje</dt>
-              <dd class="text-gray-900">{{ s.usuariosAtivos }}</dd>
-            </div>
-          }
-          @if (s.faixaFaturamento) {
-            <div>
-              <dt class="text-sm text-gray-500">Faturamento</dt>
-              <dd class="text-gray-900">{{ rotulosFaturamento[s.faixaFaturamento] }}</dd>
-            </div>
-          }
-        </dl>
-      }
-
-      <!-- Startup Pitch -->
-      @if (video(); as url) {
-        <h2 class="mt-10 text-2xl font-medium">Startup Pitch</h2>
-        <div class="mt-4 aspect-video w-full overflow-hidden rounded-md border border-gray-300 bg-black">
-          <iframe
-            [src]="url"
-            class="size-full"
-            [title]="'Pitch da ' + s.nome"
-            allow="accelerometer; encrypted-media; gyroscope; picture-in-picture"
-            allowfullscreen
-          ></iframe>
-        </div>
-      }
-
-      @if (!video() && proprio()) {
-        <h2 class="mt-10 text-2xl font-medium">Startup Pitch</h2>
-        <p class="mt-3 rounded-lg bg-gray-100 p-4 text-gray-600">
-          Você ainda não adicionou o vídeo do pitch.
-          <a routerLink="/perfil/editar" class="font-medium text-ponti-roxo hover:underline">Adicionar agora</a>
-        </p>
-      }
-
-      <!-- Sobre a startup (mesmo padrão do "Sobre mim" do mentor) -->
-      <h2 class="mt-10 text-2xl font-medium">Sobre a startup</h2>
-      @if (blocosSobre().length) {
-        @for (b of blocosSobre(); track $index) {
-          @switch (b.tipo) {
-            @case ('titulo') {
-              <h3 class="mt-6 text-xl font-semibold text-ponti-marinho">{{ b.texto }}</h3>
+            <button
+              type="button"
+              (click)="proposta.abrir()"
+              class="cursor-pointer rounded-lg border border-ponti-roxo bg-white px-6 py-3 text-lg font-medium text-ponti-roxo transition-colors hover:bg-ponti-roxo/10"
+            >
+              Propor acompanhamento
+            </button>
+            @if (convite()?.status === 'PENDENTE') {
+              <button
+                type="button"
+                (click)="cancelarConvite()"
+                [disabled]="cancelando()"
+                class="cursor-pointer rounded-lg px-4 py-2 text-sm font-medium text-red-600 transition-colors hover:bg-red-50 disabled:cursor-default disabled:text-gray-400"
+              >
+                {{ cancelando() ? 'Cancelando...' : 'Cancelar sugestão' }}
+              </button>
             }
-            @case ('lista') {
-              <ul class="mt-4 list-disc space-y-1.5 pl-6 text-lg leading-relaxed text-gray-800">
-                @for (item of b.itens; track $index) {
-                  <li>{{ item }}</li>
+            @if (erroConvite()) {
+              <p class="text-sm text-red-600" role="alert">{{ erroConvite() }}</p>
+            }
+          </div>
+          <app-modal-proposta #proposta [startupId]="s.id ?? 0" [nomeStartup]="s.nome" />
+        }
+      </header>
+
+      <div class="mt-6 grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
+        <!-- Coluna principal -->
+        <div class="flex min-w-0 flex-col gap-6">
+          <!-- Sobre a startup -->
+          <section class="rounded-2xl border border-gray-300 bg-white p-5 shadow-sm sm:p-6" aria-labelledby="titulo-sobre">
+            <h2 id="titulo-sobre" class="flex items-center gap-2 text-xl font-semibold text-ponti-marinho">
+              <app-icone nome="brilho" [tamanho]="22" />
+              Sobre a startup
+            </h2>
+            @if (blocosSobre().length) {
+              @for (b of blocosSobre(); track $index) {
+                @switch (b.tipo) {
+                  @case ('titulo') {
+                    <h3 class="mt-5 text-lg font-semibold text-ponti-marinho">{{ b.texto }}</h3>
+                  }
+                  @case ('lista') {
+                    <ul class="mt-3 list-disc space-y-1.5 pl-6 text-base leading-relaxed text-gray-800 sm:text-lg">
+                      @for (item of b.itens; track $index) {
+                        <li>{{ item }}</li>
+                      }
+                    </ul>
+                  }
+                  @default {
+                    <p class="mt-3 max-w-prose whitespace-pre-line text-pretty text-base leading-relaxed text-gray-800 sm:text-lg">{{ b.texto }}</p>
+                  }
+                }
+              }
+            } @else if (proprio()) {
+              <p class="mt-3 rounded-lg bg-gray-100 p-4 text-gray-600">
+                Você ainda não adicionou uma descrição.
+                <a routerLink="/perfil/editar" class="font-medium text-ponti-roxo hover:underline">Adicionar agora</a>
+              </p>
+            } @else {
+              <p class="mt-3 text-gray-600">Esta startup ainda não adicionou uma descrição.</p>
+            }
+          </section>
+
+          <!-- Startup Pitch -->
+          @if (video(); as url) {
+            <section class="rounded-2xl border border-gray-300 bg-white p-5 shadow-sm sm:p-6" aria-labelledby="titulo-pitch">
+              <h2 id="titulo-pitch" class="flex items-center gap-2 text-xl font-semibold text-ponti-marinho">
+                <app-icone nome="mensagem" [tamanho]="22" />
+                Startup Pitch
+              </h2>
+              <div class="mt-4 aspect-video w-full overflow-hidden rounded-lg border border-gray-300 bg-black">
+                <iframe
+                  [src]="url"
+                  class="size-full"
+                  [title]="'Pitch da ' + s.nome"
+                  allow="accelerometer; encrypted-media; gyroscope; picture-in-picture"
+                  allowfullscreen
+                ></iframe>
+              </div>
+            </section>
+          } @else if (proprio()) {
+            <section class="rounded-2xl border border-gray-300 bg-white p-5 shadow-sm sm:p-6" aria-labelledby="titulo-pitch">
+              <h2 id="titulo-pitch" class="flex items-center gap-2 text-xl font-semibold text-ponti-marinho">
+                <app-icone nome="mensagem" [tamanho]="22" />
+                Startup Pitch
+              </h2>
+              <p class="mt-3 rounded-lg bg-gray-100 p-4 text-gray-600">
+                Você ainda não adicionou o vídeo do pitch.
+                <a routerLink="/perfil/editar" class="font-medium text-ponti-roxo hover:underline">Adicionar agora</a>
+              </p>
+            </section>
+          }
+
+          <!-- Premiações -->
+          @if (certificacoes().length) {
+            <section class="rounded-2xl border border-gray-300 bg-white p-5 shadow-sm sm:p-6" aria-labelledby="titulo-premiacoes">
+              <h2 id="titulo-premiacoes" class="flex items-center gap-2 text-xl font-semibold text-ponti-marinho">
+                <app-icone nome="check" [tamanho]="22" />
+                Premiações e certificações
+              </h2>
+              <ul class="mt-4 flex flex-col gap-4">
+                @for (c of certificacoes(); track c.id) {
+                  <li class="grid gap-1 rounded-lg bg-gray-50 p-4 sm:grid-cols-[8rem_1fr] sm:gap-5">
+                    <span class="text-sm font-medium text-ponti-roxo">{{ formatarPeriodo(c.anoInicio, c.anoFim) }}</span>
+                    <div>
+                      <p class="font-semibold">{{ c.titulo }}</p>
+                      @if (c.instituicao) {
+                        <p class="text-gray-600">{{ c.instituicao }}</p>
+                      }
+                      @if (c.descricao) {
+                        <p class="mt-1 max-w-prose text-gray-700">{{ c.descricao }}</p>
+                      }
+                    </div>
+                  </li>
                 }
               </ul>
-            }
-            @default {
-              <p class="mt-4 whitespace-pre-line text-pretty text-lg leading-relaxed text-gray-800">{{ b.texto }}</p>
+            </section>
+          } @else if (proprio()) {
+            <section class="rounded-2xl border border-gray-300 bg-white p-5 shadow-sm sm:p-6" aria-labelledby="titulo-premiacoes">
+              <h2 id="titulo-premiacoes" class="flex items-center gap-2 text-xl font-semibold text-ponti-marinho">
+                <app-icone nome="check" [tamanho]="22" />
+                Premiações e certificações
+              </h2>
+              <p class="mt-3 rounded-lg bg-gray-100 p-4 text-gray-600">
+                Você ainda não adicionou premiações ou certificações.
+                <a routerLink="/perfil/editar" class="font-medium text-ponti-roxo hover:underline">Adicionar agora</a>
+              </p>
+            </section>
+          }
+        </div>
+
+        <!-- Coluna lateral -->
+        <aside class="flex min-w-0 flex-col gap-6 lg:sticky lg:top-6" aria-label="Informações complementares">
+          @if (compat; as c) {
+            @if (ehMentor() && !proprio()) {
+              <app-compatibilidade class="block [&>div]:mt-0" [pontos]="c.pontos" [motivos]="c.motivos" />
             }
           }
-        }
-      } @else if (proprio()) {
-        <p class="mt-3 rounded-lg bg-gray-100 p-4 text-gray-600">
-          Você ainda não adicionou uma descrição.
-          <a routerLink="/perfil/editar" class="font-medium text-ponti-roxo hover:underline">Adicionar agora</a>
-        </p>
-      } @else {
-        <p class="mt-4 text-lg text-gray-600">Esta startup ainda não adicionou uma descrição.</p>
-      }
-      @if (s.necessidades?.length) {
-        <h3 class="mt-6 font-medium text-ponti-marinho">Precisa de ajuda com</h3>
-        <app-temas-chips class="mt-2 block" [codigos]="s.necessidades" rotulo="Temas em que precisa de ajuda" />
-      }
-      @if (s.atuacoes) {
-        <h3 class="mt-6 font-medium text-ponti-marinho">Áreas de atuação</h3>
-        <p class="mt-1 text-gray-700">{{ s.atuacoes }}</p>
-      }
 
-      <!-- Premiações -->
-      @if (certificacoes().length) {
-        <h2 class="mt-10 text-2xl font-medium">Premiações</h2>
-        <h3 class="mt-3 font-medium text-ponti-marinho">Certificações</h3>
-        <ul class="mt-4 flex flex-col gap-6">
-          @for (c of certificacoes(); track c.id) {
-            <li class="grid gap-1 sm:grid-cols-[9rem_1fr] sm:gap-6">
-              <span class="text-gray-600">{{ formatarPeriodo(c.anoInicio, c.anoFim) }}</span>
-              <div>
-                <p class="font-semibold">{{ c.titulo }}</p>
-                @if (c.instituicao) {
-                  <p class="text-gray-600">{{ c.instituicao }}</p>
-                }
-                @if (c.descricao) {
-                  <p class="mt-1 max-w-prose text-gray-700">{{ c.descricao }}</p>
-                }
+          <!-- Maturidade -->
+          <section class="rounded-2xl border border-gray-300 bg-white p-5 shadow-sm" aria-labelledby="titulo-maturidade">
+            <h2 id="titulo-maturidade" class="flex items-center gap-2 text-lg font-semibold text-ponti-marinho">
+              <app-icone nome="grafico" [tamanho]="20" />
+              Maturidade
+            </h2>
+            @if (nivel(); as n) {
+              <p class="mt-3 flex items-baseline gap-2">
+                <span class="text-3xl font-bold text-ponti-roxo">{{ n }}</span>
+                <span class="text-gray-600">de {{ nivelMaximo }}</span>
+                <app-selo tom="destaque" class="ml-auto">{{ nomeNivel() }}</app-selo>
+              </p>
+              <div class="mt-3 h-2.5 w-full overflow-hidden rounded-full bg-gray-200" role="img" [attr.aria-label]="'Nível ' + n + ' de ' + nivelMaximo">
+                <div class="h-full rounded-full bg-ponti-roxo" [style.width.%]="(n / nivelMaximo) * 100"></div>
               </div>
-            </li>
+            } @else {
+              <p class="mt-3 text-gray-600">Maturidade ainda não informada.</p>
+            }
+
+            @if (temProvas()) {
+              <h3 class="mt-5 text-sm font-semibold uppercase tracking-wide text-gray-500">Provas informadas</h3>
+              <dl class="mt-2 grid gap-3">
+                @if (linkPrototipo(); as link) {
+                  <div class="min-w-0">
+                    <dt class="text-sm text-gray-500">Protótipo ou MVP</dt>
+                    <dd>
+                      <a [href]="link" target="_blank" rel="noopener noreferrer" class="break-all font-medium text-ponti-roxo hover:underline">{{ link }}</a>
+                    </dd>
+                  </div>
+                }
+                @if (s.ondeTestou) {
+                  <div class="min-w-0">
+                    <dt class="text-sm text-gray-500">Onde e com quem testou</dt>
+                    <dd class="text-gray-900">{{ s.ondeTestou }}</dd>
+                  </div>
+                }
+                @if (s.usuariosAtivos) {
+                  <div>
+                    <dt class="text-sm text-gray-500">Usuários hoje</dt>
+                    <dd class="text-gray-900">{{ s.usuariosAtivos }}</dd>
+                  </div>
+                }
+                @if (s.faixaFaturamento) {
+                  <div>
+                    <dt class="text-sm text-gray-500">Faturamento</dt>
+                    <dd class="text-gray-900">{{ rotulosFaturamento[s.faixaFaturamento] }}</dd>
+                  </div>
+                }
+              </dl>
+              <p class="mt-3 text-xs text-gray-500">Informadas pela própria startup no questionário de maturidade.</p>
+            }
+          </section>
+
+          <!-- Precisa de ajuda com / áreas de atuação -->
+          @if (s.necessidades?.length || s.atuacoes) {
+            <section class="rounded-2xl border border-gray-300 bg-white p-5 shadow-sm" aria-labelledby="titulo-necessidades">
+              <h2 id="titulo-necessidades" class="flex items-center gap-2 text-lg font-semibold text-ponti-marinho">
+                <app-icone nome="alvo" [tamanho]="20" />
+                Onde atua e o que precisa
+              </h2>
+              @if (s.necessidades?.length) {
+                <h3 class="mt-3 text-sm font-semibold uppercase tracking-wide text-gray-500">Precisa de ajuda com</h3>
+                <app-temas-chips class="mt-2 block" [codigos]="s.necessidades" rotulo="Temas em que precisa de ajuda" />
+              }
+              @if (s.atuacoes) {
+                <h3 class="mt-4 text-sm font-semibold uppercase tracking-wide text-gray-500">Áreas de atuação</h3>
+                <p class="mt-1 text-gray-700">{{ s.atuacoes }}</p>
+              }
+            </section>
           }
-        </ul>
-      }
 
-      @if (!certificacoes().length && proprio()) {
-        <h2 class="mt-10 text-2xl font-medium">Premiações</h2>
-        <p class="mt-3 rounded-lg bg-gray-100 p-4 text-gray-600">
-          Você ainda não adicionou premiações ou certificações.
-          <a routerLink="/perfil/editar" class="font-medium text-ponti-roxo hover:underline">Adicionar agora</a>
-        </p>
-      }
+          <!-- Contato -->
+          @if (site(); as link) {
+            <section class="rounded-2xl border border-gray-300 bg-white p-5 shadow-sm" aria-labelledby="titulo-site">
+              <h2 id="titulo-site" class="flex items-center gap-2 text-lg font-semibold text-ponti-marinho">
+                <app-icone nome="link" [tamanho]="20" />
+                Site
+              </h2>
+              <a
+                [href]="link"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="mt-3 inline-flex max-w-full items-center gap-2 break-all rounded-lg border border-ponti-lilas px-3 py-2 text-gray-800 transition-colors hover:bg-ponti-lilas/20"
+              >
+                {{ s.site }}
+              </a>
+            </section>
+          }
 
-      <!-- Site da startup -->
-      @if (site(); as link) {
-        <h2 class="mt-10 text-2xl font-medium">Site</h2>
-        <a
-          [href]="link"
-          target="_blank"
-          rel="noopener noreferrer"
-          class="mt-2 inline-flex items-center gap-2 break-all text-gray-700 underline-offset-2 hover:underline"
-        >
-          {{ s.site }}
-        </a>
-      }
+          @if (linkedin(); as link) {
+            <section class="rounded-2xl border border-gray-300 bg-white p-5 shadow-sm" aria-labelledby="titulo-contato">
+              <h2 id="titulo-contato" class="flex items-center gap-2 text-lg font-semibold text-ponti-marinho">
+                <app-icone nome="link" [tamanho]="20" />
+                Contato
+              </h2>
+              <a
+                [href]="link"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="mt-3 inline-flex max-w-full items-center gap-2 break-all rounded-lg border border-ponti-lilas px-3 py-2 text-gray-800 transition-colors hover:bg-ponti-lilas/20"
+              >
+                <app-icone nome="linkedin" [tamanho]="20" />
+                <span class="sr-only">LinkedIn:</span>
+                {{ s.linkedinUrl }}
+              </a>
+            </section>
+          }
 
-      <!-- Redes de contato -->
-      @if (linkedin(); as link) {
-        <h2 class="mt-10 text-2xl font-medium">Redes de contato</h2>
-        <h3 class="mt-3 font-medium text-ponti-marinho">LinkedIn</h3>
-        <a
-          [href]="link"
-          target="_blank"
-          rel="noopener noreferrer"
-          class="mt-2 inline-flex items-center gap-2 text-gray-700 underline-offset-2 hover:underline"
-        >
-          <app-icone nome="linkedin" [tamanho]="20" />
-          <span class="sr-only">LinkedIn:</span>
-          {{ s.linkedinUrl }}
-        </a>
-      }
-      @if (ehMentor() && !proprio()) {
-        <p class="mt-10 text-gray-600">
-          As mentorias acontecem pelo link do Google Meet que você envia ao confirmar o horário que a startup agendar.
-        </p>
-      }
+          @if (ehMentor() && !proprio()) {
+            <section class="rounded-2xl border border-ponti-lilas bg-ponti-lilas/10 p-5" aria-labelledby="titulo-como">
+              <h2 id="titulo-como" class="flex items-center gap-2 text-lg font-semibold text-ponti-marinho">
+                <app-icone nome="agenda-relogio" [tamanho]="20" />
+                Como funcionam as mentorias
+              </h2>
+              <p class="mt-2 text-gray-700">
+                As mentorias acontecem pelo link do Google Meet que você envia ao confirmar o horário que a startup agendar.
+              </p>
+            </section>
+          }
+        </aside>
+      </div>
     }
   }
 </section>
