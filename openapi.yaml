@@ -44,7 +44,7 @@ tags:
       acompanhamentos e contas que precisam de atenção), lista de usuários com bloqueio e
       desbloqueio, e o registro de auditoria dessas ações.
   - name: Match
-    description: Compatibilidade entre startups e mentores, calculada a partir dos temas e do setor.
+    description: Compatibilidade entre startups e mentores, calculada a partir dos temas, do setor, do estágio e do valor.
   - name: Temas
     description: Assuntos usados no match entre startups e mentores.
   - name: Acompanhamentos
@@ -74,8 +74,11 @@ paths:
       tags: [Match]
       summary: Mentores ordenados pela compatibilidade com a startup logada
       description: >
-        Só para startups (mentor recebe 403). A compatibilidade vai de 0 a 100: 75 pontos pelos temas que o
-        mentor cobre entre os que a startup precisa, mais 25 pelo setor (metade se o mentor atende todas as áreas).
+        Só para startups (mentor recebe 403). A compatibilidade vai de 0 a 100, com quatro critérios:
+        temas que o mentor cobre entre os que a startup precisa (60), setor (20; metade se o mentor atende
+        todas as áreas), estágio (10; a fase da startup está entre as fases do mentor) e valor (10; a sessão
+        cabe no orçamento da startup; só conta se houver pelo menos um tema em comum). Critério sem dado (mentor sem fases, startup sem questionário de
+        maturidade ou sem orçamento) sai da conta, e a nota é recalculada sobre os pesos que sobram.
         Cada item traz os motivos escritos.
       responses:
         "401": { $ref: "#/components/responses/SemLogin" }
@@ -1463,7 +1466,7 @@ components:
         cabeNoOrcamento:
           type: boolean
           nullable: true
-          description: "O valor da sessão do mentor cabe no orçamento da startup. Ausente quando a startup não informou o orçamento. Não muda a compatibilidade."
+          description: "O valor da sessão do mentor cabe no orçamento da startup. Ausente quando a startup não informou o orçamento. Também entra na compatibilidade (critério valor)."
           example: true
     OrcamentoSessao:
       type: string
@@ -1482,6 +1485,11 @@ components:
       type: string
       description: Assunto em que uma startup precisa de ajuda ou em que um mentor ajuda.
       enum: [VALIDACAO, PRODUTO, TECNOLOGIA, PITCH, FINANCAS, VENDAS, MARKETING, JURIDICO, GESTAO]
+      example: VALIDACAO
+    FaseStartup:
+      type: string
+      description: "Fase da startup, pelos níveis do questionário de maturidade: IDEACAO (1 a 3), VALIDACAO (4 a 6), OPERACAO (7 a 9)."
+      enum: [IDEACAO, VALIDACAO, OPERACAO]
       example: VALIDACAO
     TemaOpcao:
       type: object
@@ -1572,6 +1580,10 @@ components:
           maxItems: 5
           items: { $ref: "#/components/schemas/Tema" }
           description: "Temas em que o mentor ajuda. Alimentam o match com as startups."
+        fases:
+          type: array
+          items: { $ref: "#/components/schemas/FaseStartup" }
+          description: "Fases de startup que o mentor gosta de acompanhar. Entram no match (critério estágio)."
         id:
           type: integer
           format: int64
@@ -1626,6 +1638,10 @@ components:
       type: object
       description: Todos os campos são opcionais
       properties:
+        fases:
+          type: array
+          items: { $ref: "#/components/schemas/FaseStartup" }
+          description: "Fases de startup que o mentor acompanha. Lista vazia apaga; campo ausente mantém."
         temas:
           type: array
           maxItems: 5
@@ -1895,6 +1911,10 @@ components:
           maxItems: 5
           items: { $ref: "#/components/schemas/Tema" }
           description: "Temas em que o mentor ajuda (escolha de 1 a 5 na tela de cadastro)."
+        fases:
+          type: array
+          items: { $ref: "#/components/schemas/FaseStartup" }
+          description: "Fases de startup que o mentor gosta de acompanhar (opcional)."
         nome:
           type: string
           maxLength: 255
