@@ -3,7 +3,7 @@
   <header class="sticky top-0 z-40 border-b border-neutral-100 bg-white/90 backdrop-blur">
     <div class="mx-auto flex h-24 max-w-7xl items-center justify-between px-6 lg:px-10">
       <a href="#inicio" (click)="irPara($event, 'inicio')" class="shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-auth-marinho" aria-label="Ponti, ir para o início">
-        <img src="logo.svg" alt="Ponti" class="h-8 w-auto" />
+        <img src="logo.svg" alt="Ponti" class="h-10 w-auto" />
       </a>
 
       <nav class="hidden items-center gap-10 md:flex" aria-label="Principal">
@@ -96,12 +96,12 @@
           </text>
         </svg>
 
-        <div class="relative mx-auto flex max-w-2xl flex-col items-center px-6 pb-20 pt-[calc(min(100vw,1920px)*0.17+2rem)] text-center md:pb-24 md:pt-[calc(min(100vw,1920px)*0.17)]">
+        <div class="relative mx-auto flex max-w-2xl flex-col items-center px-6 pb-20 pt-[calc(min(100vw,1920px)*0.17+2rem)] text-center md:pb-24 md:pt-[calc(min(100vw,1920px)*0.17+2rem)]">
           <h1 id="titulo-hero" class="max-w-xs text-4xl font-bold leading-tight text-auth-marinho md:sr-only">
             Conectando o futuro da <span class="text-ponti-lilas-escuro">Inovação</span>
           </h1>
 
-          <p class="mt-6 max-w-md text-lg leading-relaxed text-gray-700 md:mt-4">
+          <p class="mt-6 max-w-md text-l leading-relaxed text-gray-700 md:mt-4">
             Com a Ponti, você conecta mentores e projetos, organiza metas e acompanha cada etapa da evolução em um só lugar.
           </p>
 
@@ -133,15 +133,15 @@
     <section id="por-que-ponti" class="scroll-mt-16 px-6 py-16 lg:px-10 lg:py-24" aria-labelledby="titulo-por-que">
       <div class="mx-auto max-w-7xl">
         <p class="text-lg text-gray-800">Por que a Ponti?</p>
-        <h2 id="titulo-por-que" class="mt-4 text-3xl font-semibold leading-tight text-auth-marinho md:text-5xl">
+        <h2 id="titulo-por-que" class="mt-4 text-3xl font-semibold leading-tight text-auth-marinho md:text-4xl">
           Da ideia inicial à<br />
           <span class="text-ponti-roxo">maturidade validada</span>
         </h2>
 
         <div class="mt-8 max-w-xl border-t border-neutral-200 pt-8">
-          <p class="text-xl text-gray-900">Por que funciona na prática</p>
+          <p class="text-lg text-gray-900">Por que funciona na prática</p>
 
-          <ul class="mt-8 flex flex-col gap-8 leading-relaxed">
+          <ul class="text-lg mt-8 flex flex-col gap-8 leading-relaxed">
             <li class="flex gap-3">
               <span class="mt-3 h-0.5 w-3 shrink-0 bg-ponti-lilas" aria-hidden="true"></span>
               <p><strong class="font-semibold">Diagnóstico técnico com TRL da NASA</strong> para saber exatamente onde sua startup está e qual é o próximo passo.</p>
@@ -156,7 +156,7 @@
             </li>
           </ul>
 
-          <p class="mt-8 text-lg">
+          <p class="mt-8 text-base">
             Quer descobrir o nível da sua startup?
             <a routerLink="/cadastro" class="font-semibold text-[#7c3aed] hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-auth-marinho">Comece seu diagnóstico</a>
           </p>
@@ -171,8 +171,8 @@
 
         <div class="mt-12 grid gap-12 lg:grid-cols-2 lg:gap-16">
           <!-- Espaço para a ilustração da jornada (ainda sem arte definida) -->
-          <div class="flex min-h-56 items-end lg:min-h-[26rem]">
-            <p class="text-2xl font-semibold leading-snug text-ponti-lilas-escuro md:text-3xl">
+          <div class="flex min-h-15 items-end lg:min-h-[26rem]">
+            <p class="text-2xl font-semibold leading-snug text-ponti-lilas-escuro md:text-4xl">
               Sua jornada de<br />
               inovação começa na <span class="text-auth-marinho">Ponti</span>
             </p>
@@ -233,7 +233,7 @@
                   [class]="passoAberto() === i ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'"
                 >
                   <div class="overflow-hidden" [attr.inert]="passoAberto() === i ? null : ''">
-                    <p class="pb-4 pl-11 text-sm leading-relaxed text-gray-700">{{ passo.texto }}</p>
+                    <p class="pb-4 pl-11 text-lg leading-relaxed text-gray-700">{{ passo.texto }}</p>
                   </div>
                 </div>
               </li>
@@ -243,16 +243,38 @@
       </div>
     </section>
 
-    <!-- ============ Objetivo ============ -->
+    <!-- ============ Nosso Objetivo ============ -->
     <section id="objetivo" class="scroll-mt-16 px-6 py-16 lg:px-10 lg:py-24" aria-labelledby="titulo-objetivo">
       <div class="mx-auto max-w-7xl">
-        <h2 id="titulo-objetivo" class="text-3xl font-semibold text-black md:text-4xl">Objetivo</h2>
+        <p class="text-lg text-gray-800">Nosso Objetivo</p>
+        <h2 id="titulo-objetivo" class="mt-4 max-w-2xl text-3xl font-semibold leading-tight text-auth-marinho md:text-4xl">
+          Transformar orientação em evolução real para quem constrói o <span class="text-ponti-roxo">futuro.</span>
+        </h2>
 
-        <!-- TODO: substituir os espaços reservados pelo conteúdo (imagem + texto) de cada objetivo -->
-        <div class="mt-10 grid gap-6 sm:grid-cols-3 lg:gap-24">
-          @for (item of objetivos; track item) {
-            <div class="aspect-[16/9] rounded-sm bg-neutral-300 sm:aspect-[3/4]" aria-hidden="true"></div>
-          }
+        <div class="mt-8 max-w-xl border-t border-neutral-200 pt-8">
+          <p class="text-lg leading-relaxed text-gray-900">
+            A Ponti nasceu para encurtar a distância entre boas ideias e execução validada — unindo avaliação técnica, metas claras e mentoria especializada em um só fluxo.
+          </p>
+
+          <ul class="mt-8 flex flex-col gap-8 leading-relaxed">
+            <li class="flex gap-3">
+              <span class="text-lg mt-3 h-0.5 w-3 shrink-0 bg-ponti-lilas" aria-hidden="true"></span>
+              <p><strong class="font-semibold">Para startups:</strong> clareza sobre o estágio atual do negócio e próximos passos práticos para evoluir.</p>
+            </li>
+            <li class="flex gap-3">
+              <span class="text-lg mt-3 h-0.5 w-3 shrink-0 bg-ponti-lilas" aria-hidden="true"></span>
+              <p><strong class="font-semibold">Para mentores:</strong> acompanhamento estruturado de metas, prazos e entregas sem burocracia.</p>
+            </li>
+            <li class="flex gap-3">
+              <span class="mt-3 h-0.5 w-3 shrink-0 bg-ponti-lilas" aria-hidden="true"></span>
+              <p><strong class="font-semibold">Para o ecossistema:</strong> conexões mais assertivas e jornadas de inovação com evolução mensurável.</p>
+            </li>
+          </ul>
+        </div>
+
+        <!-- Card interativo: escolha um nível e veja o estágio atual e a próxima meta -->
+        <div class="mt-16 flex justify-center">
+          <app-trl-diagnostico-card [nivelInicial]="6" />
         </div>
       </div>
     </section>
@@ -302,7 +324,7 @@
                 [class]="perguntaAberta() === i ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'"
               >
                 <div class="overflow-hidden" [attr.inert]="perguntaAberta() === i ? null : ''">
-                  <p class="pb-5 text-sm leading-relaxed text-gray-700">{{ item.resposta }}</p>
+                  <p class="pb-5 text-lg leading-relaxed text-gray-700">{{ item.resposta }}</p>
                 </div>
               </div>
             </li>
@@ -312,46 +334,67 @@
     </section>
   </main>
 
-  <!-- ============ Rodapé ============ -->
-  <footer class="mt-8 rounded-t-[50%_5vw] bg-linear-to-r from-[#2b3a9f] to-[#7b2ff7] px-6 pb-8 pt-20 text-white lg:px-10 lg:pt-24">
-    <div class="mx-auto flex max-w-7xl flex-col gap-12 md:flex-row md:items-start md:justify-between">
-      <div>
-        <img src="logo-branco.svg" alt="Ponti" class="w-40" />
-        <p class="mt-2 text-xs font-medium">Conectando o futuro da inovação</p>
-      </div>
-
-      <div class="flex gap-16">
-        <nav aria-label="Navegação do rodapé">
-          <h2 class="text-sm font-semibold">Navegação</h2>
-          <ul class="mt-3 flex flex-col gap-1.5 text-xs">
-            @for (item of menu; track item.id) {
-              <li>
-                <a [href]="'#' + item.id" (click)="irPara($event, item.id)" class="hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
-                  {{ item.rotulo }}
-                </a>
-              </li>
-            }
-          </ul>
-        </nav>
-
-        <nav aria-label="Plataforma">
-          <h2 class="text-sm font-semibold">Plataforma</h2>
-          <ul class="mt-3 flex flex-col gap-1.5 text-xs">
-            <li><a routerLink="/cadastro" class="hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">Criar Conta</a></li>
-            <li><a routerLink="/login" class="hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">Fazer Login</a></li>
-          </ul>
-        </nav>
-      </div>
+<!-- ============ Rodapé ============ -->
+<footer
+  class="relative mt-8 bg-cover bg-top bg-no-repeat px-6 pb-8 pt-24 text-white lg:px-10 lg:pt-32"
+  style="background-image: url('Footer-fundo-ponti.svg');"
+>
+  <div class="mx-auto flex max-w-7xl flex-col gap-12 md:flex-row md:items-start md:justify-between">
+    <div>
+      <img src="logo-branco.svg" alt="Ponti" class="w-77" />
+      <p class="mt-2 text-lg font-medium">Conectando o futuro da inovação</p>
     </div>
 
-    <div class="mx-auto mt-12 flex max-w-7xl flex-col gap-3 text-xs sm:flex-row sm:items-center sm:justify-between">
-      <p>© {{ anoAtual }} Ponti. Todos os direitos reservados.</p>
-      <!-- TODO: apontar para as páginas de Privacidade e Termos quando existirem -->
-      <p>
-        <a href="#" (click)="$event.preventDefault()" class="hover:underline">Privacidade</a>
-        •
-        <a href="#" (click)="$event.preventDefault()" class="hover:underline">Termos</a>
-      </p>
+    <div class="flex gap-16">
+      <nav aria-label="Navegação do rodapé">
+        <h2 class="text-lg font-semibold">Navegação</h2>
+        <ul class="mt-3 flex flex-col gap-1.5 text-lg">
+          @for (item of menu; track item.id) {
+            <li>
+              <a
+                [href]="'#' + item.id"
+                (click)="irPara($event, item.id)"
+                class="hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+              >
+                {{ item.rotulo }}
+              </a>
+            </li>
+          }
+        </ul>
+      </nav>
+
+      <nav aria-label="Plataforma">
+        <h2 class="text-lg font-semibold">Plataforma</h2>
+        <ul class="mt-3 flex flex-col gap-1.5 text-lg">
+          <li>
+            <a
+              routerLink="/cadastro"
+              class="hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+            >
+              Criar Conta
+            </a>
+          </li>
+          <li>
+            <a
+              routerLink="/login"
+              class="hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+            >
+              Fazer Login
+            </a>
+          </li>
+        </ul>
+      </nav>
     </div>
-  </footer>
+  </div>
+
+  <div class="mx-auto mt-12 flex max-w-7xl flex-col gap-3 text-lg sm:flex-row sm:items-center sm:justify-between">
+    <p>© {{ anoAtual }} Ponti. Todos os direitos reservados.</p>
+    <!-- TODO: apontar para as páginas de Privacidade e Termos quando existirem -->
+    <p>
+      <a href="#" (click)="$event.preventDefault()" class="hover:underline">Privacidade</a>
+      •
+      <a href="#" (click)="$event.preventDefault()" class="hover:underline">Termos</a>
+    </p>
+  </div>
+</footer>
 </div>

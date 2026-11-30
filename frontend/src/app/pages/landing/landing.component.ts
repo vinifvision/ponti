@@ -1,5 +1,6 @@
 import { AfterViewInit, Component, DestroyRef, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { TrlDiagnosticoCardComponent } from '../../shared/trl-diagnostico-card/trl-diagnostico-card.component';
 
 type IconePasso = 'diagnostico' | 'mentores' | 'metas' | 'evolucao';
 
@@ -24,7 +25,7 @@ interface LinkMenu {
 @Component({
   selector: 'app-landing',
   standalone: true,
-  imports: [RouterLink],
+  imports: [RouterLink, TrlDiagnosticoCardComponent],
   templateUrl: './landing.component.html',
 })
 export class LandingComponent implements AfterViewInit {
@@ -84,9 +85,6 @@ export class LandingComponent implements AfterViewInit {
         'Não. Criar sua conta, cadastrar seu projeto ou perfil de mentor e realizar o diagnóstico inicial são totalmente gratuitos. O investimento acontece apenas ao contratar as mentorias na plataforma.',
     },
   ];
-
-  // TODO: a seção "Objetivo" ainda não tem conteúdo definido; são 3 espaços reservados (imagem/texto).
-  readonly objetivos = [1, 2, 3];
 
   // Estado da tela
   readonly menuAberto = signal(false);
