@@ -2,6 +2,7 @@ package com.ponti.api.dto;
 
 import com.ponti.api.model.OrcamentoSessao;
 import com.ponti.api.model.Tema;
+import com.ponti.api.model.Uf;
 import com.ponti.api.model.Whatsapp;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
@@ -18,7 +19,7 @@ public record AtualizacaoStartup(
         @Size(max = 2000) String atuacoes,
         @Size(max = 255) String segmento,
         @Size(max = 120) String cidade,
-        @Size(max = 2) String estado,
+        @Pattern(regexp = "(" + Uf.FORMATO + ")?", message = Uf.MENSAGEM) String estado,
         @Size(max = 500) String site,
         // Lista vazia apaga; ausente mantém
         @Size(max = 3) Set<Tema> necessidades,
@@ -33,5 +34,6 @@ public record AtualizacaoStartup(
 
     public AtualizacaoStartup {
         if (whatsapp != null) whatsapp = whatsapp.isBlank() ? "" : Whatsapp.normalizar(whatsapp);
+        estado = Uf.normalizar(estado);
     }
 }

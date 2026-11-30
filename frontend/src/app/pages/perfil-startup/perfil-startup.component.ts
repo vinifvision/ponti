@@ -68,6 +68,9 @@ export class PerfilStartupComponent implements OnInit {
     return !!(this.linkPrototipo() || s?.ondeTestou || s?.usuariosAtivos || s?.faixaFaturamento);
   });
   linkedin = computed(() => linkSeguro(this.startup()?.linkedinUrl));
+  site = computed(() => linkSeguro(this.startup()?.site));
+  // Fica true se o link da foto não abrir: aí aparecem as iniciais no lugar da imagem quebrada
+  fotoQuebrou = signal(false);
 
   descricao = computed(() => this.startup()?.descricao?.trim() ?? '');
   // Texto grande: o cabeçalho mostra só um resumo (3 linhas) e o texto inteiro fica em "Sobre a startup".

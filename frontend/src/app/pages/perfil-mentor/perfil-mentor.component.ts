@@ -23,6 +23,7 @@ import {
   linkSeguro,
 } from '../../shared/mentoria.utils';
 import { iniciais } from '../../shared/texto.utils';
+import { textoLocal } from '../../shared/ufs';
 
 // Página pública do mentor (design "Mentores recomendados > perfil"):
 // cabeçalho, preço e duração, Agendar, compatibilidade com a startup logada, Sobre mim com vídeo,
@@ -61,6 +62,9 @@ export class PerfilMentorComponent implements OnInit {
   valor = computed(() => formatarValorSessao(this.mentor()?.valorSessao));
   duracao = computed(() => formatarDuracao(this.mentor()?.duracaoSessaoMinutos));
   linkedin = computed(() => linkSeguro(this.mentor()?.linkedinUrl));
+  local = computed(() => textoLocal(this.mentor()?.cidade, this.mentor()?.estado));
+  // Fica true se o link da foto não abrir: aí aparecem as iniciais no lugar da imagem quebrada
+  fotoQuebrou = signal(false);
 
   // Só monta o player com o id do vídeo do YouTube; qualquer outro link é ignorado.
   video = computed<SafeResourceUrl | null>(() => {

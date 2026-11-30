@@ -22,6 +22,9 @@ public record MentorResposta(
         String fotoUrl,
         String videoUrl,
         String linkedinUrl,
+        String cidade,
+        String estado,
+        String cargoAtual,
         Double notaMedia,
         long totalAvaliacoes,
         long totalMentorias) {
@@ -29,6 +32,6 @@ public record MentorResposta(
     public static MentorResposta de(Mentor m, Double notaMedia, long totalAvaliacoes, long totalMentorias) {
         return new MentorResposta(m.getId(), m.getNome(), m.getBio(), m.getAreasAtuacao(), m.getEcossistemas(), m.getTemas(), m.getFases(),
                 m.getAnosExperiencia(), m.getValorSessao(), m.getDuracaoSessaoMinutos(), m.getFotoUrl(),
-                m.getVideoUrl(), m.getLinkedinUrl(), notaMedia, totalAvaliacoes, totalMentorias);
+                m.getVideoUrl(), m.getLinkedinUrl(), m.getCidade(), m.getEstado(), m.getCargoAtual(), notaMedia, totalAvaliacoes, totalMentorias);
     }
 }

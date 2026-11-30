@@ -18,8 +18,8 @@
     @if (startup(); as s) {
       <!-- Cabeçalho -->
       <div class="mt-8 flex flex-col gap-6 sm:flex-row">
-        @if (s.fotoUrl) {
-          <img [src]="s.fotoUrl" [alt]="'Logo de ' + s.nome" class="size-44 shrink-0 rounded-md border border-gray-300 object-cover" />
+        @if (s.fotoUrl && !fotoQuebrou()) {
+          <img [src]="s.fotoUrl" (error)="fotoQuebrou.set(true)" [alt]="'Logo de ' + s.nome" class="size-44 shrink-0 rounded-md border border-gray-300 object-cover" />
         } @else {
           <div
             class="flex size-44 shrink-0 items-center justify-center rounded-md bg-ponti-lilas/40 text-4xl font-semibold text-ponti-marinho"
@@ -230,6 +230,19 @@
           Você ainda não adicionou premiações ou certificações.
           <a routerLink="/perfil/editar" class="font-medium text-ponti-roxo hover:underline">Adicionar agora</a>
         </p>
+      }
+
+      <!-- Site da startup -->
+      @if (site(); as link) {
+        <h2 class="mt-10 text-2xl font-medium">Site</h2>
+        <a
+          [href]="link"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="mt-2 inline-flex items-center gap-2 break-all text-gray-700 underline-offset-2 hover:underline"
+        >
+          {{ s.site }}
+        </a>
       }
 
       <!-- Redes de contato -->

@@ -18,8 +18,8 @@
   @if (mentor(); as m) {
     <!-- Cabeçalho -->
     <div class="mt-8 flex flex-col gap-6 sm:flex-row">
-      @if (m.fotoUrl) {
-        <img [src]="m.fotoUrl" [alt]="'Foto de ' + m.nome" class="size-40 shrink-0 rounded-md border border-gray-300 object-cover" />
+      @if (m.fotoUrl && !fotoQuebrou()) {
+        <img [src]="m.fotoUrl" (error)="fotoQuebrou.set(true)" [alt]="'Foto de ' + m.nome" class="size-40 shrink-0 rounded-md border border-gray-300 object-cover" />
       } @else {
         <div
           class="flex size-40 shrink-0 items-center justify-center rounded-md bg-ponti-lilas/40 text-4xl font-semibold text-ponti-marinho"
@@ -53,6 +53,12 @@
             <span class="sr-only">Setores:</span>
             {{ m.ecossistemas }}
           </p>
+        }
+        @if (m.cargoAtual) {
+          <p class="mt-1 text-gray-600">{{ m.cargoAtual }}</p>
+        }
+        @if (local()) {
+          <p class="mt-1 text-sm text-gray-600">{{ local() }}</p>
         }
         @if (m.anosExperiencia !== null && m.anosExperiencia !== undefined) {
           <p class="mt-1 text-gray-600">{{ m.anosExperiencia }} {{ m.anosExperiencia === 1 ? 'ano' : 'anos' }} de experiência</p>

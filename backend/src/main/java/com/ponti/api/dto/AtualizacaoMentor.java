@@ -4,6 +4,7 @@ import jakarta.validation.constraints.DecimalMax;
 import jakarta.validation.constraints.DecimalMin;
 import com.ponti.api.model.FaseStartup;
 import com.ponti.api.model.Tema;
+import com.ponti.api.model.Uf;
 import com.ponti.api.model.Whatsapp;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
@@ -29,6 +30,10 @@ public record AtualizacaoMentor(
         @Size(max = 500) String fotoUrl,
         @Size(max = 500) String videoUrl,
         @Size(max = 500) String linkedinUrl,
+        // Localização e cargo atual (opcionais): "" apaga
+        @Size(max = 120) String cidade,
+        @Pattern(regexp = "(" + Uf.FORMATO + ")?", message = Uf.MENSAGEM) String estado,
+        @Size(max = 120) String cargoAtual,
         // Obrigatório para o mentor: pode trocar, mas não apagar ("" é recusado)
         @Pattern(regexp = Whatsapp.FORMATO, message = "WhatsApp inválido: informe DDD + número")
         String whatsapp,
@@ -36,5 +41,6 @@ public record AtualizacaoMentor(
 
     public AtualizacaoMentor {
         if (whatsapp != null) whatsapp = whatsapp.isBlank() ? "" : Whatsapp.normalizar(whatsapp);
+        estado = Uf.normalizar(estado);
     }
 }

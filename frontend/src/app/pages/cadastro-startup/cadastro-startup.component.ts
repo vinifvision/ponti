@@ -16,6 +16,8 @@ import { SeletorBuscaComponent } from '../../shared/seletor-busca/seletor-busca.
 import { SeletorTemasComponent } from '../../shared/seletor-temas/seletor-temas.component';
 import { QuestionarioMaturidadeComponent } from '../../shared/questionario-maturidade/questionario-maturidade.component';
 import { NIVEL_MAXIMO, NOMES_NIVEIS, calcularNivel } from '../../shared/maturidade';
+import { idVideoYoutube, linkSeguro } from '../../shared/mentoria.utils';
+import { UFS } from '../../shared/ufs';
 
 // Cadastro da startup em três etapas:
 // 1. questionário de maturidade (componente app-questionario-maturidade, com prova nos níveis 6 a 9);
@@ -77,6 +79,12 @@ export class CadastroStartupComponent {
   // Investimento pretendido por sessão (opcional): '' = não informou
   orcamentoSessao: OrcamentoSessao | '' = '';
   readonly opcoesOrcamento = OPCOES_ORCAMENTO;
+  // Perfil público (opcionais)
+  readonly ufs = UFS;
+  cidade = '';
+  estado = '';
+  site = '';
+  videoPitchUrl = '';
 
   // Fica true quando a conta já foi criada mas o nível ainda não foi gravado (ex.: a rede caiu).
   // Assim, tentar de novo só regrava o nível, em vez de tentar criar a conta outra vez.
@@ -124,6 +132,14 @@ export class CadastroStartupComponent {
       this.erro.set('Escolha pelo menos um tema em que a sua startup precisa de ajuda.');
       return;
     }
+    if (this.site.trim() && !linkSeguro(this.site)) {
+      this.erro.set('O link do site não parece válido.');
+      return;
+    }
+    if (this.videoPitchUrl.trim() && !idVideoYoutube(this.videoPitchUrl)) {
+      this.erro.set('Use um link de vídeo do YouTube no pitch.');
+      return;
+    }
     if (!this.aceitouTermos) {
       this.erro.set('Para criar a conta, aceite os Termos de Uso e a Política de Privacidade.');
       return;
@@ -134,7 +150,7 @@ export class CadastroStartupComponent {
 
     const whatsapp = this.whatsapp.trim() || undefined;
     const compartilharWhatsapp = !!whatsapp && this.compartilharWhatsapp;
-    this.auth.cadastrarStartup({ ...campos, whatsapp, compartilharWhatsapp, necessidades: this.necessidades(), orcamentoSessao: this.orcamentoSessao || undefined, aceitouTermos: true, versaoTermos: VERSAO_TERMOS }).subscribe({
+    this.auth.cadastrarStartup({ ...campos, whatsapp, compartilharWhatsapp, necessidades: this.necessidades(), orcamentoSessao: this.orcamentoSessao || undefined, cidade: this.cidade.trim() || undefined, estado: this.estado || undefined, site: linkSeguro(this.site) ?? undefined, videoPitchUrl: this.videoPitchUrl.trim() || undefined, aceitouTermos: true, versaoTermos: VERSAO_TERMOS }).subscribe({
       // Conta criada e login feito: agora grava o nível do questionário
       next: () => {
         this.contaCriada.set(true);
