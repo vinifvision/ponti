@@ -2,13 +2,19 @@ package com.ponti.api.service;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.ponti.api.model.FaseStartup;
+import com.ponti.api.model.OrcamentoSessao;
 import com.ponti.api.model.Tema;
+import com.ponti.api.service.MatchService.DadosMentor;
+import com.ponti.api.service.MatchService.DadosStartup;
+import java.math.BigDecimal;
 import java.util.LinkedHashSet;
 import java.util.Set;
 import org.junit.jupiter.api.Test;
 
 // Testes de unidade do cálculo do match: sem banco, só as contas.
-// Regra: 75 pontos pelos temas cobertos + 25 pelo setor (metade se o mentor atende "todas as áreas").
+// Nota-base: 75 pontos pelos temas cobertos + 25 pelo setor (metade se o mentor atende "todas as áreas").
+// Nota final: nota-base vale 80, estágio 10 e valor 10; critério sem dado sai da conta.
 class MatchServiceTest {
 
     static Set<Tema> temas(Tema... t) {
@@ -68,5 +74,89 @@ class MatchServiceTest {
         assertThat(r.pontos()).isEqualTo(100);
         assertThat(r.motivos().get(0)).startsWith("Precisa de ajuda com Pitch e captação");
         assertThat(r.motivos()).contains("Você atua no setor Fintech");
+    }
+
+    // ---------------------------------------------------------------- estágio e valor
+
+    // Startup em Validação (nível 5), precisa de 3 temas, PetTech, orçamento até R$ 100
+    static DadosStartup startupEmValidacao(OrcamentoSessao orcamento) {
+        return new DadosStartup(temas(Tema.VALIDACAO, Tema.PITCH, Tema.TECNOLOGIA), "PetTech", 5, orcamento);
+    }
+
+    // Mentor que cobre 2 dos 3 temas e conhece PetTech: nota-base 75 (50 + 25)
+    static DadosMentor mentor(Set<FaseStartup> fases, String valor) {
+        return new DadosMentor(temas(Tema.VALIDACAO, Tema.PITCH), "PetTech", fases,
+                valor == null ? null : new BigDecimal(valor));
+    }
+
+    @Test
+    void estagioEValorBatem_somamOsDoisCriterios() {
+        var r = MatchService.calcular(startupEmValidacao(OrcamentoSessao.ATE_100),
+                mentor(Set.of(FaseStartup.VALIDACAO), "80"), true);
+        // 75 x 0,8 = 60 da nota-base, +10 do estágio, +10 do valor = 80 de 100
+        assertThat(r.pontos()).isEqualTo(80);
+        assertThat(r.motivos()).contains("Acompanha startups em Validação", "Cabe no seu orçamento");
+    }
+
+    @Test
+    void estagioEValorNaoBatem_baixamANota() {
+        var r = MatchService.calcular(startupEmValidacao(OrcamentoSessao.ATE_100),
+                mentor(Set.of(FaseStartup.OPERACAO), "150"), true);
+        assertThat(r.pontos()).isEqualTo(60); // só os 60 da nota-base
+        assertThat(r.motivos()).noneMatch(m -> m.contains("orçamento") || m.contains("Acompanha startups"));
+    }
+
+    @Test
+    void semFasesESemOrcamento_ficaIgualANotaBase() {
+        var r = MatchService.calcular(startupEmValidacao(null), mentor(Set.of(), "80"), true);
+        assertThat(r.pontos()).isEqualTo(75);
+    }
+
+    @Test
+    void startupSemQuestionarioDeMaturidade_estagioSaiDaConta() {
+        var startup = new DadosStartup(temas(Tema.VALIDACAO, Tema.PITCH, Tema.TECNOLOGIA), "PetTech", null, null);
+        var r = MatchService.calcular(startup, mentor(Set.of(FaseStartup.IDEACAO), "80"), true);
+        assertThat(r.pontos()).isEqualTo(75);
+    }
+
+    @Test
+    void soOValorEntra_notaRecalculadaSobreOsPesosQueSobram() {
+        var r = MatchService.calcular(startupEmValidacao(OrcamentoSessao.ATE_100), mentor(null, "80"), true);
+        // (60 + 10) de 90 possíveis = 77,8 -> 78
+        assertThat(r.pontos()).isEqualTo(78);
+    }
+
+    @Test
+    void semTemaEmComum_valorNaoContaMesmoCabendo() {
+        var mentorSemTema = new DadosMentor(temas(Tema.JURIDICO), "PetTech", null, new BigDecimal("50"));
+        var r = MatchService.calcular(startupEmValidacao(OrcamentoSessao.ATE_100), mentorSemTema, true);
+        assertThat(r.pontos()).isEqualTo(25); // só o setor; o valor fica fora da conta
+        assertThat(r.motivos()).doesNotContain("Cabe no seu orçamento");
+    }
+
+    @Test
+    void sessaoGratuitaCabeEmQualquerOrcamento() {
+        var r = MatchService.calcular(startupEmValidacao(OrcamentoSessao.ATE_100), mentor(null, "0"), true);
+        assertThat(r.motivos()).contains("Cabe no seu orçamento");
+    }
+
+    @Test
+    void textoDeEstagioEValorParaOMentor() {
+        var r = MatchService.calcular(startupEmValidacao(OrcamentoSessao.DE_100_A_250),
+                mentor(Set.of(FaseStartup.VALIDACAO), "200"), false);
+        assertThat(r.pontos()).isEqualTo(80);
+        assertThat(r.motivos()).contains("Está em Validação, fase que você acompanha",
+                "Sua sessão cabe no orçamento dela");
+    }
+
+    @Test
+    void faseDeCadaNivelDeMaturidade() {
+        assertThat(FaseStartup.doNivel(null)).isNull();
+        assertThat(FaseStartup.doNivel(1)).isEqualTo(FaseStartup.IDEACAO);
+        assertThat(FaseStartup.doNivel(3)).isEqualTo(FaseStartup.IDEACAO);
+        assertThat(FaseStartup.doNivel(4)).isEqualTo(FaseStartup.VALIDACAO);
+        assertThat(FaseStartup.doNivel(6)).isEqualTo(FaseStartup.VALIDACAO);
+        assertThat(FaseStartup.doNivel(7)).isEqualTo(FaseStartup.OPERACAO);
+        assertThat(FaseStartup.doNivel(9)).isEqualTo(FaseStartup.OPERACAO);
     }
 }
