@@ -108,6 +108,17 @@ export class AgendarMentoriaComponent implements OnInit {
 
   diasComHorario = computed(() => new Set(this.horarios().map((h) => h.slice(0, 10))));
   horariosDoDia = computed(() => this.horarios().filter((h) => h.startsWith(this.diaSelecionado() ?? '-')));
+  dataDoDiaSelecionado = computed(() => {
+    const iso = this.diaSelecionado();
+    return iso ? dataPorExtenso(iso) : '';
+  });
+  // Passos mostrados no topo (as etapas 3 e 4, Pix e comprovante, contam como "Confirmação")
+  readonly passos = [
+    { numero: 1, rotulo: 'Escolher horário' },
+    { numero: 2, rotulo: 'Resumo e pagamento' },
+    { numero: 3, rotulo: 'Confirmação' },
+  ];
+  passoAtual = computed(() => Math.min(this.etapa(), 3));
   textoSelecionado = computed(() => {
     const h = this.horarioSelecionado();
     return h ? `${dataPorExtenso(h)}, às ${hora(h)}` : '';

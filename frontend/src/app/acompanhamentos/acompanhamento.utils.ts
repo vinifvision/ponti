@@ -61,11 +61,14 @@ export const ABAS_LISTA_ACOMPANHAMENTOS: { chave: AbaListaAcompanhamento; rotulo
 //   pendentes:  só para a startup, que precisa aceitar ou recusar. Para o mentor a proposta espera a startup.
 //   ativos:     algum acompanhamento com atividade atrasada ou pendência (startup: a entregar; mentor: a revisar).
 //   encerrados: nunca (somente leitura).
-export function notificacoesDaLista(grupos: GruposAcompanhamento, ehMentor: boolean): Record<AbaListaAcompanhamento, boolean> {
+export function notificacoesDaLista(grupos: GruposAcompanhamento, ehMentor: boolean): Record<AbaListaAcompanhamento, number> {
+  // Ativos: soma das atividades esperando a pessoa. Para a startup, as atrasadas já estão dentro das "a entregar";
+  // para o mentor são coisas diferentes (revisar entregas x startup atrasada), então somam.
+  const ativos = grupos.ativos.reduce((total, a) => total + a.pendencias + (ehMentor ? a.atividadesAtrasadas : 0), 0);
   return {
-    pendentes: !ehMentor && grupos.pendentes.length > 0,
-    ativos: grupos.ativos.some((a) => a.atividadesAtrasadas > 0 || a.pendencias > 0),
-    encerrados: false,
+    pendentes: ehMentor ? 0 : grupos.pendentes.length,
+    ativos,
+    encerrados: 0,
   };
 }
 
@@ -210,13 +213,14 @@ export function notificacoesDasAbas(
   ehMentor: boolean,
   somenteLeitura: boolean,
   agora?: Date,
-): Record<FiltroAtividades, boolean> {
-  if (somenteLeitura) return { todas: false, pendentes: false, atrasadas: false, devolvidas: false };
+): Record<FiltroAtividades, number> {
+  if (somenteLeitura) return { todas: 0, pendentes: 0, atrasadas: 0, devolvidas: 0 };
+  const contar = (teste: (a: Atividade) => boolean) => lista.filter(teste).length;
   return {
-    todas: ehMentor && lista.some((a) => a.status === 'ENTREGUE'),
-    pendentes: !ehMentor && lista.some((a) => a.status === 'PENDENTE'),
-    atrasadas: lista.some((a) => estaAtrasada(a, agora)),
-    devolvidas: !ehMentor && lista.some((a) => a.status === 'DEVOLVIDA'),
+    todas: ehMentor ? contar((a) => a.status === 'ENTREGUE') : 0,
+    pendentes: ehMentor ? 0 : contar((a) => a.status === 'PENDENTE'),
+    atrasadas: contar((a) => estaAtrasada(a, agora)),
+    devolvidas: ehMentor ? 0 : contar((a) => a.status === 'DEVOLVIDA'),
   };
 }
 

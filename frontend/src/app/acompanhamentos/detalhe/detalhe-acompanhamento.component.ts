@@ -66,10 +66,10 @@ export class DetalheAcompanhamentoComponent implements OnInit {
     notificacoesDasAbas(this.atual.atividades(), this.atual.ehMentor(), this.atual.somenteLeitura()),
   );
   readonly textoNotificacao: Record<FiltroAtividades, string> = {
-    todas: 'Há entregas para revisar',
-    pendentes: 'Há atividades pendentes',
-    atrasadas: 'Há atividades atrasadas',
-    devolvidas: 'Há atividades devolvidas',
+    todas: 'entregas para revisar',
+    pendentes: 'atividades pendentes',
+    atrasadas: 'atividades atrasadas',
+    devolvidas: 'atividades devolvidas',
   };
 
   abertura = computed(() => {

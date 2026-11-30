@@ -17,7 +17,7 @@ import { StartupService } from '../../startups/startup.service';
   standalone: true,
   imports: [FormsModule, RouterLink],
   template: `
-    <section class="max-w-3xl pb-12 pt-6">
+    <section class="mx-auto max-w-3xl pb-12 pt-6">
       <h1 class="text-3xl font-medium sm:text-4xl">Configurações</h1>
 
       <div class="mt-8 rounded-xl border border-gray-200 bg-white p-6">

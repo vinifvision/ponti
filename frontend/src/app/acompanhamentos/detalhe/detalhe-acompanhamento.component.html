@@ -93,7 +93,7 @@
             >
               {{ aba.rotulo }}
               @if (notificacoes()[aba.rota]) {
-                <app-bolinha-notificacao [rotulo]="textoNotificacao[aba.rota]" />
+                <app-bolinha-notificacao [quantidade]="notificacoes()[aba.rota]" [rotulo]="textoNotificacao[aba.rota]" />
               }
             </a>
           </li>

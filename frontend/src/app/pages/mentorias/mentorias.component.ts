@@ -77,16 +77,16 @@ export class MentoriasComponent implements OnInit {
       { chave: 'encerrados', quantidade: this.historico().length + this.sugestoesRespondidas().length },
     ]) : 'ativos',
   );
-  // Bolinha de aviso só onde a pessoa precisa agir:
+  // Selo numérico só onde a pessoa precisa agir:
   //   pendentes:  mentor, com pedidos para confirmar; startup, com sugestões para responder ou Pix para pagar
   //   encerrados: startup, com mentoria realizada ainda sem avaliação
   abas = computed<AbaLista[]>(() => {
-    const avisos: Record<AbaMentoria, boolean> = {
+    const avisos: Record<AbaMentoria, number> = {
       pendentes: this.ehMentor()
-        ? this.pedidos().length > 0
-        : this.sugestoesPendentes().length > 0 || this.pedidos().some((a) => a.statusPagamento === 'AGUARDANDO'),
-      ativos: false,
-      encerrados: this.historico().some((a) => this.podeAvaliar(a)),
+        ? this.pedidos().length
+        : this.sugestoesPendentes().length + this.pedidos().filter((a) => a.statusPagamento === 'AGUARDANDO').length,
+      ativos: 0,
+      encerrados: this.historico().filter((a) => this.podeAvaliar(a)).length,
     };
     return (Object.keys(ROTULOS_ABAS) as AbaMentoria[]).map((chave) => ({
       chave,

@@ -26,7 +26,7 @@ import { AbaLista } from './abas-lista.utils';
             >
               {{ aba.rotulo }}
               @if (aba.notificacao) {
-                <app-bolinha-notificacao [rotulo]="'Tem novidades em ' + aba.rotulo" />
+                <app-bolinha-notificacao [quantidade]="aba.notificacao" [rotulo]="'pendências em ' + aba.rotulo" />
               }
             </a>
           </li>

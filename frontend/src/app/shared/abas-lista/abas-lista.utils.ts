@@ -1,8 +1,8 @@
 export interface AbaLista {
   chave: string;
   rotulo: string;
-  // Mostra a bolinha de aviso ao lado do rótulo
-  notificacao?: boolean;
+  // Quantas pendências a aba tem; maior que zero mostra o selo numérico ao lado do rótulo
+  notificacao?: number;
 }
 
 // Qual aba abrir: a pedida na URL (?aba=...) se ela existir; senão a primeira que tem algo para mostrar

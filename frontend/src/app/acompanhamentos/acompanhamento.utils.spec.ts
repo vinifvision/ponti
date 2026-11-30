@@ -232,26 +232,27 @@ describe('abas de atividades', () => {
 describe('notificacoesDaLista', () => {
   it('startup: bolinha em pendentes quando há proposta para responder', () => {
     const g = agruparPorStatus([resumo({ id: 1, status: 'PROPOSTO' })]);
-    expect(notificacoesDaLista(g, false)).toEqual({ pendentes: true, ativos: false, encerrados: false });
+    expect(notificacoesDaLista(g, false)).toEqual({ pendentes: 1, ativos: 0, encerrados: 0 });
   });
 
   it('mentor: proposta pendente espera a startup, então não acende a aba', () => {
     const g = agruparPorStatus([resumo({ id: 1, status: 'PROPOSTO' })]);
-    expect(notificacoesDaLista(g, true).pendentes).toBe(false);
+    expect(notificacoesDaLista(g, true).pendentes).toBe(0);
   });
 
   it('ativos acende com atraso ou pendência, e fica apagada quando está tudo em dia', () => {
     const atrasado = agruparPorStatus([resumo({ id: 1, atividadesAtrasadas: 1 })]);
     const pendente = agruparPorStatus([resumo({ id: 2, pendencias: 2 })]);
     const emDia = agruparPorStatus([resumo({ id: 3 })]);
-    expect(notificacoesDaLista(atrasado, false).ativos).toBe(true);
-    expect(notificacoesDaLista(pendente, true).ativos).toBe(true);
-    expect(notificacoesDaLista(emDia, false).ativos).toBe(false);
+    expect(notificacoesDaLista(atrasado, false).ativos).toBe(0); // startup: atraso sem "a entregar" não soma
+    expect(notificacoesDaLista(atrasado, true).ativos).toBe(1);
+    expect(notificacoesDaLista(pendente, true).ativos).toBe(2);
+    expect(notificacoesDaLista(emDia, false).ativos).toBe(0);
   });
 
   it('encerrados nunca acende', () => {
     const g = agruparPorStatus([resumo({ id: 1, status: 'ENCERRADO', pendencias: 3, atividadesAtrasadas: 1 })]);
-    expect(notificacoesDaLista(g, false).encerrados).toBe(false);
+    expect(notificacoesDaLista(g, false).encerrados).toBe(0);
   });
 });
 
@@ -266,30 +267,30 @@ describe('notificacoesDasAbas', () => {
   it('startup: pendentes, atrasadas e devolvidas acendem; todas não', () => {
     const lista = [ativ(1, 'PENDENTE', futuro), ativ(2, 'PENDENTE', vencido), ativ(3, 'DEVOLVIDA', futuro)];
     expect(notificacoesDasAbas(lista, false, false, agora)).toEqual({
-      todas: false, pendentes: true, atrasadas: true, devolvidas: true,
+      todas: 0, pendentes: 2, atrasadas: 1, devolvidas: 1,
     });
   });
 
   it('mentor: entrega aguardando revisão acende "Todas atividades"; pendentes e devolvidas não', () => {
     const lista = [ativ(1, 'ENTREGUE', futuro), ativ(2, 'PENDENTE', futuro), ativ(3, 'DEVOLVIDA', futuro)];
     expect(notificacoesDasAbas(lista, true, false, agora)).toEqual({
-      todas: true, pendentes: false, atrasadas: false, devolvidas: false,
+      todas: 1, pendentes: 0, atrasadas: 0, devolvidas: 0,
     });
   });
 
   it('atrasada acende para o mentor também', () => {
-    expect(notificacoesDasAbas([ativ(1, 'PENDENTE', vencido)], true, false, agora).atrasadas).toBe(true);
+    expect(notificacoesDasAbas([ativ(1, 'PENDENTE', vencido), ativ(2, 'PENDENTE', vencido)], true, false, agora).atrasadas).toBe(2);
   });
 
   it('em dia (ou só aprovadas) não acende nada', () => {
     const lista = [ativ(1, 'APROVADA', vencido), ativ(2, 'PENDENTE', futuro)];
     const r = notificacoesDasAbas(lista, true, false, agora);
-    expect(Object.values(r).some(Boolean)).toBe(false);
+    expect(Object.values(r).every((n) => n === 0)).toBe(true);
   });
 
   it('somente leitura (encerrado ou proposta) não acende nada', () => {
     const lista = [ativ(1, 'PENDENTE', vencido), ativ(2, 'ENTREGUE', futuro), ativ(3, 'DEVOLVIDA', futuro)];
-    expect(Object.values(notificacoesDasAbas(lista, false, true, agora)).some(Boolean)).toBe(false);
-    expect(Object.values(notificacoesDasAbas(lista, true, true, agora)).some(Boolean)).toBe(false);
+    expect(Object.values(notificacoesDasAbas(lista, false, true, agora)).every((n) => n === 0)).toBe(true);
+    expect(Object.values(notificacoesDasAbas(lista, true, true, agora)).every((n) => n === 0)).toBe(true);
   });
 });
