@@ -14,6 +14,7 @@ import { StartupService } from '../../startups/startup.service';
 import { iniciais } from '../../shared/texto.utils';
 import { formatarWhatsapp } from '../../shared/whatsapp.utils';
 import { EditorCertificacoesComponent } from '../../shared/editor-certificacoes/editor-certificacoes.component';
+import { SeletorFasesComponent } from '../../shared/seletor-fases/seletor-fases.component';
 import { SeletorTemasComponent } from '../../shared/seletor-temas/seletor-temas.component';
 import { DialogoConfirmacaoComponent } from '../../shared/dialogo-confirmacao/dialogo-confirmacao.component';
 import { fotografar } from '../../shared/mudancas';
@@ -27,7 +28,7 @@ import { ProtegeSaida } from '../../shared/sair-sem-salvar.guard';
 @Component({
   selector: 'app-editar-perfil',
   standalone: true,
-  imports: [FormsModule, RouterLink, EditorCertificacoesComponent, SeletorTemasComponent, DialogoConfirmacaoComponent],
+  imports: [FormsModule, RouterLink, EditorCertificacoesComponent, SeletorFasesComponent, SeletorTemasComponent, DialogoConfirmacaoComponent],
   templateUrl: './editar-perfil.component.html',
   host: { '(window:beforeunload)': 'avisarAoFecharAba($event)' },
 })
@@ -54,6 +55,8 @@ export class EditarPerfilComponent implements OnInit, ProtegeSaida {
   gratuita = false;
   // Temas escolhidos (mentor: em que ajuda; startup: do que precisa)
   temasMentor = signal<string[]>([]);
+  // Fases de startup que o mentor acompanha
+  fasesMentor = signal<string[]>([]);
   necessidadesStartup = signal<string[]>([]);
   readonly opcoesOrcamento = OPCOES_ORCAMENTO;
   // Contato privado: vem de GET .../contato (o perfil público não traz o WhatsApp)
@@ -80,6 +83,7 @@ export class EditarPerfilComponent implements OnInit, ProtegeSaida {
           this.mentor = { ...m };
           this.preencherContato(contato);
           this.temasMentor.set([...(m.temas ?? [])]);
+          this.fasesMentor.set([...(m.fases ?? [])]);
           this.gratuita = Number(m.valorSessao ?? 0) === 0;
           this.situacaoSalva = this.situacaoAtual();
           this.carregando.set(false);
@@ -151,6 +155,7 @@ export class EditarPerfilComponent implements OnInit, ProtegeSaida {
             linkedinUrl: this.mentor.linkedinUrl ?? '',
             videoUrl: this.mentor.videoUrl ?? '',
             temas: this.temasMentor(),
+            fases: this.fasesMentor(),
             ...contato,
           })
         : this.startupService.atualizarParcial(startupId!, {
@@ -187,7 +192,7 @@ export class EditarPerfilComponent implements OnInit, ProtegeSaida {
   private situacaoAtual(): string {
     return fotografar(
       this.ehMentor()
-        ? { mentor: this.mentor, gratuita: this.gratuita, temas: this.temasMentor(), whatsapp: this.whatsapp, compartilhar: this.compartilharWhatsapp }
+        ? { mentor: this.mentor, gratuita: this.gratuita, temas: this.temasMentor(), fases: this.fasesMentor(), whatsapp: this.whatsapp, compartilhar: this.compartilharWhatsapp }
         : { startup: this.startup, necessidades: this.necessidadesStartup(), whatsapp: this.whatsapp, compartilhar: this.compartilharWhatsapp },
     );
   }

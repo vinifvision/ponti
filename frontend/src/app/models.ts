@@ -105,6 +105,8 @@ export interface Mentor {
   ecossistemas?: string;
   // Temas em que o mentor ajuda (códigos de GET /temas)
   temas?: string[];
+  // Fases de startup que o mentor acompanha (IDEACAO, VALIDACAO, OPERACAO); entram no match
+  fases?: string[];
   // Só na lista "recomendados" da startup: compatibilidade (0 a 100) e o porquê
   compatibilidade?: number;
   motivos?: string[];

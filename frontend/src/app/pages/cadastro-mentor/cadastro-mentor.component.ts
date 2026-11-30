@@ -11,6 +11,7 @@ import { AuthCabecalhoComponent } from '../../layout/auth-layout/auth-cabecalho.
 import { Certificacao } from '../../models';
 import { PROFISSOES, SETORES } from '../../shared/areas-atuacao';
 import { SeletorBuscaComponent } from '../../shared/seletor-busca/seletor-busca.component';
+import { SeletorFasesComponent } from '../../shared/seletor-fases/seletor-fases.component';
 import { SeletorTemasComponent } from '../../shared/seletor-temas/seletor-temas.component';
 import { formatarPeriodo, formatarValorSessao, idVideoYoutube, linkSeguro } from '../../shared/mentoria.utils';
 
@@ -22,7 +23,7 @@ const ANO_ATUAL = new Date().getFullYear();
 @Component({
   selector: 'app-cadastro-mentor',
   standalone: true,
-  imports: [AceiteTermosComponent, AuthCabecalhoComponent, FormsModule, SeletorBuscaComponent, SeletorTemasComponent],
+  imports: [AceiteTermosComponent, AuthCabecalhoComponent, FormsModule, SeletorBuscaComponent, SeletorFasesComponent, SeletorTemasComponent],
   templateUrl: './cadastro-mentor.component.html',
 })
 export class CadastroMentorComponent {
@@ -52,6 +53,7 @@ export class CadastroMentorComponent {
   areaAtuacao = signal<string[]>([]);
   ecossistemas = signal<string[]>([]);
   temas = signal<string[]>([]);
+  fases = signal<string[]>([]);
   anosExperiencia: number | null = null;
   sobre = '';
   linkedinUrl = '';
@@ -145,6 +147,7 @@ export class CadastroMentorComponent {
         areaAtuacao: this.areaAtuacao().join(', '),
         ecossistemas: this.opcional(this.ecossistemas().join(', ')),
         temas: this.temas(),
+        fases: this.fases(),
         anosExperiencia: this.anosExperiencia!,
         sobre: this.sobre.trim(),
         linkedinUrl: this.opcional(linkSeguro(this.linkedinUrl) ?? ''),
