@@ -34,8 +34,9 @@ import org.springframework.web.server.ResponseStatusException;
 //   - Setor   (20): o mentor conhece o setor da startup (ex.: PetTech). Se ele atende "todas as áreas",
 //                  ganha metade desses pontos.
 //   - Estágio (10): a fase da startup (pelo nível de maturidade) está entre as fases que o mentor acompanha.
-//   - Valor   (10): o valor da sessão do mentor cabe no orçamento que a startup informou. Só conta quando
-//                  há pelo menos um tema em comum: preço baixo sozinho não faz um mentor "combinar".
+//   - Valor   (10): o valor da sessão do mentor cabe no orçamento que a startup informou.
+// Estágio e valor só contam quando há pelo menos um tema em comum: acompanhar a fase certa ou cobrar
+// pouco, sozinho, não faz um mentor "combinar".
 // Critério SEM DADO sai da conta: se o mentor não escolheu fases, ou a startup não fez o questionário de
 // maturidade ou não informou o orçamento, aquele critério não entra, e a nota é calculada só com os pesos
 // que sobram, levada de volta para 0 a 100. Assim ninguém é punido por não ter preenchido um campo.
@@ -150,9 +151,13 @@ public class MatchService {
         int pesoTotal = PESO_BASE;
         double obtido = base.pontos() * PESO_BASE / 100.0;
 
+        // Estágio e valor só entram quando há pelo menos um tema em comum
+        boolean temTemaEmComum = startup.necessidades() != null && mentor.temas() != null
+                && startup.necessidades().stream().anyMatch(mentor.temas()::contains);
+
         // Estágio: só entra se a startup tem nível de maturidade e o mentor escolheu fases
         FaseStartup fase = FaseStartup.doNivel(startup.estagioMaturidade());
-        if (fase != null && mentor.fases() != null && !mentor.fases().isEmpty()) {
+        if (temTemaEmComum && fase != null && mentor.fases() != null && !mentor.fases().isEmpty()) {
             pesoTotal += PESO_ESTAGIO;
             if (mentor.fases().contains(fase)) {
                 obtido += PESO_ESTAGIO;
@@ -162,10 +167,7 @@ public class MatchService {
             }
         }
 
-        // Valor: só entra se a startup informou o orçamento e há pelo menos um tema em comum
-        // (sessão sem preço sempre cabe)
-        boolean temTemaEmComum = startup.necessidades() != null && mentor.temas() != null
-                && startup.necessidades().stream().anyMatch(mentor.temas()::contains);
+        // Valor: só entra se a startup informou o orçamento (sessão sem preço sempre cabe)
         if (startup.orcamento() != null && temTemaEmComum) {
             pesoTotal += PESO_VALOR;
             if (startup.orcamento().comporta(mentor.valorSessao())) {
