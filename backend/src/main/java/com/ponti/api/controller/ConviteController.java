@@ -63,4 +63,11 @@ public class ConviteController {
     public Convite recusar(@PathVariable Long id) {
         return service.recusar(id);
     }
+
+    // Quem enviou cancela o convite enquanto ele ainda está PENDENTE. O convite é apagado.
+    @DeleteMapping("/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void cancelar(@PathVariable Long id) {
+        service.cancelar(id);
+    }
 }
