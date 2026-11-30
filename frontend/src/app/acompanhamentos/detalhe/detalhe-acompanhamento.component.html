@@ -107,20 +107,20 @@
   }
   }
 
-  @if (modalMetasAberto() || modalEdicaoAberto()) {
-    <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4" (click)="modalMetasAberto.set(false); modalEdicaoAberto.set(false)">
-      <section role="dialog" aria-modal="true" aria-labelledby="titulo-modal-edicao" (click)="$event.stopPropagation()" class="w-full max-w-lg rounded-2xl bg-white p-6 shadow-xl">
-        <div class="flex items-center justify-between gap-4"><h2 id="titulo-modal-edicao" class="text-xl font-semibold text-ponti-marinho">{{ modalEdicaoAberto() ? 'Editar acompanhamento' : 'Editar metas' }}</h2><button type="button" (click)="modalMetasAberto.set(false); modalEdicaoAberto.set(false)" aria-label="Fechar" class="rounded-lg p-2 hover:bg-gray-100"><app-icone nome="fechar" [tamanho]="18" /></button></div>
-        @if (modalEdicaoAberto()) { <label class="mt-5 block text-sm font-medium text-gray-700">Nome do acompanhamento<input class="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2" [ngModel]="tituloRascunho()" (ngModelChange)="tituloRascunho.set($event)" /></label> }
-        <h3 class="mt-5 text-sm font-semibold text-gray-700">Metas</h3>
-        <ul class="mt-2 flex flex-col gap-2">@for (meta of metasRascunho(); track $index; let i = $index) { <li class="flex items-center gap-2 rounded-lg border border-gray-200 px-3 py-2"><span class="min-w-0 flex-1 text-sm">{{ meta }}</span><button type="button" (click)="removerMetaRascunho(i)" aria-label="Remover meta" class="rounded p-1 text-gray-500 hover:bg-red-50 hover:text-red-700"><app-icone nome="fechar" [tamanho]="16" /></button></li> }</ul>
-        <div class="mt-3 flex gap-2"><input class="min-w-0 flex-1 rounded-lg border border-gray-300 px-3 py-2 text-sm" placeholder="Nova meta" [ngModel]="novaMeta()" (ngModelChange)="novaMeta.set($event)" (keydown.enter)="adicionarMetaRascunho()" /><button type="button" (click)="adicionarMetaRascunho()" class="rounded-lg bg-ponti-roxo px-3 py-2 text-sm font-medium text-white">Adicionar</button></div>
-        <p class="mt-4 text-xs text-amber-800">As alterações são locais nesta versão, pois a API atual não disponibiliza operações de atualização de título e metas.</p>
-        <div class="mt-6 flex justify-end gap-3"><button type="button" (click)="modalMetasAberto.set(false); modalEdicaoAberto.set(false)" class="rounded-lg border border-gray-300 px-4 py-2 text-sm">Cancelar</button><button type="button" (click)="modalEdicaoAberto() ? salvarEdicaoLocal() : salvarMetasLocais()" class="rounded-lg bg-ponti-roxo px-4 py-2 text-sm font-medium text-white">Salvar</button></div>
-        @if (modalEdicaoAberto()) { <div class="mt-5 border-t border-gray-200 pt-4"><button type="button" (click)="modalEdicaoAberto.set(false); encerrarAcompanhamento()" class="text-sm font-medium text-red-700 hover:underline">Encerrar acompanhamento</button><p class="mt-2 text-xs text-gray-500">A exclusão não está disponível na API atual.</p></div> }
-      </section>
-    </div>
-  }
+  <!-- Usa a janela modal compartilhada: Esc, clique fora e foco preso ficam por conta do <dialog> nativo -->
+  <app-janela-modal
+    #janelaEdicao
+    [titulo]="modalEdicaoAberto() ? 'Editar acompanhamento' : 'Editar metas'"
+    (fechou)="aoFecharModal()"
+  >
+    @if (modalEdicaoAberto()) { <label class="mt-5 block text-sm font-medium text-gray-700">Nome do acompanhamento<input class="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2" [ngModel]="tituloRascunho()" (ngModelChange)="tituloRascunho.set($event)" /></label> }
+    <h3 class="mt-5 text-sm font-semibold text-gray-700">Metas</h3>
+    <ul class="mt-2 flex flex-col gap-2">@for (meta of metasRascunho(); track $index; let i = $index) { <li class="flex items-center gap-2 rounded-lg border border-gray-200 px-3 py-2"><span class="min-w-0 flex-1 text-sm">{{ meta }}</span><button type="button" (click)="removerMetaRascunho(i)" aria-label="Remover meta" class="rounded p-1 text-gray-500 hover:bg-red-50 hover:text-red-700"><app-icone nome="fechar" [tamanho]="16" /></button></li> }</ul>
+    <div class="mt-3 flex gap-2"><input class="min-w-0 flex-1 rounded-lg border border-gray-300 px-3 py-2 text-sm" placeholder="Nova meta" [ngModel]="novaMeta()" (ngModelChange)="novaMeta.set($event)" (keydown.enter)="adicionarMetaRascunho()" /><button type="button" (click)="adicionarMetaRascunho()" class="rounded-lg bg-ponti-roxo px-3 py-2 text-sm font-medium text-white">Adicionar</button></div>
+    <p class="mt-4 text-xs text-amber-800">As alterações são locais nesta versão, pois a API atual não disponibiliza operações de atualização de título e metas.</p>
+    <div class="mt-6 flex justify-end gap-3"><button type="button" (click)="fecharModal()" class="rounded-lg border border-gray-300 px-4 py-2 text-sm">Cancelar</button><button type="button" (click)="modalEdicaoAberto() ? salvarEdicaoLocal() : salvarMetasLocais()" class="rounded-lg bg-ponti-roxo px-4 py-2 text-sm font-medium text-white">Salvar</button></div>
+    @if (modalEdicaoAberto()) { <div class="mt-5 border-t border-gray-200 pt-4"><button type="button" (click)="fecharModal(); encerrarAcompanhamento()" class="text-sm font-medium text-red-700 hover:underline">Encerrar acompanhamento</button><p class="mt-2 text-xs text-gray-500">A exclusão não está disponível na API atual.</p></div> }
+  </app-janela-modal>
 
   <app-dialogo-confirmacao
     titulo="Encerrar acompanhamento?"

@@ -6,6 +6,7 @@ import { mensagemDeErro } from '../../auth/mensagem-erro';
 import { BolinhaNotificacaoComponent } from '../../shared/bolinha-notificacao/bolinha-notificacao.component';
 import { DialogoConfirmacaoComponent } from '../../shared/dialogo-confirmacao/dialogo-confirmacao.component';
 import { IconeComponent } from '../../shared/icone/icone.component';
+import { JanelaModalComponent } from '../../shared/janela-modal/janela-modal.component';
 import { SeloComponent } from '../../shared/selo/selo.component';
 import { iniciais } from '../../shared/texto.utils';
 import { Meta } from '../acompanhamento.models';
@@ -27,6 +28,7 @@ import { AcompanhamentoAtualService } from './acompanhamento-atual.service';
     SeloComponent,
     DialogoConfirmacaoComponent,
     BolinhaNotificacaoComponent,
+    JanelaModalComponent,
   ],
   providers: [AcompanhamentoAtualService],
   templateUrl: './detalhe-acompanhamento.component.html',
@@ -38,6 +40,7 @@ export class DetalheAcompanhamentoComponent implements OnInit {
   protected atual = inject(AcompanhamentoAtualService);
   private service = inject(AcompanhamentoService);
   private dialogoEncerrar = viewChild.required(DialogoConfirmacaoComponent);
+  private janelaEdicao = viewChild.required<JanelaModalComponent>('janelaEdicao');
 
   encerrando = signal(false);
   metasExpandidas = signal(false);
@@ -125,6 +128,7 @@ export class DetalheAcompanhamentoComponent implements OnInit {
     event?.stopPropagation();
     this.metasRascunho.set(this.atual.metas().map((m) => m.titulo));
     this.modalMetasAberto.set(true);
+    this.janelaEdicao().abrir();
   }
 
   abrirEdicaoAcompanhamento() {
@@ -133,6 +137,7 @@ export class DetalheAcompanhamentoComponent implements OnInit {
     this.tituloRascunho.set(a.objetivo);
     this.metasRascunho.set(this.atual.metas().map((m) => m.titulo));
     this.modalEdicaoAberto.set(true);
+    this.janelaEdicao().abrir();
   }
 
   adicionarMetaRascunho() {
@@ -140,6 +145,14 @@ export class DetalheAcompanhamentoComponent implements OnInit {
     if (!titulo) return;
     this.metasRascunho.update((lista) => [...lista, titulo]);
     this.novaMeta.set('');
+  }
+
+  fecharModal() { this.janelaEdicao().fechar(); }
+
+  // Chamado em qualquer jeito de fechar (Esc, X, clique fora, Cancelar ou Salvar)
+  aoFecharModal() {
+    this.modalMetasAberto.set(false);
+    this.modalEdicaoAberto.set(false);
   }
 
   removerMetaRascunho(indice: number) { this.metasRascunho.update((lista) => lista.filter((_, i) => i !== indice)); }
@@ -154,13 +167,13 @@ export class DetalheAcompanhamentoComponent implements OnInit {
     if (!a || !this.tituloRascunho().trim()) return;
     this.atual.acompanhamento.set({ ...a, objetivo: this.tituloRascunho().trim() });
     this.aplicarMetasLocais();
-    this.modalEdicaoAberto.set(false);
+    this.fecharModal();
     this.avisoEdicao.set('Alterações aplicadas apenas nesta visualização. A API atual não oferece operações para salvar título ou metas.');
   }
 
   salvarMetasLocais() {
     this.aplicarMetasLocais();
-    this.modalMetasAberto.set(false);
+    this.fecharModal();
     this.avisoEdicao.set('Alterações aplicadas apenas nesta visualização. A API atual não oferece operações para salvar metas.');
   }
 
