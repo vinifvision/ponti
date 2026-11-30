@@ -81,7 +81,8 @@ mvn spring-boot:run
 
 - A API sobe em `http://localhost:8080`.
 - A documentação interativa (Swagger UI) fica em `http://localhost:8080/swagger-ui.html`.
-- A especificação OpenAPI está em [`openapi.yaml`](./openapi.yaml), na raiz do repositório.
+- A especificação OpenAPI comentada está em [`openapi.yaml`](./openapi.yaml), na raiz do repositório. É o único arquivo de especificação: se uma rota mudar no backend, atualize ele também.
+- A versão gerada direto do código fica em `http://localhost:8080/v3/api-docs` (JSON) e `http://localhost:8080/v3/api-docs.yaml`. Serve para conferir se o `openapi.yaml` está igual ao código.
 - Por padrão o banco é o H2 (em memória), então os dados são apagados quando a aplicação reinicia. Para usar PostgreSQL, ajuste o `application.properties`: comente a configuração do H2 e descomente a do PostgreSQL.
 
 ### Frontend
