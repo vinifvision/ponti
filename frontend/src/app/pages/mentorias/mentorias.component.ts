@@ -185,6 +185,22 @@ export class MentoriasComponent implements OnInit {
     });
   }
 
+  // O mentor desiste de uma sugestão que a startup ainda não respondeu
+  cancelarSugestao(c: ConviteDetalhe) {
+    if (!confirm(`Cancelar a sugestão de mentoria para ${c.startup?.nome ?? 'essa startup'}?`)) return;
+    this.agindoId.set(c.id);
+    this.conviteService.cancelar(c.id).subscribe({
+      next: () => {
+        this.agindoId.set(null);
+        this.carregar();
+      },
+      error: (e: HttpErrorResponse) => {
+        this.agindoId.set(null);
+        this.erro.set(mensagemDeErro(e, 'Não foi possível cancelar a sugestão.'));
+      },
+    });
+  }
+
   avaliar(a: Agendamento) {
     const nota = this.notas[a.id];
     if (!nota) {

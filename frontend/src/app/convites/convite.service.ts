@@ -38,4 +38,9 @@ export class ConviteService extends CrudService<Convite> {
   recusar(id: number): Observable<Convite> {
     return this.http.post<Convite>(`${API_URL}/convites/${id}/recusar`, {});
   }
+
+  // DELETE /convites/1 -> quem enviou cancela enquanto está PENDENTE (o convite é apagado)
+  cancelar(id: number): Observable<void> {
+    return this.http.delete<void>(`${API_URL}/convites/${id}`);
+  }
 }
