@@ -402,6 +402,18 @@ paths:
                 $ref: "#/components/schemas/Convite"
         "404":
           description: Não encontrado
+    delete:
+      tags: [Convites]
+      summary: Quem enviou cancela o convite pendente (o convite é apagado e o par pode receber um novo convite)
+      responses:
+        "401": { $ref: "#/components/responses/SemLogin" }
+        "403": { $ref: "#/components/responses/SemPermissao" }
+        "204":
+          description: Convite cancelado
+        "404":
+          description: Não encontrado
+        "409":
+          description: O convite já foi respondido e não pode mais ser cancelado
   /convites/{id}/aceitar:
     parameters:
       - name: id

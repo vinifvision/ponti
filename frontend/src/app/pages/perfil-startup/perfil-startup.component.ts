@@ -46,6 +46,7 @@ export class PerfilStartupComponent implements OnInit {
   erro = signal('');
   erroConvite = signal('');
   enviando = signal(false);
+  cancelando = signal(false);
 
   readonly nivelMaximo = NIVEL_MAXIMO;
   readonly rotulosFaturamento = ROTULOS_FATURAMENTO;
@@ -147,6 +148,26 @@ export class PerfilStartupComponent implements OnInit {
             ? 'Você já sugeriu uma mentoria para essa startup.'
             : mensagemDeErro(e, 'Não foi possível enviar a sugestão. Tente novamente.'),
         );
+      },
+    });
+  }
+
+  // Desfaz a sugestão enquanto a startup ainda não respondeu. Depois disso, o botão volta a "Sugerir mentoria".
+  cancelarConvite() {
+    const c = this.convite();
+    if (!c?.id || c.status !== 'PENDENTE' || this.cancelando()) return;
+    if (!confirm('Cancelar a sugestão de mentoria para esta startup?')) return;
+
+    this.cancelando.set(true);
+    this.erroConvite.set('');
+    this.conviteService.cancelar(c.id).subscribe({
+      next: () => {
+        this.convite.set(null);
+        this.cancelando.set(false);
+      },
+      error: (e: HttpErrorResponse) => {
+        this.cancelando.set(false);
+        this.erroConvite.set(mensagemDeErro(e, 'Não foi possível cancelar a sugestão. Tente novamente.'));
       },
     });
   }

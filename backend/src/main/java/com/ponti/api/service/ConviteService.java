@@ -23,6 +23,7 @@ import org.springframework.web.server.ResponseStatusException;
 //  - cada um só vê os próprios convites (a startup, os dela; o mentor, os dele);
 //  - quem envia precisa ser o lado que aparece como remetente (enviadoPor);
 //  - quem responde (aceita ou recusa) é sempre o outro lado, e só enquanto o convite estiver PENDENTE;
+//  - quem enviou pode cancelar, também só enquanto estiver PENDENTE (o convite é apagado);
 //  - só existe um convite por par startup + mentor, seja qual for o sentido.
 @Service
 public class ConviteService {
@@ -112,6 +113,24 @@ public class ConviteService {
     @Transactional
     public Convite recusar(Long id) {
         return responder(id, StatusConvite.RECUSADO);
+    }
+
+    // Quem enviou desiste do convite antes da resposta. O convite é apagado (não vira um status novo):
+    // assim o par startup + mentor fica livre para um novo convite, e não guardamos um dado sem uso (LGPD).
+    @Transactional
+    public void cancelar(Long id) {
+        Convite convite = procurar(id);
+        if (convite.getEnviadoPor() == TipoUsuario.MENTOR) {
+            acesso.exigirMentor(convite.getMentorId());
+        } else {
+            acesso.exigirStartup(convite.getStartupId());
+        }
+        if (convite.getStatus() != StatusConvite.PENDENTE) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT,
+                    "Só dá para cancelar um convite que ainda não foi respondido");
+        }
+        repository.delete(convite);
+        repository.flush();
     }
 
     // ----- apoio -----
