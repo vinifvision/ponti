@@ -14,7 +14,7 @@ import { AgendarMentoriaComponent } from './pages/agendar-mentoria/agendar-mento
 import { MentoriasComponent } from './pages/mentorias/mentorias.component';
 import { MinhaAgendaComponent } from './pages/minha-agenda/minha-agenda.component';
 import { EncontrarMentoresComponent } from './pages/encontrar-mentores/encontrar-mentores.component';
-import { EmBreveComponent } from './pages/em-breve/em-breve.component';
+import { RecuperarSenhaComponent } from './pages/recuperar-senha/recuperar-senha.component';
 import { MeuPerfilComponent } from './pages/meu-perfil/meu-perfil.component';
 import { RefazerMaturidadeComponent } from './pages/refazer-maturidade/refazer-maturidade.component';
 import { EditarPerfilComponent } from './pages/editar-perfil/editar-perfil.component';
@@ -38,11 +38,10 @@ export const routes: Routes = [
 
       { path: 'cadastro/startup', component: CadastroStartupComponent, title: 'Cadastro de Startup | Ponti' },
       { path: 'cadastro/mentor', component: CadastroMentorComponent, title: 'Cadastro de Mentor | Ponti' },
-      // TEMPORÁRIO: tela ainda não desenhada
       // LGPD: textos abertos a qualquer pessoa (também linkados no cadastro e em Configurações)
       { path: 'termos', component: DocumentoLegalComponent, data: { documento: 'termos' }, title: 'Termos de Uso | Ponti' },
       { path: 'privacidade', component: DocumentoLegalComponent, data: { documento: 'privacidade' }, title: 'Política de Privacidade | Ponti' },
-      { path: 'recuperar-senha', component: EmBreveComponent, data: { titulo: 'Recuperar senha' }, title: 'Recuperar senha | Ponti' },
+      { path: 'recuperar-senha', component: RecuperarSenhaComponent, title: 'Recuperar senha | Ponti' },
     ],
   },
 
