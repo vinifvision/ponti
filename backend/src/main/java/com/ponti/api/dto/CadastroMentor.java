@@ -3,6 +3,7 @@ package com.ponti.api.dto;
 import com.ponti.api.model.FaseStartup;
 import com.ponti.api.model.Tema;
 import com.ponti.api.model.Usuario;
+import com.ponti.api.model.Uf;
 import com.ponti.api.model.Whatsapp;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.AssertTrue;
@@ -45,6 +46,10 @@ public record CadastroMentor(
         @Size(max = 500) String fotoUrl,
         @Size(max = 500) String videoUrl,
         @Size(max = 500) String linkedinUrl,
+        // Localização e cargo atual (opcionais)
+        @Size(max = 120) String cidade,
+        @Pattern(regexp = Uf.FORMATO, message = Uf.MENSAGEM) String estado,
+        @Size(max = 120) String cargoAtual,
         @Valid @Size(max = 20) List<NovaCertificacao> certificacoes,
 
         // Etapa 3: como é a mentoria. Valor 0 = mentoria gratuita.
@@ -60,5 +65,7 @@ public record CadastroMentor(
     public CadastroMentor {
         email = Usuario.normalizarEmail(email);
         whatsapp = Whatsapp.normalizar(whatsapp);
+        estado = Uf.normalizar(estado);
+        if (estado != null && estado.isEmpty()) estado = null;
     }
 }

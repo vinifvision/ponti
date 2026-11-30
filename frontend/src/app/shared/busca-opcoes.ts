@@ -40,6 +40,12 @@ export function opcoesDeArea(mentores: Pick<Mentor, 'ecossistemas'>[]): OpcaoFil
   return [...areas].sort().map((area) => ({ valor: area, rotulo: area }));
 }
 
+// Estados (UF) que aparecem no filtro "Estado": só os que alguém da lista informou
+export function opcoesDeUf(lista: { estado?: string | null }[]): OpcaoFiltro[] {
+  const ufs = new Set(lista.map((x) => x.estado?.trim().toUpperCase()).filter((u): u is string => !!u));
+  return [...ufs].sort().map((u) => ({ valor: u, rotulo: u }));
+}
+
 // Segmentos que aparecem no filtro "Segmento" das startups
 export function opcoesDeSegmento(startups: Pick<Startup, 'segmento'>[]): OpcaoFiltro[] {
   const segmentos = new Set(startups.map((s) => s.segmento?.trim()).filter((s): s is string => !!s));

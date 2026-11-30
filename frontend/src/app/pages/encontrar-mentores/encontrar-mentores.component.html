@@ -26,6 +26,13 @@
       [(valor)]="experiencia"
     />
     <app-filtro-select
+      rotulo="Estado"
+      placeholder="Todos"
+      [opcoes]="opcoesUf()"
+      [limpavel]="true"
+      [(valor)]="uf"
+    />
+    <app-filtro-select
       rotulo="Faixa de preço"
       placeholder="Qualquer valor"
       [opcoes]="opcoesPreco"

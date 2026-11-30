@@ -22,6 +22,11 @@ export interface CadastroStartup {
   necessidades?: string[];
   // Quanto pretende investir por sessão (opcional)
   orcamentoSessao?: OrcamentoSessao;
+  // Perfil público (opcionais)
+  cidade?: string;
+  estado?: string;
+  site?: string;
+  videoPitchUrl?: string;
   // LGPD: aceite obrigatório dos termos, com a versão que a pessoa leu
   aceitouTermos: boolean;
   versaoTermos: string;
@@ -48,6 +53,10 @@ export interface CadastroMentor {
   fotoUrl?: string;
   videoUrl?: string;
   linkedinUrl?: string;
+  // Localização e cargo atual (opcionais)
+  cidade?: string;
+  estado?: string;
+  cargoAtual?: string;
   certificacoes?: Certificacao[];
   // Etapa 3: como é a mentoria (0 = gratuita)
   valorSessao: number;

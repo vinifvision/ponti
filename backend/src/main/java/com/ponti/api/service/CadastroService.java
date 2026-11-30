@@ -89,6 +89,9 @@ public class CadastroService {
         mentor.setFotoUrl(dados.fotoUrl());
         mentor.setVideoUrl(dados.videoUrl());
         mentor.setLinkedinUrl(dados.linkedinUrl());
+        mentor.setCidade(vazioViraNulo(dados.cidade()));
+        mentor.setEstado(dados.estado());
+        mentor.setCargoAtual(vazioViraNulo(dados.cargoAtual()));
         mentor.setWhatsapp(dados.whatsapp());
         mentor.setCompartilharWhatsapp(dados.compartilharWhatsapp());
         mentor.setValorSessao(dados.valorSessao());
@@ -106,6 +109,10 @@ public class CadastroService {
 
         usuario.setMentorId(mentorId);
         return termosService.registrarAceite(usuario, "Cadastro de mentor");
+    }
+
+    private static String vazioViraNulo(String texto) {
+        return texto == null || texto.isBlank() ? null : texto.trim();
     }
 
     private Usuario novoUsuario(String email, String senha, TipoUsuario tipo) {

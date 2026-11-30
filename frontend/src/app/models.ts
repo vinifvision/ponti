@@ -37,7 +37,7 @@ export interface Startup {
   atuacoes?: string;
   segmento?: string;
   cidade?: string;
-  estado?: string;
+  estado?: string | null;
   site?: string;
   // Ainda não existe no backend: o perfil só mostra a seção "Redes de contato" quando a API passar a mandar este campo
   linkedinUrl?: string | null;
@@ -118,6 +118,10 @@ export interface Mentor {
   fotoUrl?: string | null;
   videoUrl?: string | null;
   linkedinUrl?: string | null;
+  // Localização e cargo atual (opcionais)
+  cidade?: string | null;
+  estado?: string | null;
+  cargoAtual?: string | null;
   // Reputação calculada pelo backend
   notaMedia?: number | null;
   totalAvaliacoes?: number;

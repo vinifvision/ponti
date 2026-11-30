@@ -6,7 +6,7 @@ import { ConviteService } from '../../convites/convite.service';
 import { BuscaService } from '../../layout/busca.service';
 import { Convite, Startup } from '../../models';
 import { FiltroSelectComponent, OpcaoFiltro } from '../../shared/filtro-select/filtro-select.component';
-import { OPCOES_MATURIDADE, OPCOES_ORDENACAO_STARTUPS, opcoesDeSegmento } from '../../shared/busca-opcoes';
+import { OPCOES_MATURIDADE, OPCOES_ORDENACAO_STARTUPS, opcoesDeSegmento, opcoesDeUf } from '../../shared/busca-opcoes';
 import { StartupCardComponent } from '../../startups/startup-card/startup-card.component';
 import { StartupDestaqueComponent } from '../../startups/startup-destaque/startup-destaque.component';
 import { StartupService } from '../../startups/startup.service';
@@ -44,12 +44,14 @@ export class EncontrarStartupsComponent implements OnInit {
   // Os filtros ficam no BuscaService: a navbar (Enter na busca) e esta tela mexem nos mesmos valores
   segmento = this.busca.segmento;
   maturidade = this.busca.maturidade;
+  uf = this.busca.uf;
   ordenacao = this.busca.ordenacaoStartups;
 
   readonly opcoesMaturidade: OpcaoFiltro[] = OPCOES_MATURIDADE;
   readonly opcoesOrdenacao: OpcaoFiltro[] = OPCOES_ORDENACAO_STARTUPS;
 
   opcoesSegmento = computed<OpcaoFiltro[]>(() => opcoesDeSegmento(this.startups()));
+  opcoesUf = computed<OpcaoFiltro[]>(() => opcoesDeUf(this.startups()));
 
   startupsFiltradas = computed(() => {
     const termo = this.busca.termo().trim().toLowerCase();
@@ -62,7 +64,8 @@ export class EncontrarStartupsComponent implements OnInit {
       return (
         (!termo || texto.includes(termo)) &&
         (!segmento || (s.segmento ?? '').trim().toLowerCase() === segmento) &&
-        (!faixa || (nivel >= faixa[0] && nivel <= faixa[1]))
+        (!faixa || (nivel >= faixa[0] && nivel <= faixa[1])) &&
+        (!this.uf() || (s.estado ?? '').toUpperCase() === this.uf())
       );
     });
 

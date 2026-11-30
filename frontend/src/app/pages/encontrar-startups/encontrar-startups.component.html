@@ -4,6 +4,7 @@
 
   <div class="mt-6 flex max-w-[50rem] flex-col gap-4 sm:flex-row sm:flex-wrap">
     <app-filtro-select rotulo="Segmento" placeholder="Todos" [opcoes]="opcoesSegmento()" [limpavel]="true" [(valor)]="segmento" />
+    <app-filtro-select rotulo="Estado" placeholder="Todos" [opcoes]="opcoesUf()" [limpavel]="true" [(valor)]="uf" />
     <app-filtro-select rotulo="Maturidade" placeholder="Todas" [opcoes]="opcoesMaturidade" [limpavel]="true" [(valor)]="maturidade" />
     <app-filtro-select rotulo="Ordenar" placeholder="Mais compatíveis" [opcoes]="opcoesOrdenacao" [(valor)]="ordenacao" />
   </div>

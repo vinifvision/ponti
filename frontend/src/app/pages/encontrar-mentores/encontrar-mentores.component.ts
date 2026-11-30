@@ -15,6 +15,7 @@ import {
   OPCOES_ORDENACAO_MENTORES,
   OPCOES_PRECO,
   opcoesDeArea,
+  opcoesDeUf,
 } from '../../shared/busca-opcoes';
 import { separarLista } from '../../shared/texto.utils';
 
@@ -40,6 +41,7 @@ export class EncontrarMentoresComponent implements OnInit {
   area = this.busca.area;
   experiencia = this.busca.experiencia;
   faixaPreco = this.busca.faixaPreco;
+  uf = this.busca.uf;
   ordenacao = this.busca.ordenacaoMentores;
   // Filtro "Só os que cabem no meu orçamento" (aparece só se a startup informou o orçamento)
   soNoOrcamento = signal(false);
@@ -52,19 +54,21 @@ export class EncontrarMentoresComponent implements OnInit {
   readonly opcoesOrdenacao: OpcaoFiltro[] = OPCOES_ORDENACAO_MENTORES;
 
   opcoesArea = computed<OpcaoFiltro[]>(() => opcoesDeArea(this.mentores()));
+  opcoesUf = computed<OpcaoFiltro[]>(() => opcoesDeUf(this.mentores()));
 
   mentoresFiltrados = computed(() => {
     const termo = this.busca.termo().trim().toLowerCase();
     const area = this.area().toLowerCase();
 
     const filtrados = this.mentores().filter((m) => {
-      const texto = [m.nome, m.bio, m.areasAtuacao, m.ecossistemas].join(' ').toLowerCase();
+      const texto = [m.nome, m.bio, m.areasAtuacao, m.ecossistemas, m.cargoAtual, m.cidade, m.estado].join(' ').toLowerCase();
       const passaBusca = !termo || texto.includes(termo);
       const passaArea = !area || separarLista(m.ecossistemas).some((e) => e.toLowerCase() === area);
       const passaExperiencia = atendeFaixaExperiencia(m.anosExperiencia, this.experiencia());
       const passaPreco = atendeFaixaPreco(m.valorSessao, this.faixaPreco());
       const passaOrcamento = !this.soNoOrcamento() || m.cabeNoOrcamento === true;
-      return passaBusca && passaArea && passaExperiencia && passaPreco && passaOrcamento;
+      const passaUf = !this.uf() || (m.estado ?? '').toUpperCase() === this.uf();
+      return passaBusca && passaArea && passaExperiencia && passaPreco && passaOrcamento && passaUf;
     });
 
     switch (this.ordenacao()) {

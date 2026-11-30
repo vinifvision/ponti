@@ -3,6 +3,7 @@ package com.ponti.api.dto;
 import com.ponti.api.model.OrcamentoSessao;
 import com.ponti.api.model.Tema;
 import com.ponti.api.model.Usuario;
+import com.ponti.api.model.Uf;
 import com.ponti.api.model.Whatsapp;
 import jakarta.validation.constraints.AssertTrue;
 import jakarta.validation.constraints.Email;
@@ -24,7 +25,7 @@ public record CadastroStartup(
 
         // Opcionais: completam o perfil público da startup
         @Size(max = 255) String cidade,
-        @Size(max = 2) String estado,
+        @Pattern(regexp = Uf.FORMATO, message = Uf.MENSAGEM) String estado,
         @Size(max = 500) String videoPitchUrl,
         @Size(max = 500) String fotoUrl,
         @Size(max = 500) String site,
@@ -47,5 +48,7 @@ public record CadastroStartup(
     public CadastroStartup {
         email = Usuario.normalizarEmail(email);
         whatsapp = Whatsapp.normalizar(whatsapp);
+        estado = Uf.normalizar(estado);
+        if (estado != null && estado.isEmpty()) estado = null;
     }
 }

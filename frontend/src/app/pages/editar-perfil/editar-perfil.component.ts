@@ -13,6 +13,8 @@ import { NIVEL_MAXIMO, nomeDoNivel } from '../../shared/maturidade.utils';
 import { StartupService } from '../../startups/startup.service';
 import { iniciais } from '../../shared/texto.utils';
 import { formatarWhatsapp } from '../../shared/whatsapp.utils';
+import { linkSeguro } from '../../shared/mentoria.utils';
+import { UFS } from '../../shared/ufs';
 import { EditorCertificacoesComponent } from '../../shared/editor-certificacoes/editor-certificacoes.component';
 import { SeletorFasesComponent } from '../../shared/seletor-fases/seletor-fases.component';
 import { SeletorTemasComponent } from '../../shared/seletor-temas/seletor-temas.component';
@@ -43,6 +45,9 @@ export class EditarPerfilComponent implements OnInit, ProtegeSaida {
   readonly nivelMaximo = NIVEL_MAXIMO;
   readonly nomeDoNivel = nomeDoNivel;
   readonly duracoes = [30, 45, 60, 90, 120];
+  readonly ufs = UFS;
+  // Fica true se o link da foto não abrir: a prévia mostra as iniciais e um aviso
+  fotoQuebrou = signal(false);
 
   ehMentor = computed(() => this.sessao.mentorId() !== null);
   carregando = signal(true);
@@ -80,7 +85,8 @@ export class EditarPerfilComponent implements OnInit, ProtegeSaida {
     if (mentorId !== null) {
       forkJoin([this.mentorService.buscar(mentorId), this.mentorService.contato(mentorId)]).subscribe({
         next: ([m, contato]) => {
-          this.mentor = { ...m };
+          // null (e não undefined) para o select de UF mostrar "Não informado"
+          this.mentor = { ...m, estado: m.estado ?? null };
           this.preencherContato(contato);
           this.temasMentor.set([...(m.temas ?? [])]);
           this.fasesMentor.set([...(m.fases ?? [])]);
@@ -94,7 +100,7 @@ export class EditarPerfilComponent implements OnInit, ProtegeSaida {
       forkJoin([this.startupService.buscar(startupId), this.startupService.contato(startupId)]).subscribe({
         next: ([s, contato]) => {
           // null (e não undefined) para o select mostrar "Não informado" nas contas sem orçamento
-          this.startup = { ...s, orcamentoSessao: s.orcamentoSessao ?? null };
+          this.startup = { ...s, orcamentoSessao: s.orcamentoSessao ?? null, estado: s.estado ?? null };
           this.preencherContato(contato);
           this.suportaLinkedin.set('linkedinUrl' in s);
           this.necessidadesStartup.set([...(s.necessidades ?? [])]);
@@ -122,6 +128,12 @@ export class EditarPerfilComponent implements OnInit, ProtegeSaida {
     if (this.salvando()) return;
     if (this.nome().trim().length < 2) {
       this.erro.set('Informe o nome.');
+      return;
+    }
+    // Foto ou logo: só link de site (http/https), igual ao cadastro
+    const fotoDigitada = this.foto()?.trim();
+    if (fotoDigitada && !linkSeguro(fotoDigitada)) {
+      this.erro.set('O link da foto não parece válido. Cole o link direto da imagem.');
       return;
     }
     // WhatsApp: obrigatório para o mentor, opcional para a startup
@@ -154,6 +166,9 @@ export class EditarPerfilComponent implements OnInit, ProtegeSaida {
             duracaoSessaoMinutos: this.mentor.duracaoSessaoMinutos ?? undefined,
             linkedinUrl: this.mentor.linkedinUrl ?? '',
             videoUrl: this.mentor.videoUrl ?? '',
+            cidade: this.mentor.cidade ?? '',
+            estado: this.mentor.estado ?? '',
+            cargoAtual: this.mentor.cargoAtual ?? '',
             temas: this.temasMentor(),
             fases: this.fasesMentor(),
             ...contato,

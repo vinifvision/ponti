@@ -66,6 +66,17 @@ public class Mentor {
     @Size(max = 500)
     @Column(length = 500)
     private String linkedinUrl;
+    // Localização (opcional): cidade e sigla do estado
+    @Size(max = 120)
+    @Column(length = 120)
+    private String cidade;
+    @Size(max = 2)
+    @Column(length = 2)
+    private String estado;
+    // Cargo atual (opcional), ex.: "Head de Produto na X"
+    @Size(max = 120)
+    @Column(length = 120)
+    private String cargoAtual;
 
     // Contato privado: @JsonIgnore garante que nunca sai nas respostas da API
     // (só é mostrado à startup depois do agendamento, se o mentor autorizar).
@@ -107,6 +118,12 @@ public class Mentor {
     public void setVideoUrl(String videoUrl) { this.videoUrl = videoUrl; }
     public String getLinkedinUrl() { return linkedinUrl; }
     public void setLinkedinUrl(String linkedinUrl) { this.linkedinUrl = linkedinUrl; }
+    public String getCidade() { return cidade; }
+    public void setCidade(String cidade) { this.cidade = cidade; }
+    public String getEstado() { return estado; }
+    public void setEstado(String estado) { this.estado = estado; }
+    public String getCargoAtual() { return cargoAtual; }
+    public void setCargoAtual(String cargoAtual) { this.cargoAtual = cargoAtual; }
     public String getWhatsapp() { return whatsapp; }
     public void setWhatsapp(String whatsapp) { this.whatsapp = whatsapp; }
     public boolean isCompartilharWhatsapp() { return Boolean.TRUE.equals(compartilharWhatsapp); }
