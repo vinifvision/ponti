@@ -134,6 +134,16 @@ class ConviteNosDoisSentidosTest {
             enviarJson(post("/convites").with(Login.comoStartup(startupId)), Map.of("startupId", startupId, "mentorId", mentorId, "enviadoPor", "INVESTIDOR"))
                     .andExpect(status().isBadRequest());
         }
+
+        @Test
+        void recusaConviteSemMentor() throws Exception {
+            enviarJson(post("/convites").with(Login.comoStartup(startupId)), Map.of("startupId", startupId))
+                    .andExpect(status().isBadRequest())
+                    .andExpect(jsonPath("$.campos[0].campo").value("mentorId"))
+                    .andExpect(jsonPath("$.campos[0].mensagem").value("Escolha o mentor."));
+
+            assertThat(conviteRepository.existsByStartupIdAndMentorId(startupId, mentorId)).isFalse();
+        }
     }
 
     @Nested
