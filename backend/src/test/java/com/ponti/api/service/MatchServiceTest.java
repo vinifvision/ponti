@@ -135,6 +135,14 @@ class MatchServiceTest {
     }
 
     @Test
+    void semTemaEmComum_estagioNaoContaMesmoBatendo() {
+        var mentorSemTema = new DadosMentor(temas(Tema.JURIDICO), "PetTech", Set.of(FaseStartup.VALIDACAO), null);
+        var r = MatchService.calcular(startupEmValidacao(null), mentorSemTema, true);
+        assertThat(r.pontos()).isEqualTo(25); // só o setor; o estágio fica fora da conta
+        assertThat(r.motivos()).noneMatch(m -> m.contains("Acompanha startups"));
+    }
+
+    @Test
     void sessaoGratuitaCabeEmQualquerOrcamento() {
         var r = MatchService.calcular(startupEmValidacao(OrcamentoSessao.ATE_100), mentor(null, "0"), true);
         assertThat(r.motivos()).contains("Cabe no seu orçamento");
