@@ -28,7 +28,7 @@ import { StartupService } from '../../startups/startup.service';
   selector: 'app-perfil-startup',
   standalone: true,
   imports: [IconeComponent, RouterLink, TemasChipsComponent, CompatibilidadeComponent, ModalPropostaComponent, SeloComponent],
-  templateUrl: './',
+  templateUrl: './perfil-startup.component.html',
 })
 export class PerfilStartupComponent implements OnInit {
   // Vem da rota /startups/:id/perfil (withComponentInputBinding)

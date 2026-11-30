@@ -33,7 +33,7 @@ import { textoLocal } from '../../shared/ufs';
   selector: 'app-perfil-mentor',
   standalone: true,
   imports: [IconeComponent, RouterLink, EstrelasComponent, TemasChipsComponent, CompatibilidadeComponent, SeloComponent],
-  templateUrl: './',
+  templateUrl: './perfil-mentor.component.html',
 })
 export class PerfilMentorComponent implements OnInit {
   // Vem da rota /mentores/:id/perfil (withComponentInputBinding)
