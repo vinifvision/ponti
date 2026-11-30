@@ -2,7 +2,7 @@ openapi: 3.0.3
 info:
   title: Ponti API
   description: |
-    API do Ponti, plataforma que conecta startups em estágio inicial a mentores.
+    API da Ponti, plataforma que conecta startups em estágio inicial a mentores.
 
     **Autenticação:** faça login em `POST /auth/login` e envie o token em todas as outras
     rotas no cabeçalho `Authorization: Bearer <token>`. Só login e cadastro são públicos.
@@ -17,7 +17,7 @@ info:
     `PONTI_ADMIN_EMAIL` e `PONTI_ADMIN_SENHA` (não existe senha no código). Só ela usa as rotas
     `/admin`; startups e mentores recebem 403 nelas, e o admin recebe 403 nas outras.
     Contas bloqueadas pelo admin não entram (403 no login) e o token que tinham deixa de valer (401).
-  version: 1.5.0
+  version: 1.6.0
 servers:
   - url: http://localhost:8080
     description: Servidor local
@@ -1338,6 +1338,80 @@ paths:
               schema: { $ref: "#/components/schemas/PaginaAuditoria" }
         "401": { $ref: "#/components/responses/SemLogin" }
         "403": { $ref: "#/components/responses/SemPermissao" }
+  /startups/{id}/contato:
+    parameters:
+      - $ref: "#/components/parameters/Id"
+    get:
+      tags: [Startups]
+      summary: WhatsApp privado da própria startup (tela "Editar perfil"). Ninguém mais acessa
+      responses:
+        "200":
+          description: Contato privado
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ContatoPrivado" }
+        "401": { $ref: "#/components/responses/SemLogin" }
+        "403": { $ref: "#/components/responses/SemPermissao" }
+        "404": { description: Não encontrado }
+  /startups/{id}/maturidade:
+    parameters:
+      - $ref: "#/components/parameters/Id"
+    put:
+      tags: [Startups]
+      summary: Responde o questionário de maturidade (só a própria startup)
+      description: >
+        A startup envia as respostas e as provas, e o servidor calcula o nível.
+        Sem a prova de um nível alto (link do protótipo, onde testou, usuários ativos ou faturamento),
+        o nível para no anterior e `provaFaltando` diz o que falta.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/QuestionarioMaturidade" }
+      responses:
+        "200":
+          description: Nível calculado
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ResultadoMaturidade" }
+        "400": { $ref: "#/components/responses/Invalido" }
+        "401": { $ref: "#/components/responses/SemLogin" }
+        "403": { $ref: "#/components/responses/SemPermissao" }
+        "404": { description: Não encontrado }
+  /mentores/{id}/contato:
+    parameters:
+      - $ref: "#/components/parameters/Id"
+    get:
+      tags: [Mentores]
+      summary: WhatsApp privado do próprio mentor (tela "Editar perfil"). Ninguém mais acessa
+      responses:
+        "200":
+          description: Contato privado
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ContatoPrivado" }
+        "401": { $ref: "#/components/responses/SemLogin" }
+        "403": { $ref: "#/components/responses/SemPermissao" }
+        "404": { description: Não encontrado }
+  /arquivos-locais:
+    get:
+      tags: [Acompanhamentos]
+      summary: Baixa um anexo guardado no PC (só no ambiente local, sem Supabase)
+      description: >
+        Rota pública porque o link de download não leva o token. A proteção é a assinatura:
+        o link vem pronto da API, vale por pouco tempo (`expira`) e qualquer alteração invalida a `assinatura`.
+      security: []
+      parameters:
+        - { name: caminho, in: query, required: true, schema: { type: string } }
+        - { name: nome, in: query, required: true, schema: { type: string } }
+        - { name: expira, in: query, required: true, schema: { type: integer, format: int64 } }
+        - { name: assinatura, in: query, required: true, schema: { type: string } }
+      responses:
+        "200":
+          description: O arquivo
+          content:
+            application/octet-stream:
+              schema: { type: string, format: binary }
 components:
   securitySchemes:
     bearerAuth:
@@ -2239,3 +2313,27 @@ components:
               nome: { type: string }
               motivo: { type: string, example: "Nota média 2,5 em 2 avaliações" }
               bloqueado: { type: boolean }
+    ContatoPrivado:
+      type: object
+      properties:
+        whatsapp: { type: string }
+        compartilharWhatsapp: { type: boolean }
+    QuestionarioMaturidade:
+      type: object
+      required: [respostas]
+      properties:
+        respostas:
+          type: array
+          maxItems: 8
+          items: { type: boolean }
+          description: Respostas sim/não das perguntas do questionário, na ordem
+        linkPrototipo: { type: string, maxLength: 500, pattern: '(https?://\S+)?' }
+        ondeTestou: { type: string, maxLength: 300 }
+        usuariosAtivos: { type: integer, format: int32, minimum: 0 }
+        faixaFaturamento: { type: string, enum: [SEM_FATURAMENTO, ATE_10_MIL, ACIMA_DE_10_MIL] }
+    ResultadoMaturidade:
+      type: object
+      properties:
+        nivel: { type: integer, format: int32, description: "Nível final, já considerando as provas" }
+        nivelDasRespostas: { type: integer, format: int32, description: "Nível só pelas respostas" }
+        provaFaltando: { type: string, nullable: true, description: "O que falta provar para subir de nível" }

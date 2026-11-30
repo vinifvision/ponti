@@ -58,7 +58,7 @@ public class SegurancaConfig {
                     rotas.requestMatchers(HttpMethod.GET, "/auth/me", "/temas").permitAll();
                     // Download de anexo no PC: protegido pela assinatura do link (o <a href> não leva o token)
                     rotas.requestMatchers(HttpMethod.GET, "/arquivos-locais").permitAll();
-                    rotas.requestMatchers("/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs/**", "/error").permitAll();
+                    rotas.requestMatchers("/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs/**", "/v3/api-docs.yaml", "/error").permitAll();
                     if (consoleH2) {
                         rotas.requestMatchers("/h2-console/**").permitAll();
                     }
