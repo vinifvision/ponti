@@ -1,5 +1,6 @@
 package com.ponti.api.dto;
 
+import com.ponti.api.model.FaseStartup;
 import com.ponti.api.model.Tema;
 import com.ponti.api.model.Usuario;
 import com.ponti.api.model.Whatsapp;
@@ -37,6 +38,8 @@ public record CadastroMentor(
         @Size(max = 255) String ecossistemas,
         // Temas em que o mentor ajuda (até 5); alimentam o match com as startups
         @Size(max = 5) Set<Tema> temas,
+        // Fases de startup que gosta de acompanhar (opcional); também entram no match
+        Set<FaseStartup> fases,
         @NotNull @Min(0) @Max(70) Integer anosExperiencia,
         @NotBlank @Size(max = 2000) String sobre,
         @Size(max = 500) String fotoUrl,

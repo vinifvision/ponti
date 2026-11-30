@@ -85,6 +85,7 @@ public class CadastroService {
         mentor.setBio(dados.sobre());
         mentor.setEcossistemas(dados.ecossistemas());
         mentor.setTemas(dados.temas());
+        mentor.setFases(dados.fases());
         mentor.setFotoUrl(dados.fotoUrl());
         mentor.setVideoUrl(dados.videoUrl());
         mentor.setLinkedinUrl(dados.linkedinUrl());
