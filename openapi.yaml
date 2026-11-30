@@ -1643,6 +1643,9 @@ components:
           type: string
           maxLength: 500
           nullable: true
+        cidade: { type: string, maxLength: 120, nullable: true, example: Recife }
+        estado: { type: string, maxLength: 2, nullable: true, example: PE, description: "Sigla do estado (uma das 27 UFs). Minúsculas viram maiúsculas." }
+        cargoAtual: { type: string, maxLength: 120, nullable: true, example: Head de Produto }
         notaMedia: { type: number, nullable: true, readOnly: true, example: 4.7, description: Média das avaliações (1 casa decimal) }
         totalAvaliacoes: { type: integer, readOnly: true, example: 3 }
         totalMentorias: { type: integer, readOnly: true, example: 4, description: Mentorias já realizadas }
@@ -1669,6 +1672,9 @@ components:
         fotoUrl: { type: string, maxLength: 500 }
         videoUrl: { type: string, maxLength: 500 }
         linkedinUrl: { type: string, maxLength: 500 }
+        cidade: { type: string, maxLength: 120, description: "\"\" apaga" }
+        estado: { type: string, maxLength: 2, description: "Sigla do estado (uma das 27 UFs); \"\" apaga" }
+        cargoAtual: { type: string, maxLength: 120, description: "\"\" apaga" }
     AtualizacaoStartup:
       type: object
       description: Todos os campos são opcionais
@@ -1685,7 +1691,7 @@ components:
         atuacoes: { type: string }
         segmento: { type: string }
         cidade: { type: string }
-        estado: { type: string, maxLength: 2 }
+        estado: { type: string, maxLength: 2, description: "Sigla do estado (uma das 27 UFs); \"\" apaga" }
         site: { type: string, maxLength: 500 }
         estagioMaturidade: { type: integer, minimum: 1, maximum: 9 }
         orcamentoSessao: { $ref: "#/components/schemas/OrcamentoSessao" }
@@ -1908,7 +1914,7 @@ components:
           maxLength: 72
           example: senhaSegura123
         cidade: { type: string, maxLength: 255, example: Recife }
-        estado: { type: string, maxLength: 2, example: PE }
+        estado: { type: string, maxLength: 2, example: PE, description: "Sigla do estado (uma das 27 UFs). Minúsculas viram maiúsculas." }
         videoPitchUrl: { type: string, maxLength: 500, example: "https://www.youtube.com/watch?v=..." }
         fotoUrl: { type: string, maxLength: 500 }
         site: { type: string, maxLength: 500 }
@@ -1961,6 +1967,9 @@ components:
         fotoUrl: { type: string, maxLength: 500 }
         videoUrl: { type: string, maxLength: 500, example: "https://www.youtube.com/watch?v=..." }
         linkedinUrl: { type: string, maxLength: 500 }
+        cidade: { type: string, maxLength: 120, example: Recife }
+        estado: { type: string, maxLength: 2, example: PE, description: "Sigla do estado (uma das 27 UFs). Minúsculas viram maiúsculas." }
+        cargoAtual: { type: string, maxLength: 120, example: Head de Produto }
         certificacoes:
           type: array
           maxItems: 20

@@ -2,9 +2,10 @@
   class="flex flex-col gap-6 rounded-xl border bg-white p-6 transition-shadow hover:border-ponti-roxo hover:shadow-md hover:ring-2 hover:ring-ponti-roxo/20 lg:flex-row sm:p-8"
   [class]="selecionado() ? 'border-ponti-roxo ring-2 ring-ponti-roxo/20' : 'border-gray-300'"
 >
-  @if (mentor().fotoUrl) {
+  @if (mentor().fotoUrl && !fotoQuebrou()) {
     <img
       [src]="mentor().fotoUrl"
+      (error)="fotoQuebrou.set(true)"
       [alt]="'Foto de ' + mentor().nome"
       class="size-40 shrink-0 self-start rounded-md object-cover sm:size-44"
     />
@@ -48,8 +49,13 @@
     @if (mentor().ecossistemas) {
       <p class="mt-1 flex items-center gap-2 text-gray-600">
         <app-icone nome="alvo" [tamanho]="20" />
-        <span class="sr-only">Ecossistemas:</span>
+        <span class="sr-only">Setores:</span>
         {{ mentor().ecossistemas }}
+      </p>
+    }
+    @if (mentor().cargoAtual || local()) {
+      <p class="mt-1 text-sm text-gray-600">
+        {{ mentor().cargoAtual }}{{ mentor().cargoAtual && local() ? ', ' : '' }}{{ local() }}
       </p>
     }
 

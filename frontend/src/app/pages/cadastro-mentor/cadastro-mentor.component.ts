@@ -10,6 +10,7 @@ import { SENHA_MAXIMA, SENHA_MINIMA, validarWhatsapp } from '../../auth/validaca
 import { AuthCabecalhoComponent } from '../../layout/auth-layout/auth-cabecalho.component';
 import { Certificacao } from '../../models';
 import { PROFISSOES, SETORES } from '../../shared/areas-atuacao';
+import { UFS } from '../../shared/ufs';
 import { SeletorBuscaComponent } from '../../shared/seletor-busca/seletor-busca.component';
 import { SeletorFasesComponent } from '../../shared/seletor-fases/seletor-fases.component';
 import { SeletorTemasComponent } from '../../shared/seletor-temas/seletor-temas.component';
@@ -57,6 +58,11 @@ export class CadastroMentorComponent {
   anosExperiencia: number | null = null;
   sobre = '';
   linkedinUrl = '';
+  // Localização e cargo atual (opcionais)
+  readonly ufs = UFS;
+  cargoAtual = '';
+  cidade = '';
+  estado = '';
 
   // Etapa 3: vitrine (foto, vídeo e certificações)
   fotoUrl = '';
@@ -153,6 +159,9 @@ export class CadastroMentorComponent {
         linkedinUrl: this.opcional(linkSeguro(this.linkedinUrl) ?? ''),
         fotoUrl: this.opcional(linkSeguro(this.fotoUrl) ?? ''),
         videoUrl: this.opcional(this.videoUrl),
+        cidade: this.opcional(this.cidade),
+        estado: this.estado || undefined,
+        cargoAtual: this.opcional(this.cargoAtual),
         certificacoes: this.certificacoes(),
         valorSessao: this.gratuita ? 0 : this.valorSessao!,
         duracaoSessaoMinutos: this.duracaoSessaoMinutos,

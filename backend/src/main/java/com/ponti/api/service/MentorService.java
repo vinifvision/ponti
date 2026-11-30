@@ -68,6 +68,9 @@ public class MentorService {
         if (dados.fotoUrl() != null) m.setFotoUrl(vazioViraNulo(dados.fotoUrl()));
         if (dados.videoUrl() != null) m.setVideoUrl(vazioViraNulo(dados.videoUrl()));
         if (dados.linkedinUrl() != null) m.setLinkedinUrl(vazioViraNulo(dados.linkedinUrl()));
+        if (dados.cidade() != null) m.setCidade(vazioViraNulo(dados.cidade()));
+        if (dados.estado() != null) m.setEstado(vazioViraNulo(dados.estado()));
+        if (dados.cargoAtual() != null) m.setCargoAtual(vazioViraNulo(dados.cargoAtual()));
         if (dados.whatsapp() != null) m.setWhatsapp(dados.whatsapp());
         if (dados.compartilharWhatsapp() != null) m.setCompartilharWhatsapp(dados.compartilharWhatsapp());
         return buscar(mentorRepository.save(m).getId());

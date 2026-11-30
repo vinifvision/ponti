@@ -1,4 +1,4 @@
-import { Component, computed, input, output } from '@angular/core';
+import { Component, computed, input, output, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Startup } from '../../models';
 import { CompatibilidadeComponent } from '../../shared/compatibilidade/compatibilidade.component';
@@ -27,4 +27,6 @@ export class StartupCardComponent {
   nivel = computed(() => this.startup().estagioMaturidade ?? null);
   nomeNivel = computed(() => nomeDoNivel(this.nivel()));
   local = computed(() => [this.startup().cidade, this.startup().estado].filter(Boolean).join(' - '));
+  // Fica true se o link da foto não abrir: aí aparecem as iniciais no lugar da imagem quebrada
+  fotoQuebrou = signal(false);
 }

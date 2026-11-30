@@ -18,6 +18,9 @@ export class BuscaService {
   readonly maturidade = signal('');
   readonly ordenacaoStartups = signal('');
 
+  // Filtro por estado (UF), nas duas buscas
+  readonly uf = signal('');
+
   // Opções que dependem dos dados carregados (a tela de busca ou a navbar preenchem)
   readonly opcoesArea = signal<OpcaoFiltro[]>([]);
   readonly opcoesSegmento = signal<OpcaoFiltro[]>([]);
@@ -26,7 +29,7 @@ export class BuscaService {
   readonly ativa = computed(
     () =>
       this.termo().trim() !== '' ||
-      [this.area(), this.experiencia(), this.faixaPreco(), this.segmento(), this.maturidade()].some((v) => v !== ''),
+      [this.area(), this.experiencia(), this.faixaPreco(), this.segmento(), this.maturidade(), this.uf()].some((v) => v !== ''),
   );
 
   // Cancela a busca: tira o texto e os filtros e a lista volta a mostrar tudo (a ordenação fica como está)
@@ -37,6 +40,7 @@ export class BuscaService {
     this.faixaPreco.set('');
     this.segmento.set('');
     this.maturidade.set('');
+    this.uf.set('');
   }
 
   // Volta tudo ao início (ao sair da conta, para a próxima pessoa não herdar a busca)
