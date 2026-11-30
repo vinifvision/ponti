@@ -13,8 +13,11 @@ import org.springframework.boot.test.context.SpringBootTest;
 
 // CASOS DE EXEMPLO que provam o match, com as startups e os mentores dos dados de demonstração.
 // Cada número foi calculado à mão antes (ver evidencias-testes-match.md no projeto):
-//   compatibilidade = 75 x (temas da startup que o mentor cobre / temas da startup)
-//                   + 25 se o mentor conhece o setor (12,5 se atende "todas as áreas")
+//   nota-base = 75 x (temas da startup que o mentor cobre / temas da startup)
+//             + 25 se o mentor conhece o setor (12,5 se atende "todas as áreas")
+//   compatibilidade = nota-base x 0,8 (+10 se a fase bate, +10 se a sessão cabe no orçamento),
+//                     dividida pelos pesos que entraram (80, 90 ou 100). Critério sem dado sai da conta,
+//                     e o valor só entra quando há pelo menos um tema em comum.
 // Aqui só conferimos a compatibilidade e os motivos. A ORDEM da lista também depende de agenda,
 // nota e atividade (RankingMentores), então não é travada nestes testes.
 // Banco separado, para os dados de demonstração não aparecerem nos outros testes.
@@ -49,7 +52,8 @@ class CasosDeMatchTest {
     void maresLimpasELucasCombinamDosDoisLados() {
         List<MentorRecomendado> lista = mentoresDa("mareslimpas@exemplo.com");
         assertThat(mentor(lista, "Lucas Ferraz").compatibilidade()).isEqualTo(100);
-        assertThat(mentor(lista, "Ana Paula Souza").compatibilidade()).isEqualTo(63);
+        // Nota-base 63 (Validação + setor); a sessão gratuita cabe no orçamento: (50,4 + 10) de 90 = 67
+        assertThat(mentor(lista, "Ana Paula Souza").compatibilidade()).isEqualTo(67);
 
         // Do lado do mentor: as duas startups de impacto que precisam de Validação e Finanças vêm primeiro
         Long lucas = usuarioRepository.findByEmail("lucas@exemplo.com").orElseThrow().getMentorId();
@@ -68,15 +72,21 @@ class CasosDeMatchTest {
 
         assertThat(lista).allMatch(m -> m.compatibilidade() < 100);
         MentorRecomendado juliana = mentor(lista, "Juliana G.");
-        assertThat(juliana.compatibilidade()).isEqualTo(75);
+        // Nota-base 75 (2 de 3 temas + setor); a sessão cabe no orçamento: (60 + 10) de 90 = 78
+        assertThat(juliana.compatibilidade()).isEqualTo(78);
         assertThat(juliana.motivos()).anyMatch(m -> m.contains("2 de 3 temas"));
         assertThat(maiorCompatibilidade(lista).mentor().nome()).isEqualTo("Juliana G.");
 
-        // Atende "todas as áreas": ganha metade dos pontos de setor (25 + 12,5 = 37,5, arredonda para 38)
+        // Atende "todas as áreas": ganha metade dos pontos de setor (25 + 12,5 = 37,5, nota-base 38).
+        // Sessão gratuita cabe no orçamento: (30,4 + 10) de 90 = 44,9, arredonda para 45
         MentorRecomendado lucas = mentor(lista, "Lucas Ferraz");
-        assertThat(lucas.compatibilidade()).isEqualTo(38);
+        assertThat(lucas.compatibilidade()).isEqualTo(45);
         assertThat(lucas.motivos()).contains("Atende todos os setores");
-        assertThat(mentor(lista, "Beatriz Lins").compatibilidade()).isZero();
+        // Nenhum tema nem setor em comum. A sessão de R$ 90 cabe no orçamento, mas sem tema em comum
+        // o valor não conta: continua 0
+        MentorRecomendado beatriz = mentor(lista, "Beatriz Lins");
+        assertThat(beatriz.compatibilidade()).isZero();
+        assertThat(beatriz.motivos()).doesNotContain("Cabe no seu orçamento");
     }
 
     // Caso 4: FinFácil (Fintech; precisa de Pitch e Marketing). Cobrir os temas pesa mais que o setor
@@ -84,11 +94,14 @@ class CasosDeMatchTest {
     void finFacilTemasPesamMaisQueSetor() {
         List<MentorRecomendado> lista = mentoresDa("finfacil@exemplo.com");
 
-        // Henrique cobre os 2 temas, mas não conhece Fintech: 75 + 0
-        assertThat(mentor(lista, "Henrique Bastos").compatibilidade()).isEqualTo(75);
-        // Rafael conhece Fintech, mas cobre só Pitch: 37,5 + 25 = 62,5, arredonda para 63
+        // Henrique cobre os 2 temas, mas não conhece Fintech: nota-base 75 + 0.
+        // Sessão de R$ 140 cabe no orçamento (até R$ 250): (60 + 10) de 90 = 78
+        assertThat(mentor(lista, "Henrique Bastos").compatibilidade()).isEqualTo(78);
+        // Rafael conhece Fintech, mas cobre só Pitch: 37,5 + 25 = 62,5, nota-base 63.
+        // Sessão de R$ 250 cabe no orçamento: (50,4 + 10) de 90 = 67. Continua abaixo do Henrique
         MentorRecomendado rafael = mentor(lista, "Rafael Monteiro");
-        assertThat(rafael.compatibilidade()).isEqualTo(63);
+        assertThat(rafael.compatibilidade()).isEqualTo(67);
+        assertThat(rafael.motivos()).contains("Cabe no seu orçamento");
         assertThat(rafael.motivos()).contains("Conhece o setor Fintech");
     }
 
@@ -97,7 +110,9 @@ class CasosDeMatchTest {
     void setorSozinhoNaoBasta() {
         MentorRecomendado camila = mentor(mentoresDa("finfacil@exemplo.com"), "Camila Andrade");
 
+        // Só o setor: 25. A sessão de R$ 180 cabe no orçamento, mas sem tema em comum o valor não conta
         assertThat(camila.compatibilidade()).isEqualTo(25);
+        assertThat(camila.motivos()).doesNotContain("Cabe no seu orçamento");
         assertThat(camila.motivos()).contains("Não atua nos temas que você escolheu", "Conhece o setor Fintech");
     }
 

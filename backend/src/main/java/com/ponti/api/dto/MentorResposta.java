@@ -1,6 +1,7 @@
 package com.ponti.api.dto;
 
 import com.ponti.api.model.Mentor;
+import com.ponti.api.model.FaseStartup;
 import com.ponti.api.model.Tema;
 import java.math.BigDecimal;
 import java.util.Set;
@@ -14,6 +15,7 @@ public record MentorResposta(
         String areasAtuacao,
         String ecossistemas,
         Set<Tema> temas,
+        Set<FaseStartup> fases,
         Integer anosExperiencia,
         BigDecimal valorSessao,
         Integer duracaoSessaoMinutos,
@@ -25,7 +27,7 @@ public record MentorResposta(
         long totalMentorias) {
 
     public static MentorResposta de(Mentor m, Double notaMedia, long totalAvaliacoes, long totalMentorias) {
-        return new MentorResposta(m.getId(), m.getNome(), m.getBio(), m.getAreasAtuacao(), m.getEcossistemas(), m.getTemas(),
+        return new MentorResposta(m.getId(), m.getNome(), m.getBio(), m.getAreasAtuacao(), m.getEcossistemas(), m.getTemas(), m.getFases(),
                 m.getAnosExperiencia(), m.getValorSessao(), m.getDuracaoSessaoMinutos(), m.getFotoUrl(),
                 m.getVideoUrl(), m.getLinkedinUrl(), notaMedia, totalAvaliacoes, totalMentorias);
     }

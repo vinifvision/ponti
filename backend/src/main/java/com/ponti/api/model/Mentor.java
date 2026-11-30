@@ -34,6 +34,14 @@ public class Mentor {
     @Column(name = "tema")
     private Set<Tema> temas = new LinkedHashSet<>();
 
+    // Fases de startup que o mentor gosta de acompanhar (Ideação, Validação, Operação).
+    // Entra no match comparando com a fase da startup. Vazio = não informou (o critério fica de fora).
+    @ElementCollection(fetch = FetchType.EAGER)
+    @Enumerated(EnumType.STRING)
+    @CollectionTable(name = "mentor_fases", joinColumns = @JoinColumn(name = "mentor_id"))
+    @Column(name = "fase", length = 20)
+    private Set<FaseStartup> fases = new LinkedHashSet<>();
+
     // Tempo de experiência, em anos
     @Min(0) @Max(70)
     private Integer anosExperiencia;
@@ -83,6 +91,8 @@ public class Mentor {
     public void setAreasAtuacao(String areasAtuacao) { this.areasAtuacao = areasAtuacao; }
     public Set<Tema> getTemas() { return temas; }
     public void setTemas(Set<Tema> temas) { this.temas = temas == null ? new LinkedHashSet<>() : new LinkedHashSet<>(temas); }
+    public Set<FaseStartup> getFases() { return fases; }
+    public void setFases(Set<FaseStartup> fases) { this.fases = fases == null ? new LinkedHashSet<>() : new LinkedHashSet<>(fases); }
     public String getEcossistemas() { return ecossistemas; }
     public void setEcossistemas(String ecossistemas) { this.ecossistemas = ecossistemas; }
     public Integer getAnosExperiencia() { return anosExperiencia; }

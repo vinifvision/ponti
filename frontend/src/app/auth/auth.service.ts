@@ -41,6 +41,8 @@ export interface CadastroMentor {
   ecossistemas?: string;
   // Temas em que o mentor ajuda (1 a 5)
   temas?: string[];
+  // Fases de startup que o mentor acompanha (opcional)
+  fases?: string[];
   anosExperiencia: number;
   sobre: string;
   fotoUrl?: string;

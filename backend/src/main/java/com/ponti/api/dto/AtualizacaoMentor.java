@@ -2,6 +2,7 @@ package com.ponti.api.dto;
 
 import jakarta.validation.constraints.DecimalMax;
 import jakarta.validation.constraints.DecimalMin;
+import com.ponti.api.model.FaseStartup;
 import com.ponti.api.model.Tema;
 import com.ponti.api.model.Whatsapp;
 import jakarta.validation.constraints.Max;
@@ -20,6 +21,8 @@ public record AtualizacaoMentor(
         @Size(max = 255) String ecossistemas,
         // Lista vazia apaga; ausente mantém
         @Size(max = 5) Set<Tema> temas,
+        // Fases de startup que gosta de acompanhar. Lista vazia apaga; ausente mantém
+        Set<FaseStartup> fases,
         @Min(0) @Max(70) Integer anosExperiencia,
         @DecimalMin("0.00") @DecimalMax("10000.00") BigDecimal valorSessao,
         @Min(15) @Max(240) Integer duracaoSessaoMinutos,

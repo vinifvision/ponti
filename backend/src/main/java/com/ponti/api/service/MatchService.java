@@ -4,10 +4,13 @@ import com.ponti.api.config.RankingPropriedades;
 import com.ponti.api.dto.MentorRecomendado;
 import com.ponti.api.dto.MentorResposta;
 import com.ponti.api.dto.StartupRecomendada;
+import com.ponti.api.model.FaseStartup;
 import com.ponti.api.model.Mentor;
+import com.ponti.api.model.OrcamentoSessao;
 import com.ponti.api.model.Startup;
 import com.ponti.api.model.Tema;
 import com.ponti.api.repository.StartupRepository;
+import java.math.BigDecimal;
 import java.text.Normalizer;
 import java.time.Clock;
 import java.util.ArrayList;
@@ -25,17 +28,29 @@ import org.springframework.web.server.ResponseStatusException;
 
 // MATCH entre startups e mentores. Calcula uma compatibilidade de 0 a 100 e explica o motivo.
 //
-// A regra é simples de propósito, para dar para explicar e conferir na mão:
-//   - 75 pontos: quantos dos temas que a startup precisa o mentor cobre.
-//                (startup precisa de 3 temas e o mentor cobre 2 -> 2/3 dos 75 pontos)
-//   - 25 pontos: o mentor conhece o setor da startup (ex.: PetTech). Se ele atende "todas as áreas",
-//                ganha metade desses pontos.
+// A regra é simples de propósito, para dar para explicar e conferir na mão. São quatro critérios:
+//   - Temas   (60): quantos dos temas que a startup precisa o mentor cobre.
+//                  (startup precisa de 3 temas e o mentor cobre 2 -> 2/3 dos 60 pontos)
+//   - Setor   (20): o mentor conhece o setor da startup (ex.: PetTech). Se ele atende "todas as áreas",
+//                  ganha metade desses pontos.
+//   - Estágio (10): a fase da startup (pelo nível de maturidade) está entre as fases que o mentor acompanha.
+//   - Valor   (10): o valor da sessão do mentor cabe no orçamento que a startup informou. Só conta quando
+//                  há pelo menos um tema em comum: preço baixo sozinho não faz um mentor "combinar".
+// Critério SEM DADO sai da conta: se o mentor não escolheu fases, ou a startup não fez o questionário de
+// maturidade ou não informou o orçamento, aquele critério não entra, e a nota é calculada só com os pesos
+// que sobram, levada de volta para 0 a 100. Assim ninguém é punido por não ter preenchido um campo.
+// Temas + setor juntos valem 80 e formam a "nota-base" (75/25 em 0 a 100, a regra original).
 // O resultado vira uma porcentagem e vem com os motivos escritos, para a tela mostrar "por que combina".
 @Service
 public class MatchService {
 
+    // Pesos da nota-base (temas + setor), em 0 a 100
     static final int PESO_TEMAS = 75;
     static final int PESO_SETOR = 25;
+    // Pesos na nota final: a nota-base vale 80 (60 de temas + 20 de setor), estágio 10 e valor 10
+    static final int PESO_BASE = 80;
+    static final int PESO_ESTAGIO = 10;
+    static final int PESO_VALOR = 10;
 
     private final MentorService mentorService;
     private final StartupRepository startupRepository;
@@ -59,6 +74,25 @@ public class MatchService {
     public record Resultado(int pontos, List<String> motivos) {
     }
 
+    // O que o cálculo precisa de cada lado. Campos podem ser null (= não informado).
+    public record DadosStartup(Set<Tema> necessidades, String segmento, Integer estagioMaturidade,
+                               OrcamentoSessao orcamento) {
+        public static DadosStartup de(Startup s) {
+            return new DadosStartup(s.getNecessidades(), s.getSegmento(), s.getEstagioMaturidade(),
+                    s.getOrcamentoSessao());
+        }
+    }
+
+    public record DadosMentor(Set<Tema> temas, String setores, Set<FaseStartup> fases, BigDecimal valorSessao) {
+        public static DadosMentor de(Mentor m) {
+            return new DadosMentor(m.getTemas(), m.getEcossistemas(), m.getFases(), m.getValorSessao());
+        }
+
+        public static DadosMentor de(MentorResposta m) {
+            return new DadosMentor(m.temas(), m.ecossistemas(), m.fases(), m.valorSessao());
+        }
+    }
+
     // Mentores para a startup logada, na ordem de recomendação (ver RankingMentores): a compatibilidade
     // pesa mais, mas agenda, reputação, responsividade, perfil e atividade também contam.
     // A porcentagem de compatibilidade continua no card, com os motivos do match seguidos dos de ordenação.
@@ -70,7 +104,7 @@ public class MatchService {
         Map<Long, Resultado> matches = new HashMap<>();
         for (MentorResposta m : mentorService.listar()) {
             mentores.put(m.id(), m);
-            matches.put(m.id(), calcular(startup.getNecessidades(), startup.getSegmento(), m.temas(), m.ecossistemas(), true));
+            matches.put(m.id(), calcular(DadosStartup.de(startup), DadosMentor.de(m), true));
         }
         Map<Long, Integer> compatibilidades = new HashMap<>();
         matches.forEach((id, r) -> compatibilidades.put(id, r.pontos()));
@@ -99,8 +133,7 @@ public class MatchService {
         return startupRepository.findAll().stream()
                 .filter(s -> !bloqueadas.contains(s.getId()))
                 .map(s -> {
-                    Resultado r = calcular(s.getNecessidades(), s.getSegmento(),
-                            mentor.temas(), mentor.ecossistemas(), false);
+                    Resultado r = calcular(DadosStartup.de(s), DadosMentor.de(mentor), false);
                     return new StartupRecomendada(s, r.pontos(), r.motivos());
                 })
                 .sorted(Comparator.comparingInt(StartupRecomendada::compatibilidade).reversed()
@@ -108,8 +141,45 @@ public class MatchService {
                 .toList();
     }
 
-    // O cálculo em si. Não depende de banco, então dá para testar direto.
+    // O cálculo completo, com os quatro critérios. Não depende de banco, então dá para testar direto.
     // paraStartup = true: o texto fala com a startup ("Ajuda com..."); false: fala com o mentor ("Precisa de ajuda com...").
+    public static Resultado calcular(DadosStartup startup, DadosMentor mentor, boolean paraStartup) {
+        Resultado base = calcular(startup.necessidades(), startup.segmento(), mentor.temas(), mentor.setores(),
+                paraStartup);
+        List<String> motivos = new ArrayList<>(base.motivos());
+        int pesoTotal = PESO_BASE;
+        double obtido = base.pontos() * PESO_BASE / 100.0;
+
+        // Estágio: só entra se a startup tem nível de maturidade e o mentor escolheu fases
+        FaseStartup fase = FaseStartup.doNivel(startup.estagioMaturidade());
+        if (fase != null && mentor.fases() != null && !mentor.fases().isEmpty()) {
+            pesoTotal += PESO_ESTAGIO;
+            if (mentor.fases().contains(fase)) {
+                obtido += PESO_ESTAGIO;
+                motivos.add(paraStartup
+                        ? "Acompanha startups em " + fase.getRotulo()
+                        : "Está em " + fase.getRotulo() + ", fase que você acompanha");
+            }
+        }
+
+        // Valor: só entra se a startup informou o orçamento e há pelo menos um tema em comum
+        // (sessão sem preço sempre cabe)
+        boolean temTemaEmComum = startup.necessidades() != null && mentor.temas() != null
+                && startup.necessidades().stream().anyMatch(mentor.temas()::contains);
+        if (startup.orcamento() != null && temTemaEmComum) {
+            pesoTotal += PESO_VALOR;
+            if (startup.orcamento().comporta(mentor.valorSessao())) {
+                obtido += PESO_VALOR;
+                motivos.add(paraStartup ? "Cabe no seu orçamento" : "Sua sessão cabe no orçamento dela");
+            }
+        }
+
+        // Sem critério extra, a nota é exatamente a nota-base (evita diferença de arredondamento)
+        int pontos = pesoTotal == PESO_BASE ? base.pontos() : (int) Math.round(obtido * 100 / pesoTotal);
+        return new Resultado(Math.min(100, pontos), motivos);
+    }
+
+    // Nota-base: só temas e setor (0 a 100). Usada pelo cálculo completo acima.
     static Resultado calcular(Set<Tema> necessidades, String segmento, Set<Tema> temasDoMentor,
                               String setoresDoMentor, boolean paraStartup) {
         Set<Tema> precisa = necessidades == null ? Set.of() : necessidades;

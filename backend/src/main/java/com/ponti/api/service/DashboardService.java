@@ -270,8 +270,7 @@ public class DashboardService {
     }
 
     static int compatibilidade(Startup s, Mentor m) {
-        return MatchService.calcular(s.getNecessidades(), s.getSegmento(), m.getTemas(), m.getEcossistemas(), true)
-                .pontos();
+        return MatchService.calcular(MatchService.DadosStartup.de(s), MatchService.DadosMentor.de(m), true).pontos();
     }
 
     public static String faixa(int compatibilidade) {

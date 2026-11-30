@@ -1,12 +1,14 @@
 package com.ponti.api.controller;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.ponti.api.model.Agendamento;
 import com.ponti.api.model.Disponibilidade;
 import com.ponti.api.model.Mentor;
+import com.ponti.api.model.OrcamentoSessao;
 import com.ponti.api.model.StatusAgendamento;
 import com.ponti.api.model.StatusPagamento;
 import com.ponti.api.model.Startup;
@@ -163,5 +165,29 @@ class MatchTest {
     void semLoginDa401() throws Exception {
         mockMvc.perform(get("/mentores/recomendados")).andExpect(status().isUnauthorized());
         mockMvc.perform(get("/startups/recomendadas")).andExpect(status().isUnauthorized());
+    }
+
+    // Estágio e valor pela API: o mentor salva as fases no perfil, e a startup em Validação, com orçamento
+    // informado, vê esses dois critérios na compatibilidade e nos motivos.
+    @Test
+    void fasesSalvasNoPerfilEntramNaCompatibilidade() throws Exception {
+        Startup s = startup("FinZ", "Fintech", Tema.JURIDICO);
+        s.setEstagioMaturidade(5);
+        s.setOrcamentoSessao(OrcamentoSessao.ATE_100);
+        startupRepository.save(s);
+        Mentor m = mentor("Mentor Com Fases", "Fintechs", Tema.JURIDICO);
+
+        mockMvc.perform(patch("/mentores/" + m.getId()).with(Login.comoMentor(m.getId()))
+                        .contentType(org.springframework.http.MediaType.APPLICATION_JSON)
+                        .content("{\"fases\": [\"VALIDACAO\"]}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.fases[0]").value("VALIDACAO"));
+
+        mockMvc.perform(get("/mentores/recomendados").with(Login.comoStartup(s.getId())))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].mentor.nome").value("Mentor Com Fases"))
+                .andExpect(jsonPath("$[0].compatibilidade").value(100))
+                .andExpect(jsonPath("$[0].motivos").value(org.hamcrest.Matchers.hasItems(
+                        "Acompanha startups em Validação", "Cabe no seu orçamento")));
     }
 }
