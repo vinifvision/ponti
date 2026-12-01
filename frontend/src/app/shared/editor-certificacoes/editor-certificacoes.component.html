@@ -4,30 +4,56 @@
 
   @if (carregando()) {
     <p class="text-gray-500" role="status">Carregando...</p>
-  } @else if (lista().length) {
+  } @else if (lista().length || novas().length) {
     <ul class="flex flex-col gap-3">
-      @for (c of lista(); track c.id) {
-        <li class="flex items-start justify-between gap-4 rounded-lg border border-gray-200 px-4 py-3">
+      @for (n of novas(); track n.chave) {
+        <li class="flex items-start justify-between gap-4 rounded-lg border border-dashed border-ponti-roxo/60 bg-ponti-lilas/10 px-4 py-3">
           <div class="min-w-0">
-            <p class="font-semibold">{{ c.titulo }}</p>
-            <p class="text-sm text-gray-600">
-              {{ formatarPeriodo(c.anoInicio, c.anoFim) }}
-              @if (c.instituicao) {
-                {{ formatarPeriodo(c.anoInicio, c.anoFim) ? '· ' : '' }}{{ c.instituicao }}
+            <p class="font-semibold">
+              {{ n.c.titulo }}
+              <span class="ml-1 rounded-full bg-ponti-lilas/40 px-2 py-0.5 text-xs font-medium text-ponti-marinho">Não salvo</span>
+            </p>
+            @if (detalhes(n.c)) {
+              <p class="text-sm text-gray-600">{{ detalhes(n.c) }}</p>
+            }
+            @if (n.c.descricao) {
+              <p class="mt-1 text-sm text-gray-700">{{ n.c.descricao }}</p>
+            }
+          </div>
+          <button
+            type="button"
+            (click)="desfazerNova(n.chave)"
+            [attr.aria-label]="'Remover ' + n.c.titulo"
+            class="shrink-0 cursor-pointer text-sm font-semibold text-red-600 hover:underline"
+          >
+            Remover
+          </button>
+        </li>
+      }
+      @for (c of lista(); track c.id) {
+        <li class="flex items-start justify-between gap-4 rounded-lg border border-gray-200 px-4 py-3 transition-opacity" [class.opacity-60]="marcadaParaRemover(c)">
+          <div class="min-w-0">
+            <p class="font-semibold" [class.line-through]="marcadaParaRemover(c)">
+              {{ c.titulo }}
+              @if (marcadaParaRemover(c)) {
+                <span class="ml-1 inline-block rounded-full bg-red-50 px-2 py-0.5 text-xs font-medium text-red-700 no-underline">Será removido ao salvar</span>
               }
             </p>
+            @if (detalhes(c)) {
+              <p class="text-sm text-gray-600">{{ detalhes(c) }}</p>
+            }
             @if (c.descricao) {
               <p class="mt-1 text-sm text-gray-700">{{ c.descricao }}</p>
             }
           </div>
           <button
             type="button"
-            (click)="remover(c)"
-            [disabled]="removendo() !== null"
-            [attr.aria-label]="'Remover ' + c.titulo"
-            class="shrink-0 cursor-pointer text-sm font-semibold text-red-600 hover:underline disabled:cursor-default disabled:opacity-60"
+            (click)="alternarRemocao(c)"
+            [attr.aria-label]="(marcadaParaRemover(c) ? 'Manter ' : 'Remover ') + c.titulo"
+            class="shrink-0 cursor-pointer text-sm font-semibold hover:underline"
+            [class]="marcadaParaRemover(c) ? 'text-ponti-roxo' : 'text-red-600'"
           >
-            {{ removendo() === c.id ? 'Removendo...' : 'Remover' }}
+            {{ marcadaParaRemover(c) ? 'Desfazer' : 'Remover' }}
           </button>
         </li>
       }
@@ -52,10 +78,9 @@
     <button
       type="button"
       (click)="adicionar()"
-      [disabled]="salvando()"
       class="w-fit cursor-pointer rounded-lg border border-ponti-lilas px-4 py-2 text-sm font-medium text-ponti-marinho transition-colors hover:bg-ponti-lilas/20 disabled:cursor-default disabled:opacity-60"
     >
-      {{ salvando() ? 'Adicionando...' : '+ Adicionar' }}
+      + Adicionar
     </button>
   </div>
 </fieldset>

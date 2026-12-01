@@ -1,4 +1,22 @@
-import { blocosDeTexto } from './texto.utils';
+import { blocosDeTexto, linkCurto } from './texto.utils';
+
+describe('linkCurto', () => {
+  it('tira o protocolo, o www, os parâmetros e a barra final', () => {
+    expect(linkCurto('https://www.ponti.com.br/')).toBe('ponti.com.br');
+    expect(linkCurto('http://ponti.com.br/sobre?utm=x#topo')).toBe('ponti.com.br/sobre');
+  });
+
+  it('corta link longo com reticências', () => {
+    const curto = linkCurto('https://minhastartup.com.br/produtos/aplicativo-de-gestao-financeira-para-pequenas-empresas');
+    expect(curto.length).toBe(40);
+    expect(curto.startsWith('minhastartup.com.br/produtos/')).toBeTrue();
+    expect(curto.endsWith('…')).toBeTrue();
+  });
+
+  it('sem link devolve texto vazio', () => {
+    expect(linkCurto(null)).toBe('');
+  });
+});
 
 describe('blocosDeTexto', () => {
   it('devolve vazio para texto vazio ou nulo', () => {
