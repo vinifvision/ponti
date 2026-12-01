@@ -59,6 +59,41 @@
   }
 }
 
+/* Cards flutuantes (toasts): entram deslizando da direita; a barrinha de baixo mostra o tempo que falta */
+@keyframes toast-entrada {
+  from {
+    opacity: 0;
+    transform: translateX(1.5rem);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+@keyframes toast-contagem {
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(0);
+  }
+}
+@layer components {
+  .toast-entrada {
+    animation: toast-entrada 0.25s ease-out;
+  }
+  .toast-contagem {
+    animation-name: toast-contagem;
+    animation-timing-function: linear;
+    animation-fill-mode: forwards;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .toast-contagem {
+    display: none;
+  }
+}
+
 /* Quem pede "reduzir movimento" no sistema fica sem animações e transições no app todo.
    0.01ms em vez de none para os eventos de fim de animação continuarem disparando. */
 @media (prefers-reduced-motion: reduce) {
