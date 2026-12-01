@@ -37,4 +37,11 @@ export class StartupService extends CrudService<Startup> {
   responderMaturidade(id: number, respostas: RespostasMaturidade): Observable<ResultadoMaturidade> {
     return this.http.put<ResultadoMaturidade>(`${this.url}/${id}/maturidade`, respostas);
   }
+
+  // POST /{tipo}/{id}/foto -> envia a foto como arquivo (PNG, JPG ou WEBP, até 2 MB). Devolve o novo fotoUrl.
+  enviarFoto(id: number, arquivo: File): Observable<{ fotoUrl: string }> {
+    const dados = new FormData();
+    dados.append('arquivo', arquivo);
+    return this.http.post<{ fotoUrl: string }>(`${this.url}/${id}/foto`, dados);
+  }
 }

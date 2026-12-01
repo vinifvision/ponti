@@ -57,6 +57,10 @@ public class Mentor {
     @Size(max = 500)
     @Column(length = 500)
     private String fotoUrl;
+    // Caminho da foto enviada como arquivo (no armazenamento). Nunca sai na API: a foto é vista por fotoUrl.
+    @JsonIgnore
+    @Column(length = 300)
+    private String fotoArquivo;
 
     // Vídeo de apresentação (ex.: YouTube)
     @Size(max = 500)
@@ -114,6 +118,8 @@ public class Mentor {
     public void setDuracaoSessaoMinutos(Integer duracaoSessaoMinutos) { this.duracaoSessaoMinutos = duracaoSessaoMinutos; }
     public String getFotoUrl() { return fotoUrl; }
     public void setFotoUrl(String fotoUrl) { this.fotoUrl = fotoUrl; }
+    public String getFotoArquivo() { return fotoArquivo; }
+    public void setFotoArquivo(String fotoArquivo) { this.fotoArquivo = fotoArquivo; }
     public String getVideoUrl() { return videoUrl; }
     public void setVideoUrl(String videoUrl) { this.videoUrl = videoUrl; }
     public String getLinkedinUrl() { return linkedinUrl; }

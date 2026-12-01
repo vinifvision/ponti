@@ -32,8 +32,8 @@ import { iniciais } from '../../shared/texto.utils';
               </span>
             </span>
           </a>
-        } @else if (mentor().fotoUrl) {
-          <img [src]="mentor().fotoUrl" [alt]="'Foto de ' + mentor().nome" class="absolute inset-0 size-full object-cover" />
+        } @else if (mentor().fotoUrl && mentor().fotoUrl !== fotoQuebrada()) {
+          <img [src]="mentor().fotoUrl" (error)="fotoQuebrada.set(mentor().fotoUrl)" [alt]="'Foto de ' + mentor().nome" class="absolute inset-0 size-full object-cover" />
         } @else {
           <div
             class="absolute inset-0 flex flex-col items-center justify-center gap-1 bg-gradient-to-br from-ponti-lilas to-ponti-roxo p-2 text-center text-white"
@@ -73,6 +73,8 @@ export class MentorDestaqueComponent {
   idVideo = computed(() => idVideoYoutube(this.mentor().videoUrl));
 
   // Id do vídeo cuja miniatura em alta resolução não existe (nem todo vídeo tem): cai para a de 320x180
+  // Link da foto que não abriu: aí aparecem as iniciais no lugar da imagem quebrada
+  fotoQuebrada = signal<string | null | undefined>(null);
   private semMiniaturaHd = signal<string | null>(null);
   capa = computed(() => {
     const id = this.idVideo();

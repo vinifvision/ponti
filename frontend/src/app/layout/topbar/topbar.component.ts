@@ -71,6 +71,8 @@ export class TopbarComponent {
   private sino = viewChild(SinoNotificacoesComponent);
 
   menuAberto = signal(false);
+  // Link da foto que não abriu (aí aparece o círculo padrão). Guarda o link para voltar a tentar quando a foto mudar.
+  fotoQuebrada = signal<string | null | undefined>(null);
   // Busca "esticada": esconde os rótulos dos links, escurece a tela e mostra os filtros
   buscaAberta = signal(false);
   // O que está digitado e selecionado no painel; só vale para a lista depois do Enter

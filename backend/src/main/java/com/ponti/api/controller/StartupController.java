@@ -15,6 +15,7 @@ import com.ponti.api.seguranca.UsuarioLogado;
 import com.ponti.api.service.ContaService;
 import com.ponti.api.service.ContasBloqueadas;
 import com.ponti.api.service.MatchService;
+import com.ponti.api.service.FotoPerfilService;
 import com.ponti.api.service.MaturidadeService;
 import jakarta.validation.Valid;
 import java.util.List;
@@ -33,10 +34,13 @@ public class StartupController {
     private final MatchService matchService;
     private final ContasBloqueadas contasBloqueadas;
     private final MaturidadeService maturidadeService;
+    private final FotoPerfilService fotoPerfilService;
 
     public StartupController(StartupRepository repository, CertificacaoRepository certificacaoRepository,
                              ContaService contaService, Acesso acesso, MatchService matchService,
-                             ContasBloqueadas contasBloqueadas, MaturidadeService maturidadeService) {
+                             ContasBloqueadas contasBloqueadas, MaturidadeService maturidadeService,
+                             FotoPerfilService fotoPerfilService) {
+        this.fotoPerfilService = fotoPerfilService;
         this.contasBloqueadas = contasBloqueadas;
         this.maturidadeService = maturidadeService;
         this.repository = repository;
@@ -125,6 +129,7 @@ public class StartupController {
         // O WhatsApp e a autorização não vêm no JSON (@JsonIgnore); sem isto o PUT os apagaria
         body.setWhatsapp(atual.getWhatsapp());
         body.setCompartilharWhatsapp(atual.isCompartilharWhatsapp());
+        body.setFotoArquivo(atual.getFotoArquivo());
         // Nível e provas são só leitura no JSON (chegam vazios); só mudam pelo questionário
         body.setEstagioMaturidade(atual.getEstagioMaturidade());
         body.setLinkPrototipo(atual.getLinkPrototipo());
@@ -154,7 +159,15 @@ public class StartupController {
         if (dados.nome() != null) s.setNome(dados.nome().trim());
         if (dados.descricao() != null) s.setDescricao(texto(dados.descricao()));
         if (dados.videoPitchUrl() != null) s.setVideoPitchUrl(texto(dados.videoPitchUrl()));
-        if (dados.fotoUrl() != null) s.setFotoUrl(texto(dados.fotoUrl()));
+        if (dados.fotoUrl() != null) {
+            String nova = texto(dados.fotoUrl());
+            // Trocou a foto enviada por um link (ou apagou): o arquivo antigo sai do armazenamento
+            if (s.getFotoArquivo() != null && !java.util.Objects.equals(nova, s.getFotoUrl())) {
+                fotoPerfilService.apagar(s.getFotoArquivo());
+                s.setFotoArquivo(null);
+            }
+            s.setFotoUrl(nova);
+        }
         if (dados.atuacoes() != null) s.setAtuacoes(texto(dados.atuacoes()));
         if (dados.segmento() != null) s.setSegmento(texto(dados.segmento()));
         if (dados.cidade() != null) s.setCidade(texto(dados.cidade()));

@@ -133,6 +133,7 @@ public class MentorController {
         // O WhatsApp e a autorização não vêm no JSON (@JsonIgnore); sem isto o PUT os apagaria
         body.setWhatsapp(atual.getWhatsapp());
         body.setCompartilharWhatsapp(atual.isCompartilharWhatsapp());
+        body.setFotoArquivo(atual.getFotoArquivo());
         return repository.save(body);
     }
 

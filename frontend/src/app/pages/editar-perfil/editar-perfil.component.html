@@ -31,7 +31,7 @@
             <label class="grid gap-1">
               <span class="text-sm font-medium text-gray-700">Link da foto</span>
               <input name="foto" maxlength="500" [(ngModel)]="mentor.fotoUrl" (ngModelChange)="fotoQuebrou.set(false)" placeholder="https://..." class="campo" />
-            <span class="text-xs text-gray-500">Cole o link direto da imagem (termina em .png, .jpg ou .webp).</span>
+            <span class="text-xs text-gray-500">Ou cole o link direto da imagem (termina em .png, .jpg ou .webp).</span>
             @if (fotoQuebrou()) {
               <span class="text-xs text-red-600" role="alert">Não conseguimos abrir essa imagem. Confira se o link é da imagem, e não de uma página.</span>
             }
@@ -44,11 +44,28 @@
             <label class="grid gap-1">
               <span class="text-sm font-medium text-gray-700">Link do logo</span>
               <input name="foto" maxlength="500" [(ngModel)]="startup.fotoUrl" (ngModelChange)="fotoQuebrou.set(false)" placeholder="https://..." class="campo" />
-            <span class="text-xs text-gray-500">Cole o link direto da imagem (termina em .png, .jpg ou .webp).</span>
+            <span class="text-xs text-gray-500">Ou cole o link direto da imagem (termina em .png, .jpg ou .webp).</span>
             @if (fotoQuebrou()) {
               <span class="text-xs text-red-600" role="alert">Não conseguimos abrir essa imagem. Confira se o link é da imagem, e não de uma página.</span>
             }
             </label>
+          }
+
+          <!-- Enviar a foto do computador (vai para o servidor na hora, sem precisar de "Salvar") -->
+          <div class="flex flex-wrap items-center gap-3">
+            <input #arquivoFoto type="file" accept="image/png,image/jpeg,image/webp" class="hidden" (change)="enviarFoto(arquivoFoto)" />
+            <button
+              type="button"
+              (click)="arquivoFoto.click()"
+              [disabled]="enviandoFoto()"
+              class="cursor-pointer rounded-lg border border-ponti-roxo px-4 py-2 font-medium text-ponti-roxo transition hover:bg-ponti-lilas/20 disabled:cursor-default disabled:opacity-60"
+            >
+              {{ enviandoFoto() ? 'Enviando...' : ehMentor() ? 'Enviar foto do computador' : 'Enviar logo do computador' }}
+            </button>
+            <span class="text-xs text-gray-500">PNG, JPG ou WEBP, até 2 MB.</span>
+          </div>
+          @if (erroFoto()) {
+            <p class="text-sm text-red-600" role="alert">{{ erroFoto() }}</p>
           }
         </div>
       </div>

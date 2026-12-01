@@ -48,6 +48,9 @@ export class EditarPerfilComponent implements OnInit, ProtegeSaida {
   readonly ufs = UFS;
   // Fica true se o link da foto não abrir: a prévia mostra as iniciais e um aviso
   fotoQuebrou = signal(false);
+  // Envio da foto como arquivo
+  enviandoFoto = signal(false);
+  erroFoto = signal('');
 
   ehMentor = computed(() => this.sessao.mentorId() !== null);
   carregando = signal(true);
@@ -200,6 +203,45 @@ export class EditarPerfilComponent implements OnInit, ProtegeSaida {
       error: (e: HttpErrorResponse) => {
         this.salvando.set(false);
         this.erro.set(mensagemDeErro(e, 'Não foi possível salvar. Confira os campos.'));
+      },
+    });
+  }
+
+  // "Enviar foto do computador": manda o arquivo na hora e já troca a foto do perfil
+  enviarFoto(campo: HTMLInputElement) {
+    const arquivo = campo.files?.[0];
+    campo.value = ''; // permite escolher o mesmo arquivo de novo
+    if (!arquivo || this.enviandoFoto()) return;
+    if (!['image/png', 'image/jpeg', 'image/webp'].includes(arquivo.type)) {
+      this.erroFoto.set('Use uma imagem PNG, JPG ou WEBP.');
+      return;
+    }
+    if (arquivo.size > 2 * 1024 * 1024) {
+      this.erroFoto.set('A imagem passa de 2 MB. Escolha uma menor.');
+      return;
+    }
+    this.erroFoto.set('');
+    this.enviandoFoto.set(true);
+
+    const mentorId = this.sessao.mentorId();
+    const startupId = this.sessao.startupId();
+    const pedido =
+      mentorId !== null ? this.mentorService.enviarFoto(mentorId, arquivo) : this.startupService.enviarFoto(startupId!, arquivo);
+
+    pedido.subscribe({
+      next: ({ fotoUrl }) => {
+        // A foto já ficou salva no servidor: se não havia outra alteração pendente, a tela continua "salva"
+        const semAlteracoes = !this.temAlteracoes();
+        if (this.ehMentor()) this.mentor.fotoUrl = fotoUrl;
+        else this.startup.fotoUrl = fotoUrl;
+        if (semAlteracoes) this.situacaoSalva = this.situacaoAtual();
+        this.fotoQuebrou.set(false);
+        this.enviandoFoto.set(false);
+        this.perfilLogado.atualizar(this.nome(), fotoUrl);
+      },
+      error: (e: HttpErrorResponse) => {
+        this.enviandoFoto.set(false);
+        this.erroFoto.set(mensagemDeErro(e, 'Não foi possível enviar a imagem. Tente de novo.'));
       },
     });
   }
