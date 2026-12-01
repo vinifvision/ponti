@@ -78,7 +78,10 @@ export class EncontrarMentoresComponent implements OnInit {
         return [...filtrados].sort((a, b) => (a.valorSessao ?? 0) - (b.valorSessao ?? 0));
       case 'maior-valor':
         return [...filtrados].sort((a, b) => (b.valorSessao ?? 0) - (a.valorSessao ?? 0));
-      default: // 'compatibilidade' ou vazio: a ordem que o backend mandou (mais compatível primeiro)
+      case 'compatibilidade':
+        // Só pela porcentagem, da maior para a menor. No empate, fica a ordem do ranking (o sort é estável)
+        return [...filtrados].sort((a, b) => (b.compatibilidade ?? 0) - (a.compatibilidade ?? 0));
+      default: // 'recomendados' ou vazio: a ordem do ranking que o backend mandou
         return filtrados;
     }
   });

@@ -135,7 +135,7 @@ export class TopbarComponent {
           { rotulo: 'Área de atuação', placeholder: 'Todas', limpavel: true, opcoes: this.busca.opcoesArea(), aplicado: this.busca.area },
           { rotulo: 'Experiência', placeholder: 'Todas', limpavel: true, opcoes: OPCOES_EXPERIENCIA, aplicado: this.busca.experiencia },
           { rotulo: 'Faixa de preço', placeholder: 'Qualquer valor', limpavel: true, opcoes: OPCOES_PRECO, aplicado: this.busca.faixaPreco },
-          { rotulo: 'Ordenar', placeholder: 'Mais compatíveis', limpavel: false, opcoes: OPCOES_ORDENACAO_MENTORES, aplicado: this.busca.ordenacaoMentores },
+          { rotulo: 'Ordenar', placeholder: 'Recomendados', limpavel: false, opcoes: OPCOES_ORDENACAO_MENTORES, aplicado: this.busca.ordenacaoMentores },
         ],
   );
 
