@@ -75,8 +75,18 @@
 @if (dados(); as d) {
   <div class="transition-opacity duration-300" [class.opacity-60]="carregando()" [attr.aria-busy]="carregando()">
 
+    <!-- Na plataforma hoje (não depende do período) -->
+    <p class="surgir mt-8 flex flex-wrap items-center gap-x-3 gap-y-2 text-sm text-gray-600">
+      <span class="font-medium text-gray-500">Na plataforma hoje:</span>
+      <span class="rounded-full bg-ponti-lilas/20 px-3 py-1 font-semibold text-ponti-marinho">{{ d.plataforma.startups }} startups</span>
+      <span class="rounded-full bg-ponti-lilas/20 px-3 py-1 font-semibold text-ponti-marinho">{{ d.plataforma.mentores }} mentores</span>
+      <span class="rounded-full bg-ponti-lilas/20 px-3 py-1 font-semibold text-ponti-marinho">
+        {{ d.plataforma.conexoes }} {{ d.plataforma.conexoes === 1 ? 'conexão realizada' : 'conexões realizadas' }}
+      </span>
+    </p>
+
     <!-- Destaques -->
-    <section aria-label="Destaques do período" class="mt-8 grid grid-cols-2 gap-4 lg:grid-cols-4">
+    <section aria-label="Destaques do período" class="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
       @for (x of d.destaques; track x.chave; let i = $index) {
         <div class="surgir rounded-3xl bg-white p-5 shadow-sm ring-1 ring-gray-100" [style.animation-delay.ms]="60 * i">
           <p class="text-sm font-medium text-gray-500">{{ rotuloDestaque[x.chave] ?? x.rotulo }}</p>

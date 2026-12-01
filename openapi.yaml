@@ -17,7 +17,7 @@ info:
     `PONTI_ADMIN_EMAIL` e `PONTI_ADMIN_SENHA` (não existe senha no código). Só ela usa as rotas
     `/admin`; startups e mentores recebem 403 nelas, e o admin recebe 403 nas outras.
     Contas bloqueadas pelo admin não entram (403 no login) e o token que tinham deixa de valer (401).
-  version: 1.7.0
+  version: 1.8.0
 servers:
   - url: http://localhost:8080
     description: Servidor local
@@ -2393,10 +2393,17 @@ components:
           items:
             type: object
             properties:
-              chave: { type: string, enum: [startups, mentores, matches, mentorias] }
+              chave: { type: string, enum: [startups, mentores, interesses, matches, mentorias] }
               rotulo: { type: string }
               atual: { type: integer, format: int64 }
               anterior: { type: integer, format: int64 }
+        plataforma:
+          type: object
+          description: Foto de agora (não depende do período). Contas bloqueadas não entram; conexoes = pares startup e mentor diferentes que já tiveram match.
+          properties:
+            startups: { type: integer, example: 19 }
+            mentores: { type: integer, example: 14 }
+            conexoes: { type: integer, example: 12 }
         funil:
           type: object
           description: Das startups cadastradas no período, quantas chegaram a cada etapa (até hoje).

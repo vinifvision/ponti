@@ -7,6 +7,7 @@ import java.util.List;
 
 // Resposta de GET /admin/dashboard. Cada bloco responde uma pergunta do admin:
 //   destaques     -> "A plataforma cresceu em relação ao período anterior?"
+//   plataforma    -> "Quantas startups e mentores a Ponti tem hoje, e quantas conexões já fez?"
 //   funil         -> "Em que etapa as startups travam?"
 //   match         -> "Match alto vira mentoria mais vezes?" (prova de que a recomendação funciona)
 //   ofertaDemanda -> "Em que tema faltam mentores?"
@@ -16,6 +17,7 @@ import java.util.List;
 public record DashboardAdmin(
         Periodo periodo,
         List<Destaque> destaques,
+        Plataforma plataforma,
         Funil funil,
         ProvaDoMatch match,
         List<TemaOfertaDemanda> ofertaDemanda,
@@ -26,6 +28,11 @@ public record DashboardAdmin(
     }
 
     public record Destaque(String chave, String rotulo, long atual, long anterior) {
+    }
+
+    // Foto de agora (não depende do período). Contas bloqueadas não entram.
+    // conexoes: pares (startup, mentor) diferentes que já tiveram match
+    public record Plataforma(long startups, long mentores, long conexoes) {
     }
 
     // maiorQueda: a etapa que menos recebe da anterior (onde o admin deve agir primeiro)

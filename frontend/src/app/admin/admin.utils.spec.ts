@@ -68,6 +68,7 @@ describe('decisoes', () => {
     return {
       periodo: { inicio: '2026-10-29', fim: '2026-11-27', anteriorInicio: '2026-09-29', anteriorFim: '2026-10-28' },
       destaques: [],
+      plataforma: { startups: 19, mentores: 14, conexoes: 12 },
       funil: {
         etapas: [
           { etapa: 'CADASTRO', rotulo: 'Cadastro', quantidade: 9, taxaDaAnterior: null, taxaDoInicio: 100, quantidadeAnterior: 7, taxaDaAnteriorNoPeriodoAnterior: null },
