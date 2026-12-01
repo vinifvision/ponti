@@ -28,7 +28,8 @@ import org.springframework.web.server.ResponseStatusException;
 //    Cada etapa só conta quem também passou pelas anteriores, para o funil nunca "subir".
 //  - Prova do match: pares (startup, mentor) com interesse no período, separados pela compatibilidade
 //    (alta: 70% ou mais; média: 40 a 69%; baixa: menos de 40%). Taxa = quantos desses pares viraram match.
-//  - Oferta x demanda, saúde e atenção são uma foto de agora (não dependem do período).
+//  - Interesses (destaque): convites e pedidos de mentoria criados no período.
+//  - Plataforma, oferta x demanda, saúde e atenção são uma foto de agora (não dependem do período).
 @Service
 public class DashboardService {
 
@@ -116,6 +117,7 @@ public class DashboardService {
         return new DashboardAdmin(
                 new Periodo(atual.inicio(), atual.fim(), anterior.inicio(), anterior.fim()),
                 destaques(b, atual, anterior),
+                plataforma(b),
                 funil(b, atual, anterior),
                 provaDoMatch(b, atual, anterior),
                 ofertaDemanda(b),
@@ -148,6 +150,7 @@ public class DashboardService {
                         cadastros(b, TipoUsuario.STARTUP, anterior)),
                 new Destaque("mentores", "Mentores cadastrados", cadastros(b, TipoUsuario.MENTOR, atual),
                         cadastros(b, TipoUsuario.MENTOR, anterior)),
+                new Destaque("interesses", "Interesses", interesses(b, atual), interesses(b, anterior)),
                 new Destaque("matches", "Novos matches", matches(b, atual), matches(b, anterior)),
                 new Destaque("mentorias", "Mentorias realizadas", mentoriasRealizadas(b, atual),
                         mentoriasRealizadas(b, anterior)));
@@ -155,6 +158,26 @@ public class DashboardService {
 
     private long cadastros(Base b, TipoUsuario tipo, Janela j) {
         return b.usuarios().stream().filter(u -> u.getTipo() == tipo && j.contem(u.getCriadoEm())).count();
+    }
+
+    private long interesses(Base b, Janela j) {
+        return b.convites().stream().filter(c -> j.contem(c.getCriadoEm())).count()
+                + b.agendamentos().stream().filter(a -> j.contem(a.getCriadoEm())).count();
+    }
+
+    // ---------------------------------------------------------------- plataforma hoje
+    private Plataforma plataforma(Base b) {
+        long startups = b.startups().keySet().stream().filter(id -> !b.startupsBloqueadas().contains(id)).count();
+        long mentores = b.mentores().keySet().stream().filter(id -> !b.mentoresBloqueados().contains(id)).count();
+        Set<List<Long>> pares = new HashSet<>();
+        b.convites().stream().filter(c -> c.getStatus() == StatusConvite.ACEITO)
+                .forEach(c -> pares.add(List.of(c.getStartupId(), c.getMentorId())));
+        b.agendamentos().stream().filter(a -> a.getStatus() == StatusAgendamento.CONFIRMADO)
+                .forEach(a -> pares.add(List.of(a.getStartupId(), a.getMentorId())));
+        // Par com uma conta excluída não conta mais
+        long conexoes = pares.stream()
+                .filter(p -> b.startups().containsKey(p.get(0)) && b.mentores().containsKey(p.get(1))).count();
+        return new Plataforma(startups, mentores, conexoes);
     }
 
     private long matches(Base b, Janela j) {

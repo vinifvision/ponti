@@ -99,6 +99,7 @@ export const ROTULO_ETAPA: Record<Etapa, string> = {
 export const ROTULO_DESTAQUE: Partial<Record<string, string>> = {
   startups: 'Startups cadastradas',
   mentores: 'Mentores cadastrados',
+  interesses: 'Interesses',
   matches: 'Pedidos aceitos',
   mentorias: 'Mentorias realizadas',
 };

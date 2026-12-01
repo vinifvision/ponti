@@ -49,6 +49,7 @@ export type TipoAtencao = 'MENTOR_MAL_AVALIADO' | 'MENTOR_SEM_RESPOSTA' | 'START
 export interface Dashboard {
   periodo: { inicio: string; fim: string; anteriorInicio: string; anteriorFim: string };
   destaques: { chave: string; rotulo: string; atual: number; anterior: number }[];
+  plataforma: { startups: number; mentores: number; conexoes: number };
   funil: { etapas: EtapaFunil[]; maiorQueda: Etapa | null };
   match: { faixas: FaixaMatch[]; diferenca: number | null };
   ofertaDemanda: TemaOfertaDemanda[];
