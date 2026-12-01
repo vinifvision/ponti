@@ -243,6 +243,8 @@ export interface Agendamento {
   startup: ParteAgendamento | null;
   mentor: ParteAgendamento | null;
   realizada?: boolean; // confirmada e já aconteceu
+  // Quem cancelou. O backend ainda não manda: sem este campo, o aviso de cancelamento é neutro ("foi cancelada")
+  canceladoPor?: 'MENTOR' | 'STARTUP' | null;
   pagamento?: PagamentoAgendamento | null;
   avaliacao?: { nota: number; comentario?: string | null } | null;
 }

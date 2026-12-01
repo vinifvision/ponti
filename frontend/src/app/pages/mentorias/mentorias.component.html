@@ -64,14 +64,14 @@
               </div>
               <div class="mt-4 flex flex-wrap items-center gap-3">
                 @if (link(a); as url) {
-                  <a
-                    [href]="url"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    class="rounded-lg bg-ponti-roxo px-6 py-2 font-medium text-white transition hover:bg-ponti-roxo/90"
+                  <!-- Mentor e startup: um aviso sobre o tempo do Meet antes de abrir a reunião -->
+                  <button
+                    type="button"
+                    (click)="entrarNaReuniao(url)"
+                    class="cursor-pointer rounded-lg bg-ponti-roxo px-6 py-2 font-medium text-white transition hover:bg-ponti-roxo/90"
                   >
                     Entrar na reunião
-                  </a>
+                  </button>
                 }
                 @if (whatsapp(a); as zap) {
                   <a
@@ -356,4 +356,6 @@
       }
     }
   }
+
+  <app-aviso-meet />
 </section>

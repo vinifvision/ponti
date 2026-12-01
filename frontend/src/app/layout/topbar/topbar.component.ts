@@ -12,10 +12,9 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink } from '@angular/router';
 import { filter } from 'rxjs';
-import { AgendaService } from '../../agenda/agenda.service';
 import { rotaInicialDe } from '../../auth/acesso';
-import { ConviteService } from '../../convites/convite.service';
 import { MentorService } from '../../mentores/mentor.service';
+import { NotificacaoService } from '../../notificacoes/notificacao.service';
 import { StartupService } from '../../startups/startup.service';
 import {
   OPCOES_EXPERIENCIA,
@@ -27,10 +26,10 @@ import {
   opcoesDeSegmento,
 } from '../../shared/busca-opcoes';
 import { OpcaoFiltro, FiltroSelectComponent } from '../../shared/filtro-select/filtro-select.component';
-import { contarPedidosPendentes, contarSugestoesPendentes, descreverPendencias } from '../../shared/pendencias';
 import { SessaoService } from '../../auth/sessao.service';
 import { IconeComponent, NomeIcone } from '../../shared/icone/icone.component';
 import { BuscaService } from '../busca.service';
+import { SinoNotificacoesComponent } from './sino-notificacoes.component';
 
 interface ItemNavegacao {
   rotulo: string;
@@ -53,7 +52,7 @@ interface FiltroDaBusca {
 @Component({
   selector: 'app-topbar',
   standalone: true,
-  imports: [RouterLink, IconeComponent, FiltroSelectComponent],
+  imports: [RouterLink, IconeComponent, FiltroSelectComponent, SinoNotificacoesComponent],
   // "contents": o cabeçalho fica fixo no topo da página inteira (sticky em relação ao shell)
   host: { class: 'contents' },
   templateUrl: './topbar.component.html',
@@ -63,13 +62,13 @@ export class TopbarComponent {
   private router = inject(Router);
   private sessao = inject(SessaoService);
   private perfilLogado = inject(PerfilLogadoService);
-  private agendaService = inject(AgendaService);
-  private conviteService = inject(ConviteService);
+  private notificacoes = inject(NotificacaoService);
   private mentorService = inject(MentorService);
   private startupService = inject(StartupService);
   readonly busca = inject(BuscaService);
 
   private campoBusca = viewChild<ElementRef<HTMLInputElement>>('campoBusca');
+  private sino = viewChild(SinoNotificacoesComponent);
 
   menuAberto = signal(false);
   // Busca "esticada": esconde os rótulos dos links, escurece a tela e mostra os filtros
@@ -81,14 +80,10 @@ export class TopbarComponent {
   // Tela aberta agora (sem parâmetros), para destacar o link correspondente
   private urlAtual = signal(this.caminhoDe(this.router.url));
 
-  // Quantas coisas esperam uma ação da pessoa (veja atualizarPendencias)
-  pendencias = signal(0);
-  temNotificacao = computed(() => this.pendencias() > 0);
-  rotuloNotificacao = computed(() => descreverPendencias(this.pendencias()));
-
   constructor() {
     this.perfilLogado.carregar();
-    // A cada tela aberta, confere de novo: assim o sino acompanha o que a pessoa acabou de fazer.
+    // A cada tela aberta, confere de novo: assim o sino acompanha o que a pessoa acabou de fazer
+    // (o NotificacaoService também confere de tempos em tempos, via shell).
     this.router.events
       .pipe(
         filter((e) => e instanceof NavigationEnd),
@@ -97,7 +92,7 @@ export class TopbarComponent {
       .subscribe((e) => {
         this.urlAtual.set(this.caminhoDe((e as NavigationEnd).urlAfterRedirects));
         this.menuAberto.set(false);
-        this.atualizarPendencias();
+        this.notificacoes.atualizar();
       });
   }
 
@@ -162,30 +157,12 @@ export class TopbarComponent {
     return url.split(/[?#]/)[0];
   }
 
-  // Mentor: pedidos de mentoria para confirmar. Startup: mentorias sugeridas por mentores.
-  // Se a API falhar, o sino fica como estava.
-  private atualizarPendencias() {
-    const mentorId = this.sessao.mentorId();
-    const startupId = this.sessao.startupId();
-
-    if (mentorId !== null) {
-      this.agendaService.doMentor(mentorId).subscribe({
-        next: (lista) => this.pendencias.set(contarPedidosPendentes(lista)),
-        error: () => {},
-      });
-    } else if (startupId !== null) {
-      this.conviteService.listarEnviados(startupId).subscribe({
-        next: (lista) => this.pendencias.set(contarSugestoesPendentes(lista)),
-        error: () => {},
-      });
-    }
-  }
-
   // ---- Busca ----
 
   abrirBusca() {
     if (this.buscaAberta()) return;
     this.menuAberto.set(false);
+    this.sino()?.fechar();
     // O painel começa mostrando o que já está aplicado na lista
     this.termoDigitado.set(this.busca.termo());
     this.rascunho.set(this.filtros().map((f) => f.aplicado()));
@@ -252,8 +229,15 @@ export class TopbarComponent {
 
   // ---- Conta ----
 
+  // O popover do sino abriu: recolhe a busca e o menu da conta para não ficarem um sobre o outro
+  aoAbrirSino() {
+    this.fecharBusca();
+    this.menuAberto.set(false);
+  }
+
   alternarMenu() {
     this.fecharBusca();
+    this.sino()?.fechar();
     this.menuAberto.update((aberto) => !aberto);
   }
 
@@ -264,6 +248,7 @@ export class TopbarComponent {
     // e a pessoa escolher continuar, a sessão não pode ter sido encerrada.
     this.router.navigateByUrl('/bem-vindo').then((saiu) => {
       if (!saiu) return;
+      this.notificacoes.limpar();
       this.busca.limpar();
       this.sessao.sair();
     });
