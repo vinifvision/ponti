@@ -1,8 +1,14 @@
 import type { TipoUsuario } from './sessao.service';
 
-// Tela inicial de cada tipo de conta: startup procura mentores; mentor procura startups; admin vai para o painel.
+// Tela inicial de cada tipo de conta: startup e mentor começam na tela Início (os números deles);
+// admin vai para o painel dele.
 export function rotaInicialDe(tipo: TipoUsuario | null): string {
-  if (tipo === 'ADMIN') return '/admin/painel';
+  return tipo === 'ADMIN' ? '/admin/painel' : '/inicio';
+}
+
+// Tela de busca de cada tipo: startup procura mentores; mentor procura startups.
+// A busca da barra de cima leva para cá (não para a tela inicial).
+export function rotaDeBuscaDe(tipo: TipoUsuario | null): string {
   return tipo === 'MENTOR' ? '/encontrar-startups' : '/encontrar-mentores';
 }
 

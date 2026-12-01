@@ -1,20 +1,31 @@
-import { decidirAcesso, rotaInicialDe } from './acesso';
+import { decidirAcesso, rotaDeBuscaDe, rotaInicialDe } from './acesso';
 
 describe('rotaInicialDe', () => {
-  it('mentor começa procurando startups', () => {
-    expect(rotaInicialDe('MENTOR')).toBe('/encontrar-startups');
+  it('mentor começa na tela Início', () => {
+    expect(rotaInicialDe('MENTOR')).toBe('/inicio');
   });
 
-  it('startup começa procurando mentores', () => {
-    expect(rotaInicialDe('STARTUP')).toBe('/encontrar-mentores');
+  it('startup começa na tela Início', () => {
+    expect(rotaInicialDe('STARTUP')).toBe('/inicio');
   });
 
   it('admin começa no painel', () => {
     expect(rotaInicialDe('ADMIN')).toBe('/admin/painel');
   });
 
-  it('sem tipo definido, usa a tela da startup', () => {
-    expect(rotaInicialDe(null)).toBe('/encontrar-mentores');
+  it('sem tipo definido, usa a tela Início', () => {
+    expect(rotaInicialDe(null)).toBe('/inicio');
+  });
+});
+
+describe('rotaDeBuscaDe', () => {
+  it('mentor busca startups e startup busca mentores', () => {
+    expect(rotaDeBuscaDe('MENTOR')).toBe('/encontrar-startups');
+    expect(rotaDeBuscaDe('STARTUP')).toBe('/encontrar-mentores');
+  });
+
+  it('sem tipo definido, usa a busca da startup', () => {
+    expect(rotaDeBuscaDe(null)).toBe('/encontrar-mentores');
   });
 });
 

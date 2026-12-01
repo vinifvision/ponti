@@ -1,0 +1,157 @@
+<div class="mx-auto w-full max-w-6xl py-8">
+  @if (carregando()) {
+    <!-- Esqueleto enquanto os números chegam -->
+    <div class="animate-pulse" aria-busy="true" aria-label="Carregando seus números">
+      <div class="h-9 w-64 rounded-lg bg-gray-100"></div>
+      <div class="mt-3 h-5 w-96 max-w-full rounded-lg bg-gray-100"></div>
+      <div class="mt-8 h-36 rounded-3xl bg-gray-100"></div>
+      <div class="mt-6 grid grid-cols-2 gap-4 lg:grid-cols-4">
+        @for (i of [1, 2, 3, 4]; track i) {
+          <div class="h-28 rounded-2xl bg-gray-100"></div>
+        }
+      </div>
+    </div>
+  } @else if (erro()) {
+    <div class="rounded-3xl bg-red-50 p-6 text-red-800 ring-1 ring-red-100" role="alert">
+      Não foi possível carregar seus números agora.
+      <button type="button" (click)="carregar()" class="ml-2 cursor-pointer font-semibold underline">Tentar de novo</button>
+    </div>
+  } @else {
+  @if (dados(); as d) {
+    <!-- Saudação -->
+    <header class="surgir">
+      <h1 class="text-3xl font-semibold text-ponti-marinho">Olá, {{ d.nome }}</h1>
+      <p class="mt-2 text-gray-600">
+        {{ mentor() ? 'Veja como andam suas mentorias e quem está esperando por você.' : 'Veja como anda a jornada da sua startup na Ponti.' }}
+      </p>
+    </header>
+
+    <!-- Aviso: alguém esperando a resposta da pessoa -->
+    @if (aviso(); as texto) {
+      <a
+        routerLink="/mentorias"
+        class="surgir mt-6 flex items-center justify-between gap-4 rounded-2xl bg-ponti-amarelo/15 px-5 py-4 ring-1 ring-ponti-amarelo/40 transition hover:bg-ponti-amarelo/25"
+        style="animation-delay: 60ms"
+      >
+        <span class="flex items-center gap-3 font-medium text-gray-900">
+          <span class="relative flex size-3">
+            <span class="absolute inline-flex size-full animate-ping rounded-full bg-ponti-amarelo opacity-75"></span>
+            <span class="relative inline-flex size-3 rounded-full bg-ponti-amarelo"></span>
+          </span>
+          {{ texto }}
+        </span>
+        <span class="shrink-0 text-sm font-semibold text-ponti-marinho">Responder</span>
+      </a>
+    }
+
+    <!-- Destaque: próxima mentoria ou convite para começar -->
+    <section
+      class="surgir mt-6 overflow-hidden rounded-3xl bg-gradient-to-br from-ponti-roxo to-ponti-marinho p-6 text-white shadow-sm sm:p-8"
+      style="animation-delay: 120ms"
+      aria-labelledby="titulo-destaque"
+    >
+      @if (d.proximaMentoria; as proxima) {
+        <p class="text-sm font-medium uppercase tracking-wide text-white/70">Sua próxima mentoria</p>
+        <h2 id="titulo-destaque" class="mt-2 text-2xl font-semibold">Com {{ proxima.comQuem }}</h2>
+        <p class="mt-1 text-white/85">{{ quandoProxima() }}</p>
+        <a
+          routerLink="/mentorias"
+          class="mt-5 inline-block rounded-lg bg-white px-4 py-2 text-sm font-semibold text-ponti-marinho transition hover:bg-white/90"
+        >
+          Ver mentorias
+        </a>
+      } @else {
+        <p class="text-sm font-medium uppercase tracking-wide text-white/70">Nenhuma mentoria marcada</p>
+        <h2 id="titulo-destaque" class="mt-2 text-2xl font-semibold">
+          {{ mentor() ? 'Encontre startups que combinam com você' : 'Encontre o mentor certo para a sua fase' }}
+        </h2>
+        <p class="mt-1 text-white/85">A Ponti mostra primeiro quem tem mais compatibilidade com você.</p>
+        <a
+          [routerLink]="mentor() ? '/encontrar-startups' : '/encontrar-mentores'"
+          class="mt-5 inline-block rounded-lg bg-white px-4 py-2 text-sm font-semibold text-ponti-marinho transition hover:bg-white/90"
+        >
+          {{ mentor() ? 'Encontrar startups' : 'Encontrar mentores' }}
+        </a>
+      }
+    </section>
+
+    <!-- Números -->
+    <section aria-label="Seus números" class="mt-6 grid grid-cols-2 gap-4 lg:grid-cols-4">
+      @for (c of cartoes(); track c.rotulo; let i = $index) {
+        <div
+          class="surgir rounded-2xl bg-white p-5 shadow-sm ring-1 ring-gray-100 transition hover:-translate-y-0.5 hover:shadow-md"
+          [style.animation-delay.ms]="180 + i * 60"
+        >
+          <p class="text-sm text-gray-500">{{ c.rotulo }}</p>
+          <p class="mt-1 text-3xl font-semibold text-ponti-marinho">{{ c.valor }}</p>
+          <p class="mt-1 text-xs text-gray-500">{{ c.detalhe }}</p>
+        </div>
+      }
+    </section>
+
+    <div class="mt-6 grid gap-6 lg:grid-cols-2">
+      <!-- Gráfico: mentorias por mês -->
+      <section
+        class="surgir rounded-3xl bg-white p-6 shadow-sm ring-1 ring-gray-100 sm:p-8"
+        style="animation-delay: 420ms"
+        aria-labelledby="titulo-grafico"
+      >
+        <h2 id="titulo-grafico" class="text-xl font-semibold text-ponti-marinho">Mentorias nos últimos 6 meses</h2>
+        <p class="mt-1 text-sm text-gray-500">
+          {{ totalNoGrafico() === 0 ? 'Nenhuma mentoria realizada nesse período ainda.' : 'Mentorias que já aconteceram, mês a mês.' }}
+        </p>
+        <div class="mt-6 flex h-44 items-end gap-3" role="img"
+             [attr.aria-label]="descricaoGrafico()">
+          @for (b of barras(); track b.rotulo; let i = $index; let ultimo = $last) {
+            <div class="flex h-full flex-1 flex-col items-center justify-end gap-2">
+              <span class="text-sm font-semibold text-ponti-marinho">{{ b.quantidade }}</span>
+              <div class="flex w-full max-w-12 flex-1 items-end">
+                <div
+                  class="crescer w-full rounded-t-lg"
+                  [class.bg-ponti-roxo]="ultimo"
+                  [class.bg-ponti-lilas]="!ultimo"
+                  [style.height.%]="b.altura"
+                  [style.animation-delay.ms]="500 + i * 70"
+                ></div>
+              </div>
+              <span class="text-xs text-gray-500" [class.font-semibold]="ultimo">{{ b.rotulo }}</span>
+            </div>
+          }
+        </div>
+      </section>
+
+      <!-- Funil: do interesse à mentoria -->
+      <section
+        class="surgir rounded-3xl bg-white p-6 shadow-sm ring-1 ring-gray-100 sm:p-8"
+        style="animation-delay: 480ms"
+        aria-labelledby="titulo-funil"
+      >
+        <h2 id="titulo-funil" class="text-xl font-semibold text-ponti-marinho">Do interesse à mentoria</h2>
+        <p class="mt-1 text-sm text-gray-500">{{ conexoes() }}</p>
+        <div class="mt-6 space-y-5">
+          @for (e of funil(); track e.rotulo; let i = $index) {
+            <div>
+              <div class="flex items-baseline justify-between text-sm">
+                <span class="text-gray-700">{{ e.rotulo }}</span>
+                <span class="font-semibold text-ponti-marinho">{{ e.quantidade }}</span>
+              </div>
+              <div class="mt-2 h-3 rounded-full bg-gray-100">
+                <div
+                  class="esticar h-3 rounded-full bg-ponti-roxo"
+                  [style.width.%]="e.largura"
+                  [style.animation-delay.ms]="560 + i * 90"
+                ></div>
+              </div>
+            </div>
+          }
+        </div>
+        @if (d.esperandoOutroLado > 0) {
+          <p class="mt-6 text-sm text-gray-500">
+            {{ d.esperandoOutroLado === 1 ? '1 interesse seu ainda está' : d.esperandoOutroLado + ' interesses seus ainda estão' }} esperando resposta.
+          </p>
+        }
+      </section>
+    </div>
+  }
+  }
+</div>
