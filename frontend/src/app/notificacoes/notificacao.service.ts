@@ -13,6 +13,7 @@ import {
   notificacoesDaStartup,
   notificacoesDoMentor,
   novasParaAvisar,
+  prioridadeDosNaoLidos,
   textoNativo,
   textoNativoAgrupado,
   toastAgrupado,
@@ -84,6 +85,8 @@ export class NotificacaoService {
   readonly itens = signal<Notificacao[]>([]);
   readonly permissao = signal<PermissaoNavegador>(lerPermissao());
 
+  // Quão urgente é o que está não lido (alimenta a bolinha do favicon)
+  readonly prioridade = computed(() => prioridadeDosNaoLidos(this.itens(), this.lidas()));
   readonly naoLidas = computed(() => this.itens().filter((n) => !this.lidas().has(n.id)).length);
   // O que espera uma ação (pedido para confirmar, sugestão para responder); confirmada e cancelada são só avisos
   readonly pendencias = computed(() => this.itens().filter((n) => !TIPOS_INFORMATIVOS.has(n.tipo)).length);

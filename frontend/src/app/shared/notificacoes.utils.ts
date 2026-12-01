@@ -50,6 +50,29 @@ export const TIPOS_INFORMATIVOS: ReadonlySet<TipoNotificacao> = new Set<TipoNoti
 // (quem abre a Ponti 40 minutos depois não deve ler "começando agora"). A notificação continua no sino até a sessão acabar.
 export const TOLERANCIA_INICIO_MS = 10 * 60 * 1000;
 
+// Urgentes: pedem atenção agora (confirmação, sessão começando, cancelamento). O resto (pedidos, sugestões) pode esperar.
+export const TIPOS_URGENTES: ReadonlySet<TipoNotificacao> = new Set<TipoNotificacao>([
+  'MENTORIA_CONFIRMADA',
+  'MENTORIA_INICIANDO',
+  'MENTORIA_CANCELADA',
+]);
+
+// Bolinha da aba do navegador: sem não lidas, nenhuma; só não urgentes, "normal" (amarela); com qualquer urgente, "urgente"
+export type PrioridadeAviso = 'nenhuma' | 'normal' | 'urgente';
+
+export function prioridadeDosNaoLidos(
+  itens: readonly Pick<Notificacao, 'id' | 'tipo'>[],
+  lidas: ReadonlySet<string>,
+): PrioridadeAviso {
+  let prioridade: PrioridadeAviso = 'nenhuma';
+  for (const n of itens) {
+    if (lidas.has(n.id)) continue;
+    if (TIPOS_URGENTES.has(n.tipo)) return 'urgente';
+    prioridade = 'normal';
+  }
+  return prioridade;
+}
+
 export const ROTULOS_TIPO: Record<TipoNotificacao, string> = {
   PEDIDO_MENTORIA: 'Novo pedido',
   SUGESTAO_MENTORIA: 'Mentoria sugerida',

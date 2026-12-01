@@ -8,6 +8,7 @@ import {
   notificacoesDaStartup,
   notificacoesDoMentor,
   novasParaAvisar,
+  prioridadeDosNaoLidos,
   quandoCurto,
   resumirTexto,
   tempoRelativo,
@@ -337,5 +338,32 @@ describe('cards flutuantes', () => {
     const texto = textoNativo({ tipo: 'MENTORIA_INICIANDO', remetente: 'Ana Souza', resumo: '' });
     expect(texto.titulo).toBe('Sua mentoria está começando agora!');
     expect(texto.corpo).toBe('Mentoria com Ana Souza. Entre pelo Google Meet.');
+  });
+});
+
+describe('bolinha do favicon', () => {
+  const item = (id: string, tipo: Notificacao['tipo']) => ({ id, tipo });
+  const nenhuma = new Set<string>();
+
+  it('sem notificações não lidas: nenhuma bolinha', () => {
+    expect(prioridadeDosNaoLidos([], nenhuma)).toBe('nenhuma');
+    expect(prioridadeDosNaoLidos([item('a', 'MENTORIA_CANCELADA')], new Set(['a']))).toBe('nenhuma');
+  });
+
+  it('só pedidos e sugestões: bolinha normal (amarela)', () => {
+    const itens = [item('a', 'PEDIDO_MENTORIA'), item('b', 'SUGESTAO_MENTORIA')];
+    expect(prioridadeDosNaoLidos(itens, nenhuma)).toBe('normal');
+  });
+
+  it('confirmação, começando agora e cancelamento são urgentes', () => {
+    for (const tipo of ['MENTORIA_CONFIRMADA', 'MENTORIA_INICIANDO', 'MENTORIA_CANCELADA'] as const) {
+      expect(prioridadeDosNaoLidos([item('a', tipo)], nenhuma)).toBe('urgente');
+    }
+  });
+
+  it('urgente vence quando há os dois; urgente já lida não conta', () => {
+    const itens = [item('a', 'SUGESTAO_MENTORIA'), item('b', 'MENTORIA_CONFIRMADA')];
+    expect(prioridadeDosNaoLidos(itens, nenhuma)).toBe('urgente');
+    expect(prioridadeDosNaoLidos(itens, new Set(['b']))).toBe('normal');
   });
 });
