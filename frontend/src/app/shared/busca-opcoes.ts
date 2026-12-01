@@ -14,6 +14,9 @@ export const OPCOES_EXPERIENCIA: OpcaoFiltro[] = [
 
 export const OPCOES_PRECO: OpcaoFiltro[] = FAIXAS_PRECO;
 
+// A primeira opção da lista é o placeholder do filtro (valor vazio), por isso ela não se repete aqui:
+// mentores: vazio = "Recomendados" (ranking do backend: compatibilidade com o maior peso + agenda,
+// avaliações e atividade); "Mais compatíveis" ordena só pela porcentagem de compatibilidade.
 export const OPCOES_ORDENACAO_MENTORES: OpcaoFiltro[] = [
   { valor: 'compatibilidade', rotulo: 'Mais compatíveis' },
   { valor: 'nome', rotulo: 'Nome (A-Z)' },
@@ -27,8 +30,8 @@ export const OPCOES_MATURIDADE: OpcaoFiltro[] = [
   { valor: 'operacao', rotulo: 'Operação (níveis 7 a 9)' },
 ];
 
+// startups: vazio = "Mais compatíveis" (o backend já manda da mais para a menos compatível)
 export const OPCOES_ORDENACAO_STARTUPS: OpcaoFiltro[] = [
-  { valor: 'compatibilidade', rotulo: 'Mais compatíveis' },
   { valor: 'nome', rotulo: 'Nome (A-Z)' },
   { valor: 'mais-madura', rotulo: 'Mais madura primeiro' },
   { valor: 'menos-madura', rotulo: 'Menos madura primeiro' },
