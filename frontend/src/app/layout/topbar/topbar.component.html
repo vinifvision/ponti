@@ -125,8 +125,8 @@
         aria-haspopup="menu"
         [attr.aria-expanded]="menuAberto()"
       >
-        @if (usuario().foto) {
-          <img [src]="usuario().foto" alt="" class="size-11 rounded-full border border-gray-200 object-cover" />
+        @if (usuario().foto && usuario().foto !== fotoQuebrada()) {
+          <img [src]="usuario().foto" (error)="fotoQuebrada.set(usuario().foto)" alt="" class="size-11 rounded-full border border-gray-200 object-cover" />
         } @else {
           <span class="size-11 rounded-full bg-gray-200" aria-hidden="true"></span>
         }

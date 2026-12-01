@@ -35,6 +35,7 @@ public class ContaService {
     private final AcompanhamentoService acompanhamentoService;
     private final RegistroAuditoriaRepository auditoriaRepository;
     private final Clock relogio;
+    private final FotoPerfilService fotoPerfilService;
 
     public ContaService(StartupRepository startupRepository,
                         MentorRepository mentorRepository,
@@ -46,7 +47,9 @@ public class ContaService {
                         AvaliacaoRepository avaliacaoRepository,
                         AcompanhamentoService acompanhamentoService,
                         RegistroAuditoriaRepository auditoriaRepository,
-                        Clock relogio) {
+                        Clock relogio,
+                        FotoPerfilService fotoPerfilService) {
+        this.fotoPerfilService = fotoPerfilService;
         this.startupRepository = startupRepository;
         this.mentorRepository = mentorRepository;
         this.usuarioRepository = usuarioRepository;
@@ -72,6 +75,8 @@ public class ContaService {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Startup não encontrada");
         }
         registrarExclusao(usuarioRepository.findByStartupId(startupId), "Conta de startup");
+        // LGPD: a foto enviada como arquivo também sai do armazenamento
+        startupRepository.findById(startupId).ifPresent(s -> fotoPerfilService.apagar(s.getFotoArquivo()));
         acompanhamentoService.apagarDaStartup(startupId);
         avaliacaoRepository.deleteByStartupId(startupId);
         agendamentoRepository.deleteByStartupId(startupId);
@@ -87,6 +92,7 @@ public class ContaService {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Mentor não encontrado(a)");
         }
         registrarExclusao(usuarioRepository.findByMentorId(mentorId), "Conta de mentor");
+        mentorRepository.findById(mentorId).ifPresent(m -> fotoPerfilService.apagar(m.getFotoArquivo()));
         acompanhamentoService.apagarDoMentor(mentorId);
         avaliacaoRepository.deleteByMentorId(mentorId);
         agendamentoRepository.deleteByMentorId(mentorId);

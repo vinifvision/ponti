@@ -1408,6 +1408,68 @@ paths:
         "401": { $ref: "#/components/responses/SemLogin" }
         "403": { $ref: "#/components/responses/SemPermissao" }
         "404": { description: Não encontrado }
+  /mentores/{id}/foto:
+    post:
+      tags: [Mentores]
+      summary: Envia a foto de perfil do mentor (só o próprio mentor)
+      description: "PNG, JPG ou WEBP, até 2 MB. O tipo é conferido pelo conteúdo do arquivo. Troca o fotoUrl do perfil para a rota pública GET /fotos/mentores/{id}."
+      parameters: [{ $ref: "#/components/parameters/Id" }]
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [arquivo]
+              properties:
+                arquivo: { type: string, format: binary }
+      responses:
+        "200":
+          description: Foto salva
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/FotoResposta" }
+        "400": { $ref: "#/components/responses/Invalido" }
+        "401": { $ref: "#/components/responses/SemLogin" }
+        "403": { $ref: "#/components/responses/SemPermissao" }
+  /startups/{id}/foto:
+    post:
+      tags: [Startups]
+      summary: Envia a logo ou foto da startup (só a própria startup)
+      description: "PNG, JPG ou WEBP, até 2 MB. O tipo é conferido pelo conteúdo do arquivo. Troca o fotoUrl do perfil para a rota pública GET /fotos/startups/{id}."
+      parameters: [{ $ref: "#/components/parameters/Id" }]
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [arquivo]
+              properties:
+                arquivo: { type: string, format: binary }
+      responses:
+        "200":
+          description: Foto salva
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/FotoResposta" }
+        "400": { $ref: "#/components/responses/Invalido" }
+        "401": { $ref: "#/components/responses/SemLogin" }
+        "403": { $ref: "#/components/responses/SemPermissao" }
+  /fotos/{tipo}/{id}:
+    get:
+      tags: [Mentores, Startups]
+      summary: Mostra a foto de perfil enviada como arquivo (pública)
+      description: >
+        Usada direto no <img>. Redireciona (302) para um link temporário do arquivo no armazenamento.
+        Trocar a foto por um link (PATCH com outro fotoUrl) ou excluir a conta apaga o arquivo.
+      security: []
+      parameters:
+        - { name: tipo, in: path, required: true, schema: { type: string, enum: [mentores, startups] } }
+        - { $ref: "#/components/parameters/Id" }
+      responses:
+        "302": { description: Redireciona para o arquivo da foto }
+        "404": { description: Sem foto enviada como arquivo }
   /arquivos-locais:
     get:
       tags: [Acompanhamentos]
@@ -1466,6 +1528,10 @@ components:
         application/problem+json:
           schema: { $ref: "#/components/schemas/Erro" }
   schemas:
+    FotoResposta:
+      type: object
+      properties:
+        fotoUrl: { type: string, example: "https://ponti-api.onrender.com/fotos/mentores/3?v=1764540000000" }
     MentorRecomendado:
       type: object
       properties:
