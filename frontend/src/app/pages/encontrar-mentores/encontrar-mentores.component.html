@@ -42,7 +42,7 @@
       <app-filtro-select class="sm:w-full!" rotulo="Experiência" placeholder="Todas" [opcoes]="opcoesExperiencia" [limpavel]="true" [(valor)]="experiencia" />
       <app-filtro-select class="sm:w-full!" rotulo="Estado" placeholder="Todos" [opcoes]="opcoesUf()" [limpavel]="true" [(valor)]="uf" />
       <app-filtro-select class="sm:w-full!" rotulo="Faixa de preço" placeholder="Qualquer valor" [opcoes]="opcoesPreco" [limpavel]="true" [(valor)]="faixaPreco" />
-      <app-filtro-select class="sm:w-full!" rotulo="Ordenar" placeholder="Mais compatíveis" [opcoes]="opcoesOrdenacao" [(valor)]="ordenacao" />
+      <app-filtro-select class="sm:w-full!" rotulo="Ordenar" placeholder="Recomendados" [opcoes]="opcoesOrdenacao" [(valor)]="ordenacao" />
       @if (temOrcamento()) {
         <button
           type="button"
