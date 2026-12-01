@@ -15,6 +15,16 @@ export function formatarValidade(texto: string): string {
   return d.length > 2 ? `${d.slice(0, 2)}/${d.slice(2)}` : d;
 }
 
+// "MM/AA" com mês de 01 a 12 e que ainda não venceu (o cartão vale até o fim do mês impresso)
+export function validadeCartaoValida(texto: string, hoje = new Date()): boolean {
+  const achado = /^(0[1-9]|1[0-2])\/(\d{2})$/.exec(texto || '');
+  if (!achado) return false;
+  const mes = Number(achado[1]);
+  const ano = 2000 + Number(achado[2]);
+  const anoAtual = hoje.getFullYear();
+  return ano > anoAtual || (ano === anoAtual && mes >= hoje.getMonth() + 1);
+}
+
 export function bandeiraDoCartao(texto: string): string {
   const n = somenteDigitos(texto);
   if (/^(4011|4312|4389|4514|4576|5041|5066|5067|509|6277|6362|6363|650|6516|6550)/.test(n)) return 'Elo';

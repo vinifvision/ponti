@@ -1,3 +1,16 @@
+// Link para mostrar na tela: sem "https://", "www." e parâmetros, e cortado se for longo.
+// O link completo continua no href. Ex.: "https://www.minhastartup.com.br/produtos?ref=x" -> "minhastartup.com.br/produtos"
+export function linkCurto(url: string | null | undefined, limite = 40): string {
+  if (!url) return '';
+  const limpo = url
+    .trim()
+    .replace(/^https?:\/\//i, '')
+    .replace(/^www\./i, '')
+    .replace(/[?#].*$/, '')
+    .replace(/\/+$/, '');
+  return limpo.length > limite ? `${limpo.slice(0, limite - 1)}…` : limpo;
+}
+
 export function iniciais(nome: string): string {
   return nome
     .split(' ')

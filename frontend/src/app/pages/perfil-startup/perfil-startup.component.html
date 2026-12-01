@@ -295,11 +295,12 @@
               </h2>
               <a
                 [href]="link"
+                [title]="link"
                 target="_blank"
                 rel="noopener noreferrer"
-                class="mt-3 inline-flex max-w-full items-center gap-2 break-all rounded-lg border border-ponti-lilas px-3 py-2 text-gray-800 transition-colors hover:bg-ponti-lilas/20"
+                class="mt-3 inline-flex max-w-full items-center gap-2 rounded-lg border border-ponti-lilas px-3 py-2 text-gray-800 transition-colors hover:bg-ponti-lilas/20"
               >
-                {{ s.site }}
+                <span class="truncate">{{ linkCurto(link) }}</span>
               </a>
             </section>
           }

@@ -16,7 +16,7 @@ import { SeloComponent } from '../../shared/selo/selo.component';
 import { NIVEL_MAXIMO, nomeDoNivel } from '../../shared/maturidade.utils';
 import { ROTULOS_FATURAMENTO } from '../../shared/maturidade';
 import { formatarPeriodo, idVideoYoutube, linkSeguro } from '../../shared/mentoria.utils';
-import { blocosDeTexto, iniciais } from '../../shared/texto.utils';
+import { blocosDeTexto, iniciais, linkCurto } from '../../shared/texto.utils';
 import { StartupService } from '../../startups/startup.service';
 
 // Página pública da startup (design "Perfil - Startup"), vista pelo mentor: cabeçalho com segmento e
@@ -70,6 +70,8 @@ export class PerfilStartupComponent implements OnInit {
   });
   linkedin = computed(() => linkSeguro(this.startup()?.linkedinUrl));
   site = computed(() => linkSeguro(this.startup()?.site));
+  // Na tela aparece a versão curta do site (o completo fica no href e na dica ao passar o mouse)
+  readonly linkCurto = linkCurto;
   // Fica true se o link da foto não abrir: aí aparecem as iniciais no lugar da imagem quebrada
   fotoQuebrou = signal(false);
 
