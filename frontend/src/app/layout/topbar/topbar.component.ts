@@ -27,17 +27,10 @@ import {
 } from '../../shared/busca-opcoes';
 import { OpcaoFiltro, FiltroSelectComponent } from '../../shared/filtro-select/filtro-select.component';
 import { SessaoService } from '../../auth/sessao.service';
-import { IconeComponent, NomeIcone } from '../../shared/icone/icone.component';
+import { IconeComponent } from '../../shared/icone/icone.component';
 import { BuscaService } from '../busca.service';
+import { ItemNavegacao, itemAtivo, itensDeNavegacao } from '../navegacao';
 import { SinoNotificacoesComponent } from './sino-notificacoes.component';
-
-interface ItemNavegacao {
-  rotulo: string;
-  rota: string;
-  icone: NomeIcone;
-  // Telas "filhas" que também deixam este item em destaque (ex.: perfil do mentor -> Encontrar Mentores)
-  relacionadas?: string[];
-}
 
 // Um filtro do painel que abre junto com a busca
 interface FiltroDaBusca {
@@ -103,25 +96,8 @@ export class TopbarComponent {
   // O mentor busca startups; a startup busca mentores
   textoBusca = computed(() => (this.sessao.tipo() === 'MENTOR' ? 'Buscar startups...' : 'Buscar mentores...'));
 
-  // Startup procura mentores e acompanha as sessões; mentor define a agenda, confirma pedidos e procura startups.
-  readonly itens = computed<ItemNavegacao[]>(() =>
-    this.sessao.tipo() === 'MENTOR'
-      ? [
-          { rotulo: 'Início', rota: '/inicio', icone: 'grafico' },
-          { rotulo: 'Encontrar Startups', rota: '/encontrar-startups', icone: 'busca', relacionadas: ['/startups'] },
-          { rotulo: 'Acompanhamentos', rota: '/acompanhamentos', icone: 'lista-checagem' },
-          { rotulo: 'Mentorias', rota: '/mentorias', icone: 'agenda' },
-          { rotulo: 'Minha agenda', rota: '/agenda', icone: 'agenda-relogio' },
-          { rotulo: 'Meu perfil', rota: '/perfil', icone: 'usuario' },
-        ]
-      : [
-          { rotulo: 'Início', rota: '/inicio', icone: 'grafico' },
-          { rotulo: 'Encontrar Mentores', rota: '/encontrar-mentores', icone: 'busca', relacionadas: ['/mentores'] },
-          { rotulo: 'Acompanhamentos', rota: '/acompanhamentos', icone: 'lista-checagem' },
-          { rotulo: 'Mentorias', rota: '/mentorias', icone: 'agenda' },
-          { rotulo: 'Meu perfil', rota: '/perfil', icone: 'usuario' },
-        ],
-  );
+  // Mesma lista da barra inferior do celular (ver navegacao.ts)
+  readonly itens = computed<ItemNavegacao[]>(() => itensDeNavegacao(this.sessao.tipo()));
 
   // Filtros do painel: os mesmos das telas de busca de cada tipo de conta
   readonly filtros = computed<FiltroDaBusca[]>(() =>
@@ -148,8 +124,7 @@ export class TopbarComponent {
 
   // Link da tela aberta: fica roxo (e leva aria-current para leitores de tela)
   ativo(item: ItemNavegacao): boolean {
-    const url = this.urlAtual();
-    return [item.rota, ...(item.relacionadas ?? [])].some((rota) => url === rota || url.startsWith(rota + '/'));
+    return itemAtivo(item, this.urlAtual());
   }
 
   // Configurações fica dentro do menu da conta; quando a tela está aberta, o item aparece em destaque lá

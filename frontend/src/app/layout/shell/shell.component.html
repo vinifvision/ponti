@@ -1,14 +1,21 @@
-<div class="flex h-dvh flex-col bg-white font-sans text-gray-900">
+<div
+  class="flex h-dvh flex-col bg-white font-sans text-gray-900"
+  style="padding-left: env(safe-area-inset-left, 0px); padding-right: env(safe-area-inset-right, 0px)"
+>
   <app-topbar />
 
   <!-- Só esta área rola: a barra de rolagem fica abaixo da navbar e a navbar não sai do lugar -->
   <!-- "relative": elementos absolutos sem pai posicionado (ex.: textos sr-only) ficam dentro desta área e rolam com ela,
        em vez de esticarem a página e criarem uma segunda barra de rolagem -->
-  <div class="relative min-h-0 flex-1 overflow-y-auto">
+  <!-- No celular, o espaço de baixo (pb) é da barra de navegação flutuante: o fim da página nunca fica escondido atrás dela -->
+  <div class="relative min-h-0 flex-1 overflow-y-auto pb-[calc(6rem+env(safe-area-inset-bottom,0px))] md:pb-0">
     <main class="mx-auto w-full max-w-[102rem] px-4 pb-12 sm:px-8 lg:px-16">
       <router-outlet />
     </main>
   </div>
+
+  <!-- Celular: barra de navegação flutuante, arredondada e fixa embaixo (some a partir de "md") -->
+  <app-bottom-nav />
 
   <!-- Cards flutuantes no topo: mentoria confirmada, começando agora e cancelada -->
   <app-toasts />

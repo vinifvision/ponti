@@ -56,7 +56,7 @@ const LEITURA_MINIMA_MS = 1500;
       class="absolute left-4 right-4 top-full z-50 origin-top pt-2 transition-[opacity,transform,visibility] duration-200 ease-out sm:left-auto sm:right-0 sm:w-[24rem]"
       [class]="aberto() ? 'visible translate-y-0 opacity-100' : 'invisible -translate-y-2 opacity-0'"
     >
-      <div class="overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-xl">
+      <div class="max-h-[calc(100dvh-9rem)] overflow-y-auto overscroll-contain rounded-2xl border border-gray-200 bg-white shadow-xl">
         <div class="flex items-center justify-between gap-3 border-b border-gray-100 px-5 py-4">
           <h2 class="text-lg font-semibold text-ponti-marinho">Notificações</h2>
           @if (naoLidas() > 0) {
