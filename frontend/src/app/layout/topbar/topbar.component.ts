@@ -12,7 +12,7 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink } from '@angular/router';
 import { filter } from 'rxjs';
-import { rotaInicialDe } from '../../auth/acesso';
+import { rotaDeBuscaDe, rotaInicialDe } from '../../auth/acesso';
 import { MentorService } from '../../mentores/mentor.service';
 import { NotificacaoService } from '../../notificacoes/notificacao.service';
 import { StartupService } from '../../startups/startup.service';
@@ -107,6 +107,7 @@ export class TopbarComponent {
   readonly itens = computed<ItemNavegacao[]>(() =>
     this.sessao.tipo() === 'MENTOR'
       ? [
+          { rotulo: 'Início', rota: '/inicio', icone: 'grafico' },
           { rotulo: 'Encontrar Startups', rota: '/encontrar-startups', icone: 'busca', relacionadas: ['/startups'] },
           { rotulo: 'Acompanhamentos', rota: '/acompanhamentos', icone: 'lista-checagem' },
           { rotulo: 'Mentorias', rota: '/mentorias', icone: 'agenda' },
@@ -114,6 +115,7 @@ export class TopbarComponent {
           { rotulo: 'Meu perfil', rota: '/perfil', icone: 'usuario' },
         ]
       : [
+          { rotulo: 'Início', rota: '/inicio', icone: 'grafico' },
           { rotulo: 'Encontrar Mentores', rota: '/encontrar-mentores', icone: 'busca', relacionadas: ['/mentores'] },
           { rotulo: 'Acompanhamentos', rota: '/acompanhamentos', icone: 'lista-checagem' },
           { rotulo: 'Mentorias', rota: '/mentorias', icone: 'agenda' },
@@ -198,7 +200,7 @@ export class TopbarComponent {
     this.busca.termo.set(this.termoDigitado().trim());
     this.filtros().forEach((f, i) => f.aplicado.set(this.rascunho()[i] ?? ''));
 
-    const destino = this.inicio();
+    const destino = rotaDeBuscaDe(this.sessao.tipo());
     if (this.urlAtual() !== destino) {
       this.router.navigateByUrl(destino);
     }
