@@ -6,7 +6,7 @@
 
 [![Backend CI](https://github.com/vinifvision/ponti/actions/workflows/backend.yml/badge.svg)](https://github.com/vinifvision/ponti/actions/workflows/backend.yml)
 [![Frontend CI](https://github.com/vinifvision/ponti/actions/workflows/frontend.yml/badge.svg)](https://github.com/vinifvision/ponti/actions/workflows/frontend.yml)
-[![Status do Projeto](https://img.shields.io/badge/Status-Em_Desenvolvimento-yellow.svg)](#)
+[![Status do Projeto](https://img.shields.io/badge/Status-Publicado-brightgreen.svg)](https://ponti-seven.vercel.app)
 [![Licença](https://img.shields.io/badge/Licen%C3%A7a-MIT-blue.svg)](#)
 [![Faculdade SENAC PE](https://img.shields.io/badge/Faculdade-SENAC_PE-004582.svg)](https://www.pe.senac.br/)
 
@@ -20,7 +20,19 @@ O **Ponti** é uma solução digital desenvolvida como Projeto Integrador no cur
 
 A plataforma atua como um canal bidirecional e sem ruídos para o ecossistema de inovação, conectando **Startups** em estágio inicial (ideação e validação de MVP) a **Mentores** experientes. O sistema substitui as abordagens informais e dispersas por uma busca estruturada, combinando curadoria inteligente, privacidade (LGPD) e agilidade na tomada de decisão.
 
-> ⚠️ **Nota do Repositório:** O projeto está em fase inicial de configuração e estruturação da sua arquitetura base. Novas atualizações e implementações do código-fonte serão publicadas em breve.
+---
+
+## 🌐 Acesse a Ponti
+
+| O quê | Endereço |
+|---|---|
+| Site (frontend na Vercel) | https://ponti-seven.vercel.app |
+| API (backend no Render) | https://ponti-api.onrender.com |
+| Documentação da API (Swagger) | https://ponti-api.onrender.com/swagger-ui.html |
+
+Para testar, use as [contas de exemplo](#contas-de-exemplo) (senha **ponti1234**).
+
+> A API fica no plano gratuito do Render, que "dorme" depois de 15 minutos sem uso. A primeira chamada pode levar uns 2 minutos e meio; as seguintes são rápidas. Para acordar a API antes de usar, abra https://ponti-api.onrender.com/temas e espere aparecer a lista de temas.
 
 ---
 
@@ -31,34 +43,44 @@ A plataforma atua como um canal bidirecional e sem ruídos para o ecossistema de
 
 ---
 
-## 🛠️ Tecnologias e Arquitetura Planejadas
+## 🛠️ Arquitetura
 
 O projeto adota o modelo **Cliente-Servidor (API RESTful)** e uma arquitetura desacoplada em camadas:
 
-* **Frontend (Single Page Application):** Angular
-* **Backend (API RESTful):** Java (Spring Boot)
-* **Banco de Dados:** PostgreSQL (Relacional com UUIDs)
-* **Autenticação e Segurança:** JWT, Criptografia Bcrypt e conformidade com a LGPD.
+* **Frontend (Single Page Application e PWA):** Angular, publicado na **Vercel**
+* **Backend (API RESTful):** Java 17 com Spring Boot, em contêiner **Docker** no **Render**
+* **Banco de Dados:** PostgreSQL no **Supabase** (em produção) e H2 em memória (no PC e nos testes)
+* **Arquivos anexados:** Supabase Storage, em bucket privado
+* **Autenticação e Segurança:** JWT, senhas com BCrypt e conformidade com a LGPD
+
+```
+Navegador ──► Vercel (Angular) ──HTTPS/JSON──► Render (Spring Boot) ──► Supabase (PostgreSQL + Storage)
+```
 
 ---
 
 ## 📋 Funcionalidades Principais (MVP)
 
-- [ ] **Gestão de Perfis Segregados:** Cadastro separado para fundadores de Startups e Mentores.
-- [ ] **Busca Bidirecional Qualificada:** Filtros por área de expertise, estágio da startup e ecossistema de atuação.
+- [x] **Gestão de Perfis Segregados:** Cadastro separado para fundadores de Startups e Mentores.
+- [x] **Busca Bidirecional Qualificada:** Filtros por área de expertise, estágio da startup e ecossistema de atuação.
 - [x] **Agenda e Agendamento:** O mentor define os horários semanais; a startup agenda um horário livre e o mentor confirma com o link do Google Meet.
 - [x] **Pagamento Simulado:** Pix ou cartão de demonstração, com reembolso simulado em recusas e cancelamentos.
-- [ ] **Apresentação em Vídeo:** Suporte para inclusão do vídeo de pitch no perfil da startup.
-- [ ] **Privacidade e Segurança:** Sem exposição de contato pessoal; as sessões acontecem pelo link da reunião.
+- [x] **Apresentação em Vídeo:** Suporte para inclusão do vídeo de pitch no perfil da startup.
+- [x] **Privacidade e Segurança:** O contato pessoal (WhatsApp) só aparece se a pessoa escolher compartilhar e depois que a mentoria é confirmada; as sessões acontecem pelo link da reunião.
 
 ---
 
-## 📂 Estrutura das Entidades do Banco de Dados
+## 📂 Principais Entidades do Banco de Dados
 
-* **`Usuario`**: Tabela base de autenticação, perfil e links profissionais.
+* **`Usuario`**: Login (e-mail e senha com BCrypt) e tipo de conta.
 * **`Startup`**: Dados do negócio, área de atuação, estágio e link do vídeo de pitch.
-* **`Mentor`**: Áreas de expertise e ecossistemas dos quais participa.
-* **`Conexao`**: Registra as solicitações e o status (*PENDENTE*, *ACEITA*, *RECUSADA*).
+* **`Mentor`**: Áreas de expertise, preço da sessão e reputação.
+* **`Disponibilidade`**: Horários semanais em que o mentor atende.
+* **`Agendamento`**: A mentoria marcada, com pagamento simulado e status (*PENDENTE*, *CONFIRMADO*, *RECUSADO*, *CANCELADO*).
+* **`Convite`**: Sugestão de mentoria enviada pelo mentor a uma startup.
+* **`Avaliacao`**: Nota de 1 a 5 dada pela startup depois da mentoria.
+* **`Acompanhamento`**: Metas, atividades, entregas e anexos acompanhados depois da mentoria.
+* **`RegistroAuditoria`**: Registro das ações importantes (LGPD e segurança).
 
 ---
 
@@ -106,6 +128,35 @@ A aplicação fica em `http://localhost:4200`. O backend precisa estar rodando.
 gh codespace ports visibility 8080:public -c $CODESPACE_NAME
 ```
 
+## Deploy (produção)
+
+Cada parte fica em um serviço de nuvem. Todo merge na `main` publica a nova versão sozinho.
+
+| Parte | Serviço | Como é publicada |
+|---|---|---|
+| Frontend | Vercel | Build do Angular a partir de `frontend/`. O `vercel.json` manda todas as rotas para o `index.html` (necessário em SPA) e configura o cache do PWA. |
+| Backend | Render | Imagem Docker criada pelo `backend/Dockerfile`, que já liga o perfil `prod` (`application-prod.properties`). |
+| Banco e arquivos | Supabase | PostgreSQL (pelo Session pooler) e Storage com bucket privado `anexos`. |
+
+O Render confere se a API está de pé pela rota `/temas` (Health Check). Nos links de teste (preview) que a Vercel cria para cada PR, o login não funciona, porque o CORS só libera o site oficial; isso é esperado.
+
+O front descobre sozinho qual API chamar (`frontend/src/app/api.config.ts`): `localhost:8080` no PC, a porta 8080 no Codespaces e `https://ponti-api.onrender.com` na Vercel.
+
+### Variáveis de ambiente do backend (no Render)
+
+Os valores **nunca** ficam no código; são configurados só no painel do Render.
+
+| Variável | Para que serve |
+|---|---|
+| `PONTI_DB_URL`, `PONTI_DB_USUARIO`, `PONTI_DB_SENHA` | Conexão com o PostgreSQL do Supabase |
+| `PONTI_JWT_SEGREDO` | Segredo que assina os tokens de login (obrigatório: sem ele a API não sobe) |
+| `PONTI_SUPABASE_URL`, `PONTI_SUPABASE_CHAVE` | Acesso ao Supabase Storage (anexos e fotos); obrigatórias em produção |
+| `PONTI_SUPABASE_BUCKET` | Nome do bucket (padrão `anexos`) |
+| `PONTI_CORS_ORIGENS` | Sites que podem chamar a API (em produção, o endereço da Vercel) |
+| `PONTI_API_URL` | Endereço público da API (padrão `https://ponti-api.onrender.com`) |
+| `PONTI_ADMIN_EMAIL`, `PONTI_ADMIN_SENHA` | Conta de administrador (opcional) |
+| `PONTI_DEMO` | `false` para não carregar os dados de demonstração |
+
 ## Endpoints
 
 Todas as rotas, menos login e cadastro, exigem o cabeçalho `Authorization: Bearer <token>`.
@@ -141,7 +192,7 @@ Para trocar por um gateway real (Mercado Pago, Stripe...), basta reimplementar e
 - **Cada um só mexe no que é seu:** a classe `Acesso` confere o dono antes de cada alteração. Uma startup não agenda em nome de outra, só o mentor do pedido confirma ou recusa, só quem participa cancela, e ninguém edita ou exclui o perfil de outra pessoa.
 - **Respostas:** sem token (ou token inválido) → **401**; com token, mas sem permissão → **403**.
 - **Excluir a conta** apaga junto o login, a agenda, os convites e os agendamentos (nada fica órfão).
-- **CORS** liberado só para as origens de `ponti.cors.origens` (por padrão o front local e o Codespaces).
+- **CORS** liberado só para as origens de `ponti.cors.origens` (no PC, o front local e o Codespaces; em produção, o site da Vercel, pela variável `PONTI_CORS_ORIGENS`).
 
 ## Formato dos erros
 
@@ -182,15 +233,21 @@ Além dessas, o backend carrega **dados de demonstração** (`DadosDemonstracao`
 
 ```bash
 cd backend
-mvn test
+mvn test        # backend
+
+cd frontend
+npm test        # frontend
 ```
 
-São quase 150 testes automatizados (controllers, regras de agenda, pagamento Pix e cartão, avaliações, convites, cadastro, login e segurança com token JWT real). Eles rodam sozinhos no **GitHub Actions** a cada push e pull request que mexe no backend (`.github/workflows/backend.yml`).
+São 434 testes no backend (controllers, regras de agenda, pagamento Pix e cartão, avaliações, convites, cadastro, login e segurança com token JWT real) e 244 no frontend. Eles rodam sozinhos no **GitHub Actions** a cada push e pull request que mexe na parte correspondente (`.github/workflows/backend.yml` e `frontend.yml`).
+
+O plano de testes, os resultados e as falhas encontradas e corrigidas estão em [`docs/validacao.md`](./docs/validacao.md). A governança e a LGPD estão em [`docs/governanca-lgpd.md`](./docs/governanca-lgpd.md).
 
 ## Tecnologias
 
 - **Backend:** Java 17, Spring Boot 3, Spring Security (JWT), Spring Data JPA, Bean Validation, springdoc-openapi, H2 / PostgreSQL
-- **Frontend:** Angular, TypeScript
+- **Frontend:** Angular, TypeScript, PWA (instalável)
+- **Nuvem:** Vercel (frontend), Render com Docker (backend), Supabase (PostgreSQL e Storage)
 - **Documentação da API:** OpenAPI 3.0 (Swagger em `/swagger-ui.html`)
 - **Integração contínua:** GitHub Actions
 
