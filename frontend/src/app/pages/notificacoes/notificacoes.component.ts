@@ -19,11 +19,11 @@ const INTERVALO_RELOGIO_MS = 30_000;
   standalone: true,
   imports: [RouterLink, IconeComponent, ItemNotificacaoComponent],
   template: `
-    <section class="mx-auto max-w-3xl pb-12 pt-6" aria-labelledby="titulo-notificacoes">
+    <section class="mx-auto max-w-3xl pb-12 pt-4 md:pt-6" aria-labelledby="titulo-notificacoes">
       <div class="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h1 id="titulo-notificacoes" class="text-balance text-3xl font-medium sm:text-4xl">Notificações</h1>
-          <p class="mt-2 text-gray-500">
+          <h1 id="titulo-notificacoes" class="text-balance text-3xl font-medium max-md:hidden sm:text-4xl">Notificações</h1>
+          <p class="mt-2 text-gray-500 max-md:hidden">
             {{
               ehMentor()
                 ? 'Pedidos das startups, sessões começando e cancelamentos, tudo em um só lugar.'

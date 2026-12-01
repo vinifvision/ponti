@@ -38,13 +38,13 @@ const LEITURA_MINIMA_MS = 1500;
       aria-controls="popover-notificacoes"
       [attr.aria-expanded]="aberto()"
       [attr.aria-label]="rotulo()"
-      class="relative cursor-pointer rounded-full p-2 text-ponti-marinho transition-colors hover:bg-ponti-lilas/30 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ponti-roxo"
+      class="relative cursor-pointer rounded-full p-2.5 text-ponti-marinho md:p-2 transition-colors hover:bg-ponti-lilas/30 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ponti-roxo"
       [class]="aberto() ? 'bg-ponti-lilas/30' : ''"
     >
       <app-icone nome="sino" [tamanho]="26" />
       <!-- Só existe quando há algo não lido: sem notificações novas, o sino fica limpo -->
       @if (temAviso()) {
-        <span class="absolute right-2 top-2 size-2.5 rounded-full bg-ponti-amarelo ring-2 ring-white" aria-hidden="true"></span>
+        <span class="absolute right-2.5 top-2.5 size-2.5 md:right-2 md:top-2 rounded-full bg-ponti-amarelo ring-2 ring-white" aria-hidden="true"></span>
       }
     </button>
 
@@ -56,7 +56,7 @@ const LEITURA_MINIMA_MS = 1500;
       class="absolute left-4 right-4 top-full z-50 origin-top pt-2 transition-[opacity,transform,visibility] duration-200 ease-out sm:left-auto sm:right-0 sm:w-[24rem]"
       [class]="aberto() ? 'visible translate-y-0 opacity-100' : 'invisible -translate-y-2 opacity-0'"
     >
-      <div class="overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-xl">
+      <div class="max-h-[calc(100dvh-9rem)] overflow-y-auto overscroll-contain rounded-2xl border border-gray-200 bg-white shadow-xl">
         <div class="flex items-center justify-between gap-3 border-b border-gray-100 px-5 py-4">
           <h2 class="text-lg font-semibold text-ponti-marinho">Notificações</h2>
           @if (naoLidas() > 0) {

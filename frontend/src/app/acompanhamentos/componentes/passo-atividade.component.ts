@@ -59,12 +59,12 @@ export class PassoAtividadeComponent {
   readonly dataHoraCurta = dataHoraCurta;
 
   classeHost = computed(() =>
-    this.linhaDoTempo() ? 'grid grid-cols-[3rem_minmax(0,1fr)] gap-x-5 sm:gap-x-8' : 'block',
+    this.linhaDoTempo() ? 'block min-w-0 sm:grid sm:grid-cols-[3rem_minmax(0,1fr)] sm:gap-x-8' : 'block min-w-0',
   );
-  // Os cartões da linha do tempo têm bastante espaço embaixo para a linha descer; na lista simples, só um respiro
+  // No computador, os cartões da linha do tempo têm bastante espaço embaixo para a linha descer; no celular não há linha lateral, só um respiro
   classeArtigo = computed(() => {
     const borda = this.atrasada() ? 'border-red-200' : 'border-gray-200';
-    return `${borda} ${this.linhaDoTempo() ? 'mb-12 sm:mb-20' : 'mb-6'}`;
+    return `${borda} ${this.linhaDoTempo() ? 'mb-4 sm:mb-20' : 'mb-4 sm:mb-6'}`;
   });
   tom = computed(() => tomDoNo(this.atividade()));
   classeNo = computed(() => COR_NO[this.tom()]);

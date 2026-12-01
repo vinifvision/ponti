@@ -20,8 +20,8 @@
   @if (dados(); as d) {
     <!-- Saudação -->
     <header class="surgir">
-      <h1 class="text-3xl font-semibold text-ponti-marinho">Olá, {{ d.nome }}</h1>
-      <p class="mt-2 text-gray-600">
+      <h1 class="text-3xl font-semibold text-ponti-marinho max-md:hidden">Olá, {{ d.nome }}</h1>
+      <p class="mt-2 text-gray-600 max-md:hidden">
         {{ mentor() ? 'Veja como andam suas mentorias e quem está esperando por você.' : 'Veja como anda a jornada da sua startup na Ponti.' }}
       </p>
     </header>
@@ -83,7 +83,7 @@
           [style.animation-delay.ms]="180 + i * 60"
         >
           <p class="text-sm text-gray-500">{{ c.rotulo }}</p>
-          <p class="mt-1 text-3xl font-semibold text-ponti-marinho">{{ c.valor }}</p>
+          <p class="mt-1 whitespace-nowrap text-[clamp(1.25rem,6vw,1.875rem)] font-semibold tabular-nums sm:text-3xl text-ponti-marinho">{{ c.valor }}</p>
           <p class="mt-1 text-xs text-gray-500">{{ c.detalhe }}</p>
         </div>
       }

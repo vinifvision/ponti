@@ -9,6 +9,7 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
+import { Location } from '@angular/common';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink } from '@angular/router';
 import { filter } from 'rxjs';
@@ -27,17 +28,17 @@ import {
 } from '../../shared/busca-opcoes';
 import { OpcaoFiltro, FiltroSelectComponent } from '../../shared/filtro-select/filtro-select.component';
 import { SessaoService } from '../../auth/sessao.service';
-import { IconeComponent, NomeIcone } from '../../shared/icone/icone.component';
+import { IconeComponent } from '../../shared/icone/icone.component';
 import { BuscaService } from '../busca.service';
+import { ItemNavegacao, ROTA_PERFIL, itemAtivo, itensDeNavegacao } from '../navegacao';
 import { SinoNotificacoesComponent } from './sino-notificacoes.component';
 
-interface ItemNavegacao {
-  rotulo: string;
-  rota: string;
-  icone: NomeIcone;
-  // Telas "filhas" que também deixam este item em destaque (ex.: perfil do mentor -> Encontrar Mentores)
-  relacionadas?: string[];
-}
+// Títulos longos de rota que ficam mais curtos na barra do celular
+const TITULOS_CURTOS: Record<string, string> = {
+  'Encontrar Mentores': 'Mentores',
+  'Encontrar Startups': 'Startups',
+  'Questionário de maturidade': 'Maturidade',
+};
 
 // Um filtro do painel que abre junto com a busca
 interface FiltroDaBusca {
@@ -60,6 +61,7 @@ interface FiltroDaBusca {
 export class TopbarComponent {
   private elemento = inject(ElementRef<HTMLElement>);
   private router = inject(Router);
+  private location = inject(Location);
   private sessao = inject(SessaoService);
   private perfilLogado = inject(PerfilLogadoService);
   private notificacoes = inject(NotificacaoService);
@@ -81,6 +83,8 @@ export class TopbarComponent {
   private carregandoOpcoes = false;
   // Tela aberta agora (sem parâmetros), para destacar o link correspondente
   private urlAtual = signal(this.caminhoDe(this.router.url));
+  // Título da tela, centralizado na barra do celular (vem do "title" da rota, sem o " | Ponti")
+  tituloTela = signal(this.tituloDaRota());
 
   constructor() {
     this.perfilLogado.carregar();
@@ -93,6 +97,7 @@ export class TopbarComponent {
       )
       .subscribe((e) => {
         this.urlAtual.set(this.caminhoDe((e as NavigationEnd).urlAfterRedirects));
+        this.tituloTela.set(this.tituloDaRota());
         this.menuAberto.set(false);
         this.notificacoes.atualizar();
       });
@@ -103,25 +108,8 @@ export class TopbarComponent {
   // O mentor busca startups; a startup busca mentores
   textoBusca = computed(() => (this.sessao.tipo() === 'MENTOR' ? 'Buscar startups...' : 'Buscar mentores...'));
 
-  // Startup procura mentores e acompanha as sessões; mentor define a agenda, confirma pedidos e procura startups.
-  readonly itens = computed<ItemNavegacao[]>(() =>
-    this.sessao.tipo() === 'MENTOR'
-      ? [
-          { rotulo: 'Início', rota: '/inicio', icone: 'grafico' },
-          { rotulo: 'Encontrar Startups', rota: '/encontrar-startups', icone: 'busca', relacionadas: ['/startups'] },
-          { rotulo: 'Acompanhamentos', rota: '/acompanhamentos', icone: 'lista-checagem' },
-          { rotulo: 'Mentorias', rota: '/mentorias', icone: 'agenda' },
-          { rotulo: 'Minha agenda', rota: '/agenda', icone: 'agenda-relogio' },
-          { rotulo: 'Meu perfil', rota: '/perfil', icone: 'usuario' },
-        ]
-      : [
-          { rotulo: 'Início', rota: '/inicio', icone: 'grafico' },
-          { rotulo: 'Encontrar Mentores', rota: '/encontrar-mentores', icone: 'busca', relacionadas: ['/mentores'] },
-          { rotulo: 'Acompanhamentos', rota: '/acompanhamentos', icone: 'lista-checagem' },
-          { rotulo: 'Mentorias', rota: '/mentorias', icone: 'agenda' },
-          { rotulo: 'Meu perfil', rota: '/perfil', icone: 'usuario' },
-        ],
-  );
+  // Mesma lista da barra inferior do celular (ver navegacao.ts)
+  readonly itens = computed<ItemNavegacao[]>(() => itensDeNavegacao(this.sessao.tipo()));
 
   // Filtros do painel: os mesmos das telas de busca de cada tipo de conta
   readonly filtros = computed<FiltroDaBusca[]>(() =>
@@ -148,8 +136,34 @@ export class TopbarComponent {
 
   // Link da tela aberta: fica roxo (e leva aria-current para leitores de tela)
   ativo(item: ItemNavegacao): boolean {
+    return itemAtivo(item, this.urlAtual());
+  }
+
+  // Telas "raiz" (as da barra inferior) mostram o logo; as demais mostram o botão voltar
+  readonly ehRaiz = computed(() => this.itens().some((i) => i.rota === this.urlAtual()));
+
+  voltar() {
+    // Sem histórico dentro do app (abriu direto nesta tela): volta ao início em vez de sair do site
+    const id = (window.history.state as { navigationId?: number } | null)?.navigationId ?? 0;
+    if (id > 1) this.location.back();
+    else this.router.navigateByUrl(this.inicio());
+  }
+
+  private tituloDaRota(): string {
+    let r = this.router.routerState.snapshot.root;
+    while (r.firstChild) r = r.firstChild;
+    const t = r.routeConfig?.title;
+    const base = typeof t === 'string' ? t.split(' | ')[0] : '';
+    return TITULOS_CURTOS[base] ?? base;
+  }
+
+  // No celular a barra de pesquisa só existe na tela de busca (no computador ela fica em todas as telas)
+  readonly naTelaDeBusca = computed(() => this.urlAtual() === rotaDeBuscaDe(this.sessao.tipo()));
+
+  // Meu perfil fica dentro do menu da conta (inclui /perfil/editar e /perfil/maturidade)
+  emPerfil(): boolean {
     const url = this.urlAtual();
-    return [item.rota, ...(item.relacionadas ?? [])].some((rota) => url === rota || url.startsWith(rota + '/'));
+    return url === ROTA_PERFIL || url.startsWith(ROTA_PERFIL + '/');
   }
 
   // Configurações fica dentro do menu da conta; quando a tela está aberta, o item aparece em destaque lá

@@ -5,6 +5,8 @@ import { mensagemDeErro } from '../../auth/mensagem-erro';
 import { ConviteService } from '../../convites/convite.service';
 import { BuscaService } from '../../layout/busca.service';
 import { Convite, Startup } from '../../models';
+import { FolhaInferiorComponent } from '../../shared/folha-inferior/folha-inferior.component';
+import { IconeComponent } from '../../shared/icone/icone.component';
 import { FiltroSelectComponent, OpcaoFiltro } from '../../shared/filtro-select/filtro-select.component';
 import { OPCOES_MATURIDADE, OPCOES_ORDENACAO_STARTUPS, opcoesDeSegmento, opcoesDeUf } from '../../shared/busca-opcoes';
 import { StartupCardComponent } from '../../startups/startup-card/startup-card.component';
@@ -23,7 +25,7 @@ const FAIXAS: Record<string, [number, number]> = {
 @Component({
   selector: 'app-encontrar-startups',
   standalone: true,
-  imports: [FiltroSelectComponent, StartupCardComponent, StartupDestaqueComponent],
+  imports: [FolhaInferiorComponent, IconeComponent, FiltroSelectComponent, StartupCardComponent, StartupDestaqueComponent],
   templateUrl: './encontrar-startups.component.html',
 })
 export class EncontrarStartupsComponent implements OnInit {
@@ -45,6 +47,14 @@ export class EncontrarStartupsComponent implements OnInit {
   segmento = this.busca.segmento;
   maturidade = this.busca.maturidade;
   uf = this.busca.uf;
+  // Bottom sheet de filtros (celular) e quantos filtros estão valendo
+  folhaAberta = signal(false);
+  filtrosAtivos = computed(() => [this.segmento(), this.uf(), this.maturidade()].filter((v) => v !== '').length);
+  limparFiltros() {
+    this.segmento.set('');
+    this.uf.set('');
+    this.maturidade.set('');
+  }
   ordenacao = this.busca.ordenacaoStartups;
 
   readonly opcoesMaturidade: OpcaoFiltro[] = OPCOES_MATURIDADE;

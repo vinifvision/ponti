@@ -1,41 +1,64 @@
 <!-- Fundo escurecido enquanto a busca está esticada; clicar nele fecha o painel -->
 <div
-  class="fixed inset-0 z-30 bg-black/40 transition-opacity duration-300"
+  class="fixed inset-0 z-30 bg-black/40 transition-opacity duration-300 max-md:hidden"
   [class]="buscaAberta() ? 'opacity-100' : 'pointer-events-none opacity-0'"
   (click)="fecharBusca()"
   aria-hidden="true"
 ></div>
 
-<header class="sticky top-0 z-40 border-b border-gray-200 bg-white">
-  <div class="relative flex flex-wrap items-center gap-x-3 gap-y-3 px-4 py-3 sm:px-6 md:flex-nowrap md:gap-x-4">
-    <a [routerLink]="inicio()" class="mr-1 shrink-0 sm:mr-3" aria-label="Ponti - página inicial">
-      <img src="logo.svg" alt="Ponti" class="hidden h-10 w-auto sm:block" />
-      <img src="logo-mini.svg" alt="Ponti" class="h-9 w-auto sm:hidden" />
-    </a>
+<!-- Fundo escurecido atrás do menu da conta no celular (no computador o menu fecha clicando fora, sem escurecer) -->
+@if (menuAberto()) {
+  <div class="fixed inset-0 z-30 bg-black/30 md:hidden" (click)="menuAberto.set(false)" aria-hidden="true"></div>
+}
 
-    <nav aria-label="Menu principal" class="flex items-center gap-0.5 lg:gap-2">
+<!-- Celular: topo enxuto (logo mini + sino + conta, e a busca na linha de baixo). Os links das telas ficam na barra inferior. -->
+<header class="sticky top-0 z-40 border-b border-gray-200 bg-white" style="padding-top: env(safe-area-inset-top, 0px)">
+  <div class="relative flex flex-wrap items-center gap-x-2 gap-y-2 px-4 py-2 sm:px-6 md:flex-nowrap md:gap-x-4 md:gap-y-3 md:py-3">
+    <!-- Celular: esquerda = logo (telas raiz) ou voltar; centro = título da tela; direita = sino + conta. Os dois lados têm a mesma largura para o título ficar centralizado. -->
+    <div class="flex w-[6.75rem] shrink-0 items-center md:w-auto">
+      @if (!ehRaiz()) {
+        <button
+          type="button"
+          (click)="voltar()"
+          aria-label="Voltar"
+          class="-ml-2 flex size-13 cursor-pointer items-center justify-center rounded-full text-ponti-marinho transition-colors hover:bg-ponti-lilas/20 active:bg-ponti-lilas/30 focus-visible:outline-2 focus-visible:outline-ponti-roxo md:hidden"
+        >
+          <app-icone nome="seta-esquerda" [tamanho]="24" />
+        </button>
+      }
+      <a [routerLink]="inicio()" class="mr-1 shrink-0 sm:mr-3" [class]="ehRaiz() ? '' : 'max-md:hidden'" aria-label="Ponti - página inicial">
+        <img src="logo.svg" alt="Ponti" class="hidden h-10 w-auto md:block" />
+        <img src="logo-mini.svg" alt="Ponti" class="h-9 w-auto md:hidden" />
+      </a>
+    </div>
+    <h1 class="min-w-0 flex-1 truncate text-center text-base font-semibold text-ponti-marinho md:hidden">{{ tituloTela() }}</h1>
+
+    <nav aria-label="Menu principal" class="hidden shrink-0 items-center gap-0.5 md:flex lg:gap-1 xl:gap-1.5">
       @for (item of itens(); track item.rota) {
         <a
           [routerLink]="item.rota"
           [attr.aria-current]="ativo(item) ? 'page' : null"
           [attr.title]="item.rotulo"
-          class="flex items-center rounded-lg px-2.5 py-2 text-base font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ponti-roxo"
+          class="flex shrink-0 items-center rounded-lg px-2.5 py-2 text-base font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ponti-roxo"
           [class]="ativo(item) ? 'text-ponti-roxo' : 'text-ponti-marinho hover:text-ponti-roxo'"
         >
           <app-icone [nome]="item.icone" [tamanho]="24" />
           <!-- O rótulo some (some a largura, não só a cor) quando a busca estica; abaixo de xl só os ícones aparecem (com 4 links a busca ficaria espremida) -->
           <span
-            class="overflow-hidden whitespace-nowrap transition-[max-width,opacity] duration-300 ease-out"
-            [class]="buscaAberta() ? 'max-w-0 opacity-0' : 'max-w-0 opacity-0 xl:max-w-60 xl:opacity-100'"
+            class="shrink-0 overflow-hidden whitespace-nowrap transition-[max-width,opacity] duration-300 ease-out"
+            [class]="buscaAberta() ? 'max-w-0 opacity-0' : 'max-w-0 opacity-0 xl:max-w-64 xl:opacity-100'"
           >
-            <span class="block pl-2">{{ item.rotulo }}</span>
+            <span class="block pl-2 pr-0.5">{{ item.rotulo }}</span>
           </span>
         </a>
       }
     </nav>
 
     <!-- Em telas pequenas a busca ocupa a segunda linha -->
-    <div class="order-last flex basis-full justify-end md:order-none md:min-w-0 md:flex-1 md:basis-auto">
+    <div
+      class="order-last basis-full justify-end md:order-none md:flex md:min-w-40 md:flex-1 md:basis-auto"
+      [class]="naTelaDeBusca() ? 'flex' : 'hidden'"
+    >
       <div
         #caixa
         role="search"
@@ -58,7 +81,7 @@
             (keydown.enter)="aplicarBusca()"
             aria-controls="painel-busca"
             [attr.aria-expanded]="buscaAberta()"
-            class="w-full appearance-none rounded-xl border border-gray-200 bg-gray-50 py-2.5 pl-4 pr-11 text-base text-gray-900 transition-colors placeholder:text-gray-400 focus:border-ponti-roxo focus:bg-white focus:outline-none focus:ring-2 focus:ring-ponti-roxo/30 [&::-webkit-search-cancel-button]:appearance-none"
+            class="w-full appearance-none rounded-xl border border-gray-200 bg-gray-50 py-2.5 pl-4 pr-11 text-[16px] text-gray-900 md:text-base transition-colors placeholder:text-gray-400 focus:border-ponti-roxo focus:bg-white focus:outline-none focus:ring-2 focus:ring-ponti-roxo/30 [&::-webkit-search-cancel-button]:appearance-none"
           />
           @if (busca.ativa()) {
             <button
@@ -82,7 +105,7 @@
         <!-- Filtros: aparecem logo abaixo da barra. Valem para a lista só depois do Enter -->
         <div
           id="painel-busca"
-          class="absolute inset-x-4 top-full mt-2 origin-top rounded-xl sm:inset-x-6 lg:inset-x-0 lg:top-[calc(100%+0.75rem)] lg:mt-0 border border-gray-200 bg-white p-4 shadow-xl transition-[opacity,transform,visibility] duration-200 ease-out"
+          class="absolute inset-x-4 top-full mt-2 max-md:hidden max-h-[calc(100dvh-9rem)] origin-top overflow-y-auto overscroll-contain rounded-xl sm:inset-x-6 lg:inset-x-0 lg:top-[calc(100%+0.75rem)] lg:mt-0 lg:max-h-none lg:overflow-visible border border-gray-200 bg-white p-4 shadow-xl transition-[opacity,transform,visibility] duration-200 ease-out"
           [class]="buscaAberta() ? 'visible translate-y-0 opacity-100' : 'invisible -translate-y-2 opacity-0'"
           (keydown.enter)="aplicarBusca()"
         >
@@ -90,6 +113,7 @@
             @for (f of filtros(); track f.rotulo; let i = $index) {
               <app-filtro-select
                 class="sm:w-full!"
+                [emLinha]="true"
                 [rotulo]="f.rotulo"
                 [placeholder]="f.placeholder"
                 [opcoes]="f.opcoes"
@@ -105,22 +129,24 @@
     </div>
 
     <!-- Sino: bolinha de aviso + popover de pré-visualização (hover ou clique) -->
+    <div class="flex w-[6.75rem] shrink-0 items-center justify-end gap-1 md:contents">
     <app-sino-notificacoes (abriu)="aoAbrirSino()" />
 
     <div class="relative shrink-0">
       <button
         type="button"
         (click)="alternarMenu()"
-        class="flex items-center gap-3 rounded-full py-1 pl-1 pr-2 transition-colors hover:bg-gray-100"
+        class="flex items-center gap-3 rounded-full py-1 pl-1 pr-1 transition-colors hover:bg-gray-100 md:pr-2"
         aria-haspopup="menu"
+        aria-label="Menu da conta"
         [attr.aria-expanded]="menuAberto()"
       >
         @if (usuario().foto && usuario().foto !== fotoQuebrada()) {
-          <img [src]="usuario().foto" (error)="fotoQuebrada.set(usuario().foto)" alt="" class="size-11 rounded-full border border-gray-200 object-cover" />
+          <img [src]="usuario().foto" (error)="fotoQuebrada.set(usuario().foto)" alt="" class="size-10 rounded-full border border-gray-200 object-cover md:size-11" />
         } @else {
-          <span class="size-11 rounded-full bg-gray-200" aria-hidden="true"></span>
+          <span class="size-10 rounded-full bg-gray-200 md:size-11" aria-hidden="true"></span>
         }
-        <span class="hidden flex-col items-start leading-tight sm:flex">
+        <span class="hidden flex-col items-start leading-tight md:flex">
           <span class="flex items-center gap-1 font-semibold">
             {{ usuario().nome }}
             <app-icone nome="seta-baixo" [tamanho]="18" class="transition-transform" [class.rotate-180]="menuAberto()" />
@@ -132,14 +158,37 @@
       @if (menuAberto()) {
         <div
           role="menu"
-          class="absolute right-0 top-full z-20 mt-2 w-48 rounded-lg border border-gray-200 bg-white py-2 shadow-lg"
+          class="absolute right-0 top-full z-20 mt-2 w-64 max-w-[calc(100vw-1.5rem)] overflow-hidden rounded-2xl border border-gray-200 bg-white py-2 shadow-xl md:w-48 md:rounded-lg md:shadow-lg"
         >
+          <!-- No celular o nome não aparece no botão: ele fica aqui, no topo do menu -->
+          <div class="mb-1 flex items-center gap-3 border-b border-gray-100 px-4 pb-3 pt-2 md:hidden">
+            @if (usuario().foto && usuario().foto !== fotoQuebrada()) {
+              <img [src]="usuario().foto" alt="" class="size-10 shrink-0 rounded-full border border-gray-200 object-cover" />
+            } @else {
+              <span class="size-10 shrink-0 rounded-full bg-gray-200" aria-hidden="true"></span>
+            }
+            <span class="flex min-w-0 flex-col leading-tight">
+              <span class="truncate font-semibold text-ponti-marinho">{{ usuario().nome }}</span>
+              <span class="text-sm text-gray-500">{{ usuario().papel }}</span>
+            </span>
+          </div>
+          <a
+            role="menuitem"
+            routerLink="/perfil"
+            (click)="menuAberto.set(false)"
+            [attr.aria-current]="emPerfil() ? 'page' : null"
+            class="flex min-h-13 items-center gap-3 px-4 py-3 text-base hover:bg-ponti-lilas/20 md:min-h-0 md:py-2 md:text-sm"
+            [class.text-ponti-roxo]="emPerfil()"
+          >
+            <app-icone nome="usuario" [tamanho]="18" />
+            Meu perfil
+          </a>
           <a
             role="menuitem"
             routerLink="/configuracoes"
             (click)="menuAberto.set(false)"
             [attr.aria-current]="emConfiguracoes() ? 'page' : null"
-            class="flex items-center gap-3 px-4 py-2 text-sm hover:bg-ponti-lilas/20"
+            class="flex min-h-13 items-center gap-3 px-4 py-3 text-base hover:bg-ponti-lilas/20 md:min-h-0 md:py-2 md:text-sm"
             [class.text-ponti-roxo]="emConfiguracoes()"
           >
             <app-icone nome="config" [tamanho]="18" />
@@ -149,13 +198,14 @@
             role="menuitem"
             type="button"
             (click)="sair()"
-            class="flex w-full items-center gap-3 px-4 py-2 text-left text-sm hover:bg-ponti-lilas/20"
+            class="flex min-h-13 w-full items-center gap-3 px-4 py-3 text-left text-base hover:bg-ponti-lilas/20 md:min-h-0 md:py-2 md:text-sm"
           >
             <app-icone nome="sair" [tamanho]="18" />
             Sair
           </button>
         </div>
       }
+    </div>
     </div>
   </div>
 </header>

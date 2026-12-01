@@ -1,5 +1,7 @@
+<!-- Altura fixa (celular e computador): todos os cards ficam do mesmo tamanho; textos longos terminam em "..." -->
+<!-- Celular: foto pequena ao lado do nome/nota, texto em largura total e botões lado a lado (grid). A partir de "lg" volta para 3 colunas. -->
 <article
-  class="flex flex-col gap-6 rounded-xl border bg-white p-6 transition-shadow hover:border-ponti-roxo hover:shadow-md hover:ring-2 hover:ring-ponti-roxo/20 lg:flex-row sm:p-8"
+  class="h-[32rem] grid-rows-[auto_minmax(0,1fr)_auto] sm:h-[31rem] lg:h-auto lg:grid-rows-none grid grid-cols-[5.5rem_minmax(0,1fr)] sm:grid-cols-[7rem_minmax(0,1fr)] gap-x-4 gap-y-3 rounded-2xl border bg-white p-4 transition-shadow hover:border-ponti-roxo hover:shadow-md hover:ring-2 hover:ring-ponti-roxo/20 sm:p-6 lg:flex lg:flex-row lg:gap-6 lg:rounded-xl lg:p-8"
   [class]="selecionado() ? 'border-ponti-roxo ring-2 ring-ponti-roxo/20' : 'border-gray-300'"
 >
   @if (mentor().fotoUrl && !fotoQuebrou()) {
@@ -7,97 +9,106 @@
       [src]="mentor().fotoUrl"
       (error)="fotoQuebrou.set(true)"
       [alt]="'Foto de ' + mentor().nome"
-      class="size-40 shrink-0 self-start rounded-md object-cover sm:size-44"
+      class="size-22 shrink-0 self-start rounded-xl object-cover sm:size-28 lg:size-44 lg:rounded-md"
     />
   } @else {
     <div
-      class="flex size-40 shrink-0 items-center justify-center self-start rounded-md bg-ponti-lilas/40 text-4xl font-semibold text-ponti-marinho sm:size-44"
+      class="flex size-22 shrink-0 items-center justify-center self-start rounded-xl bg-ponti-lilas/40 text-2xl font-semibold text-ponti-marinho sm:size-28 lg:size-44 lg:rounded-md lg:text-4xl"
       aria-hidden="true"
     >
       {{ iniciais() }}
     </div>
   }
 
-  <div class="flex min-w-0 flex-1 flex-col">
-    <h2 class="text-2xl font-bold">
-      <button
-        type="button"
-        (click)="selecionar.emit(mentor())"
-        class="text-left hover:text-ponti-roxo focus:outline-none focus-visible:underline"
-        [attr.aria-pressed]="selecionado()"
-      >
-        {{ mentor().nome }}
-      </button>
-    </h2>
-    @if (mentor().notaMedia; as nota) {
-          <p class="mt-1 flex flex-wrap items-center gap-2 text-gray-700">
-            <app-estrelas [nota]="nota" />
-            <span class="font-semibold">{{ nota.toLocaleString('pt-BR', { minimumFractionDigits: 1 }) }}</span>
-            <span class="text-gray-500">({{ mentor().totalAvaliacoes }} {{ mentor().totalAvaliacoes === 1 ? 'avaliação' : 'avaliações' }}) · {{ mentor().totalMentorias }} {{ mentor().totalMentorias === 1 ? 'mentoria' : 'mentorias' }}</span>
-          </p>
-        } @else {
-          <p class="mt-1 text-sm font-medium text-ponti-roxo">Novo na Ponti</p>
-        }
+  <!-- "contents" no celular: o título/nota ficam ao lado da foto e o resto ocupa a largura toda -->
+  <div class="contents lg:flex lg:min-w-0 lg:flex-1 lg:flex-col">
+    <div class="min-w-0 self-center lg:self-auto">
+      <h2 class="line-clamp-2 break-words text-lg font-bold leading-snug lg:line-clamp-none lg:text-2xl">
+        <button
+          type="button"
+          (click)="selecionar.emit(mentor())"
+          class="max-w-full break-words text-left hover:text-ponti-roxo focus:outline-none focus-visible:underline"
+          [attr.aria-pressed]="selecionado()"
+        >
+          {{ mentor().nome }}
+        </button>
+      </h2>
+      @if (mentor().notaMedia; as nota) {
+        <p class="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-sm text-gray-700 lg:text-base">
+          <app-estrelas [nota]="nota" />
+          <span class="font-semibold">{{ nota.toLocaleString('pt-BR', { minimumFractionDigits: 1 }) }}</span>
+          <span class="min-w-0 text-gray-500">({{ mentor().totalAvaliacoes }} {{ mentor().totalAvaliacoes === 1 ? 'avaliação' : 'avaliações' }}) · {{ mentor().totalMentorias }} {{ mentor().totalMentorias === 1 ? 'mentoria' : 'mentorias' }}</span>
+        </p>
+      } @else {
+        <p class="mt-1 text-sm font-medium text-ponti-roxo">Novo na Ponti</p>
+      }
+    </div>
 
-    @if (mentor().areasAtuacao) {
-      <p class="mt-2 flex items-center gap-2 text-gray-600">
-        <app-icone nome="maleta" [tamanho]="20" />
-        <span class="sr-only">Áreas de atuação:</span>
-        {{ mentor().areasAtuacao }}
-      </p>
-    }
-    @if (mentor().ecossistemas) {
-      <p class="mt-1 flex items-center gap-2 text-gray-600">
-        <app-icone nome="alvo" [tamanho]="20" />
-        <span class="sr-only">Setores:</span>
-        {{ mentor().ecossistemas }}
-      </p>
-    }
-    @if (mentor().cargoAtual || local()) {
-      <p class="mt-1 text-sm text-gray-600">
-        {{ mentor().cargoAtual }}{{ mentor().cargoAtual && local() ? ', ' : '' }}{{ local() }}
-      </p>
-    }
+    <div class="col-span-2 min-h-0 min-w-0 overflow-hidden lg:col-span-1 lg:flex lg:flex-col lg:overflow-visible">
+      @if (mentor().areasAtuacao) {
+        <p class="flex items-start gap-2 text-sm text-gray-600 lg:mt-2 lg:text-base">
+          <app-icone nome="maleta" [tamanho]="20" class="mt-0.5 shrink-0" />
+          <span class="sr-only">Áreas de atuação:</span>
+          <span class="line-clamp-1 min-w-0 break-words lg:line-clamp-none">{{ mentor().areasAtuacao }}</span>
+        </p>
+      }
+      @if (mentor().ecossistemas) {
+        <p class="mt-1 flex items-start gap-2 text-sm text-gray-600 lg:text-base">
+          <app-icone nome="alvo" [tamanho]="20" class="mt-0.5 shrink-0" />
+          <span class="sr-only">Setores:</span>
+          <span class="line-clamp-1 min-w-0 break-words lg:line-clamp-none">{{ mentor().ecossistemas }}</span>
+        </p>
+      }
+      @if (mentor().cargoAtual || local()) {
+        <p class="mt-1 line-clamp-1 break-words text-sm text-gray-600 lg:line-clamp-none">
+          {{ mentor().cargoAtual }}{{ mentor().cargoAtual && local() ? ', ' : '' }}{{ local() }}
+        </p>
+      }
 
-    <app-temas-chips class="mt-3 block" [codigos]="mentor().temas" rotulo="Temas em que ajuda" />
+      <!-- Uma fileira de temas só; o que não cabe fica escondido -->
+      <app-temas-chips class="mt-3 block max-h-8 overflow-hidden lg:max-h-none lg:overflow-visible" [codigos]="mentor().temas" rotulo="Temas em que ajuda" />
 
-    <p class="mt-4 text-pretty text-left text-base leading-relaxed text-gray-800 xl:text-justify xl:text-lg">
-      {{ mentor().bio || 'Este mentor ainda não adicionou uma descrição.' }}
-    </p>
+      <p class="mt-3 line-clamp-3 text-pretty break-words text-left text-sm leading-relaxed text-gray-800 lg:mt-4 lg:line-clamp-none lg:text-base xl:text-justify xl:text-lg">
+        {{ mentor().bio || 'Este mentor ainda não adicionou uma descrição.' }}
+      </p>
+    </div>
   </div>
 
-  <aside class="flex w-full shrink-0 flex-col gap-4 lg:w-52" aria-label="Valor e ações">
-    <div>
-      <p class="text-4xl font-bold text-ponti-roxo">{{ valor() }}</p>
-      @if (duracao()) {
-        <p class="text-lg text-gray-600">{{ duracao() }} de sessão</p>
-      }
+  <aside class="col-span-2 flex min-w-0 flex-col gap-3 lg:w-52 lg:shrink-0 lg:gap-4" aria-label="Valor e ações">
+    <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 border-t border-gray-100 pt-3 lg:block lg:border-0 lg:pt-0">
+      <div>
+        <p class="whitespace-nowrap text-2xl font-bold leading-tight tabular-nums text-ponti-roxo lg:text-4xl">{{ valor() }}</p>
+        @if (duracao()) {
+          <p class="text-sm text-gray-600 lg:text-lg">{{ duracao() }} de sessão</p>
+        }
+      </div>
+      <app-compatibilidade class="lg:hidden" [pontos]="mentor().compatibilidade" [motivos]="mentor().motivos" [compacto]="true" />
       @if (mentor().cabeNoOrcamento === true) {
-        <p class="selo-orcamento mt-2 inline-flex items-center gap-1.5 rounded-full bg-green-50 px-3 py-1 text-sm font-medium text-green-800">
+        <p class="selo-orcamento inline-flex items-center gap-1.5 rounded-full bg-green-50 px-3 py-1 text-sm font-medium text-green-800 lg:mt-2">
           <span class="size-2 rounded-full bg-green-600" aria-hidden="true"></span>
           Cabe no seu orçamento
         </p>
       } @else if (mentor().cabeNoOrcamento === false) {
-        <p class="selo-orcamento mt-2 inline-flex items-center gap-1.5 rounded-full bg-gray-100 px-3 py-1 text-sm font-medium text-gray-600">
+        <p class="selo-orcamento inline-flex items-center gap-1.5 rounded-full bg-gray-100 px-3 py-1 text-sm font-medium text-gray-600 lg:mt-2">
           <span class="size-2 rounded-full bg-gray-400" aria-hidden="true"></span>
           Acima do seu orçamento
         </p>
       }
     </div>
 
-    <app-compatibilidade [pontos]="mentor().compatibilidade" [motivos]="mentor().motivos" [compacto]="true" />
+    <app-compatibilidade class="hidden lg:block" [pontos]="mentor().compatibilidade" [motivos]="mentor().motivos" [compacto]="true" />
 
-    <div class="flex flex-col gap-2">
+    <div class="grid grid-cols-2 gap-2 lg:flex lg:flex-col">
       <a
         [routerLink]="['/mentores', mentor().id, 'perfil']"
         [state]="{ compatibilidade: mentor().compatibilidade, motivos: mentor().motivos }"
-        class="rounded-lg border border-ponti-lilas px-6 py-3 text-center text-lg font-medium text-gray-900 transition-colors hover:bg-ponti-lilas/20"
+        class="flex min-h-13 items-center justify-center rounded-xl border border-ponti-lilas px-4 py-2 text-center text-base font-medium text-gray-900 transition-colors hover:bg-ponti-lilas/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ponti-roxo lg:rounded-lg lg:px-6 lg:py-3 lg:text-lg"
       >
         Ver perfil
       </a>
       <a
         [routerLink]="['/mentores', mentor().id, 'agendar']"
-        class="rounded-lg bg-ponti-roxo px-6 py-3 text-center text-lg font-medium text-white transition-colors hover:bg-ponti-roxo/90"
+        class="flex min-h-13 items-center justify-center rounded-xl bg-ponti-roxo px-4 py-2 text-center text-base font-medium text-white transition-colors hover:bg-ponti-roxo/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ponti-marinho lg:rounded-lg lg:px-6 lg:py-3 lg:text-lg"
       >
         Agendar
       </a>

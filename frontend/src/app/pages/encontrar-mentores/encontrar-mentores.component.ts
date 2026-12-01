@@ -9,6 +9,8 @@ import { MentorService } from '../../mentores/mentor.service';
 import { atendeFaixaExperiencia } from '../../shared/experiencia.utils';
 import { atendeFaixaPreco } from '../../shared/preco.utils';
 import { Mentor } from '../../models';
+import { FolhaInferiorComponent } from '../../shared/folha-inferior/folha-inferior.component';
+import { IconeComponent } from '../../shared/icone/icone.component';
 import { FiltroSelectComponent, OpcaoFiltro } from '../../shared/filtro-select/filtro-select.component';
 import {
   OPCOES_EXPERIENCIA,
@@ -22,7 +24,7 @@ import { separarLista } from '../../shared/texto.utils';
 @Component({
   selector: 'app-encontrar-mentores',
   standalone: true,
-  imports: [FiltroSelectComponent, MentorCardComponent, MentorDestaqueComponent, RouterLink],
+  imports: [FolhaInferiorComponent, IconeComponent, FiltroSelectComponent, MentorCardComponent, MentorDestaqueComponent, RouterLink],
   templateUrl: './encontrar-mentores.component.html',
 })
 export class EncontrarMentoresComponent implements OnInit {
@@ -46,6 +48,18 @@ export class EncontrarMentoresComponent implements OnInit {
   // Filtro "Só os que cabem no meu orçamento" (aparece só se a startup informou o orçamento)
   soNoOrcamento = signal(false);
   temOrcamento = computed(() => this.mentores().some((m) => m.cabeNoOrcamento != null));
+  // Bottom sheet de filtros (celular) e quantos filtros estão valendo
+  folhaAberta = signal(false);
+  filtrosAtivos = computed(
+    () => [this.area(), this.experiencia(), this.uf(), this.faixaPreco()].filter((v) => v !== '').length + (this.soNoOrcamento() ? 1 : 0),
+  );
+  limparFiltros() {
+    this.area.set('');
+    this.experiencia.set('');
+    this.uf.set('');
+    this.faixaPreco.set('');
+    this.soNoOrcamento.set(false);
+  }
   selecionadoId = signal<number | undefined>(undefined);
   focoId = signal<number | undefined>(undefined);
 
