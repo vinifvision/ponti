@@ -123,7 +123,7 @@ export class SinoNotificacoesComponent {
   abriu = output<void>();
 
   aberto = signal(false);
-  private agora = signal(Date.now());
+  protected agora = signal(Date.now());
   // Aberto por clique: não fecha quando o mouse sai
   private fixado = false;
   private abertoEm = 0;
