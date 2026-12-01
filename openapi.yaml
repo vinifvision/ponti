@@ -17,7 +17,7 @@ info:
     `PONTI_ADMIN_EMAIL` e `PONTI_ADMIN_SENHA` (não existe senha no código). Só ela usa as rotas
     `/admin`; startups e mentores recebem 403 nelas, e o admin recebe 403 nas outras.
     Contas bloqueadas pelo admin não entram (403 no login) e o token que tinham deixa de valer (401).
-  version: 1.6.0
+  version: 1.7.0
 servers:
   - url: http://localhost:8080
     description: Servidor local
@@ -932,6 +932,24 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/MeusDados"
+  /conta/painel:
+    get:
+      tags: [Conta]
+      summary: Números da tela Início de quem está logado (startup ou mentor)
+      description: >-
+        Não recebe id: os números são sempre de quem está logado (o id vem do token), então ninguém vê os de outra pessoa.
+        Match = convite aceito ou pedido confirmado. Mentoria realizada = pedido confirmado cujo horário já terminou.
+        O admin recebe 403 (ele usa o /admin/dashboard).
+      security:
+        - bearerAuth: []
+      responses:
+        "401": { $ref: "#/components/responses/SemLogin" }
+        "403": { $ref: "#/components/responses/SemPermissao" }
+        "200":
+          description: Números do perfil
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/PainelPerfil" }
   /conta/aceite-termos:
     post:
       tags: [Conta]
@@ -2285,6 +2303,38 @@ components:
         alvoDescricao: { type: string, nullable: true, example: "VetNorte (vetnorte@exemplo.com)" }
         motivo: { type: string, nullable: true }
         criadoEm: { type: string, format: date-time }
+    PainelPerfil:
+      type: object
+      description: >-
+        "Outro lado" é o mentor, para a startup, e a startup, para o mentor. notaMedia vem nula para a startup e para
+        o mentor sem avaliações. mentoriasPorMes traz sempre 6 meses, do mais antigo ao atual.
+      properties:
+        perfil: { type: string, enum: [STARTUP, MENTOR] }
+        nome: { type: string, example: "AgroLink" }
+        interessesEnviados: { type: integer, description: "Convites e pedidos de mentoria que você mandou", example: 4 }
+        interessesRecebidos: { type: integer, description: "Convites e pedidos que você recebeu", example: 1 }
+        esperandoSuaResposta: { type: integer, example: 1 }
+        esperandoOutroLado: { type: integer, example: 1 }
+        matches: { type: integer, example: 2 }
+        conexoes: { type: integer, description: "Com quantas pessoas diferentes houve match", example: 1 }
+        mentoriasRealizadas: { type: integer, example: 1 }
+        proximaMentoria:
+          type: object
+          nullable: true
+          properties:
+            agendamentoId: { type: integer, format: int64 }
+            inicio: { type: string, format: date-time, example: "2026-12-04T14:00:00" }
+            comQuem: { type: string, example: "Juliana Farias" }
+        acompanhamentosAtivos: { type: integer, example: 1 }
+        notaMedia: { type: number, nullable: true, example: 4.5 }
+        avaliacoes: { type: integer, example: 2 }
+        mentoriasPorMes:
+          type: array
+          items:
+            type: object
+            properties:
+              mes: { type: string, example: "2026-12" }
+              quantidade: { type: integer, example: 1 }
     MeusDados:
       type: object
       properties:
