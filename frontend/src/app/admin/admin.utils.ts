@@ -15,6 +15,7 @@ export const ACOES_AUDITORIA: Record<AcaoAuditoria, EstiloAcao> = {
   ACEITAR_TERMOS: { rotulo: 'Aceitou os termos', ponto: 'bg-ponti-roxo', etiqueta: 'bg-ponti-lilas/20 text-ponti-marinho' },
   BAIXAR_DADOS: { rotulo: 'Baixou os dados', ponto: 'bg-sky-500', etiqueta: 'bg-sky-50 text-sky-700' },
   EXCLUIR_CONTA: { rotulo: 'Excluiu a conta', ponto: 'bg-gray-400', etiqueta: 'bg-gray-100 text-gray-700' },
+  LOGIN_FALHOU: { rotulo: 'Errou a senha', ponto: 'bg-amber-500', etiqueta: 'bg-amber-50 text-amber-700' },
 };
 
 // Ação desconhecida (ex.: backend mais novo que o site) aparece com o nome técnico, sem quebrar a tela

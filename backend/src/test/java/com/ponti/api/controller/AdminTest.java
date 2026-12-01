@@ -248,6 +248,28 @@ class AdminTest {
         }
 
         @Test
+        void perfilDeMentorBloqueadoNaoAbrePeloEndereco() throws Exception {
+            String rota = "/mentores/" + juliana.getMentorId();
+            como(tokenPetcare, get(rota)).andExpect(status().isOk());
+
+            bloquear(juliana.getId(), "Teste").andExpect(status().isOk());
+
+            como(tokenPetcare, get(rota)).andExpect(status().isNotFound());
+        }
+
+        @Test
+        void perfilDeStartupBloqueadaNaoAbrePeloEndereco() throws Exception {
+            Usuario petcare = usuarioRepository.findByEmail("petcare@exemplo.com").orElseThrow();
+            String tokenJuliana = token("juliana@exemplo.com", DadosIniciais.SENHA_EXEMPLO);
+            String rota = "/startups/" + petcare.getStartupId();
+            como(tokenJuliana, get(rota)).andExpect(status().isOk());
+
+            bloquear(petcare.getId(), "Teste").andExpect(status().isOk());
+
+            como(tokenJuliana, get(rota)).andExpect(status().isNotFound());
+        }
+
+        @Test
         void motivoEObrigatorio() throws Exception {
             bloquear(juliana.getId(), "  ").andExpect(status().isBadRequest());
             assertThat(usuarioRepository.findById(juliana.getId()).orElseThrow().estaBloqueado()).isFalse();

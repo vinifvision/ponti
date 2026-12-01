@@ -2,7 +2,7 @@
 
 Documento de Governança e Proteção de Dados da Ponti, plataforma que conecta startups em fase de ideação e validação a mentores. Projeto Integrador do curso de Análise e Desenvolvimento de Sistemas da Faculdade Senac Pernambuco.
 
-- **Versão do documento:** 1.0 (28/11/2026)
+- **Versão do documento:** 1.1 (01/12/2026)
 - **Versão atual dos Termos de Uso e da Política de Privacidade:** 1.0
 - **Contato para assuntos de dados pessoais:** ponti.mentorias@gmail.com
 - **Textos para o usuário:** páginas `/termos` e `/privacidade` do site (https://ponti-seven.vercel.app/termos e https://ponti-seven.vercel.app/privacidade)
@@ -83,6 +83,7 @@ A tabela `RegistroAuditoria` é só de inclusão: a API nunca edita nem apaga um
 | `ACEITAR_TERMOS` | Aceite no cadastro ou aceite pendente no login (com a versão aceita) |
 | `BAIXAR_DADOS` | A pessoa baixa os próprios dados |
 | `EXCLUIR_CONTA` | A pessoa exclui a conta (gravado na mesma transação da exclusão, com e-mail mascarado) |
+| `LOGIN_FALHOU` | Senha errada no login de uma conta que existe (com o número da tentativa; a senha digitada nunca é gravada). E-mail que não existe não gera linha |
 
 O admin consulta tudo na tela **Registro** do painel. No PostgreSQL de produção, a classe `RegraAuditoriaPostgres` remove ao subir a API a regra CHECK antiga da coluna `acao`, que só aceitava as ações de bloqueio; os valores válidos continuam garantidos pelo enum `AcaoAuditoria`.
 
@@ -92,11 +93,12 @@ O admin consulta tudo na tela **Registro** do painel. No PostgreSQL de produçã
 - Senhas com hash BCrypt; a senha nunca é guardada nem devolvida.
 - Login com token JWT assinado, que expira em 8 horas. O filtro confere o banco a cada requisição: se a conta foi bloqueada ou excluída, o token para de valer na hora.
 - Autorização por dono: toda rota que muda dados confere se quem está logado é dono do perfil (`Acesso.exigirStartup`, `exigirMentor`, `exigirParticipante`); `/admin/**` só para o perfil ADMIN.
-- Todas as rotas exigem login, menos login, cadastro, lista de temas e documentação.
+- Todas as rotas exigem login, menos: login, cadastro, `/auth/me` (confere o token sozinha), lista de temas, documentação, fotos de perfil (`/fotos/**`, que já aparecem no perfil público) e download de anexos no PC (`/arquivos-locais`, só em desenvolvimento e protegido pela assinatura do link).
+- Limite de tentativas de login: 5 senhas erradas na mesma conta em 15 minutos pausam o login dessa conta (resposta 429), mesmo com a senha certa, até a tentativa mais antiga sair da janela. A contagem usa o registro de auditoria, então continua valendo se o servidor reiniciar. Durante a pausa a senha nem é conferida e nenhuma linha nova é gravada.
 - HTTPS em todas as pontas (Vercel, Render e Supabase) e CORS liberado só para o endereço do site.
 - Arquivos anexados em bucket privado do Supabase Storage, abertos só por links assinados que vencem em 1 hora; limite de 10 MB por arquivo.
 - Pagamento simulado: o número completo e o CVV do cartão nunca são gravados; o `toString` dos dados do cartão é mascarado para não ir para logs.
-- Logs sem dados pessoais (só contagens, códigos de transação e erros técnicos).
+- Logs sem dados pessoais (só contagens, códigos de transação e erros técnicos). Quando o banco recusa um dado repetido, o log guarda só o nome da regra quebrada, nunca o valor (como um e-mail).
 - Console do banco H2 desligado em produção.
 
 **Organizacionais**
@@ -130,12 +132,18 @@ Antes de implementar esta parte, foi feita uma revisão do backend e do frontend
 
 Também corrigidos: e-mail completo guardado depois da exclusão (agora mascarado) e falta de canal para contas bloqueadas (o e-mail de contato aparece na mensagem de bloqueio).
 
+Na revisão final de governança (01/12/2026), também foram corrigidos:
+
+4. Não havia limite de tentativas de login nem registro de senhas erradas: **corrigido** (limite de 5 tentativas em 15 minutos e ação `LOGIN_FALHOU`, seções 7 e 8).
+5. O log de erro de banco podia mostrar o valor repetido (ex.: um e-mail): **corrigido** (seção 8).
+6. Perfis bloqueados ainda abriam pelo endereço direto (`/startups/{id}` e `/mentores/{id}`): **corrigido** (agora respondem 404, como nas listas).
+
 **Limitações conhecidas (melhorias futuras):**
 - O site de uma startup aparece para qualquer usuário logado nas listas de startups (é dado da empresa, não da pessoa, mas pode ficar só depois do aceite do convite).
-- Perfis bloqueados ainda abrem pelo endereço direto (`/startups/{id}` e `/mentores/{id}`); as listas e recomendações já os escondem.
 - O token de login fica no `localStorage` do navegador (padrão em aplicações de página única; o risco depende de uma falha de XSS, e o Angular já escapa o HTML exibido).
 - Não há exclusão automática de contas inativas.
 - A documentação da API (Swagger) é pública em produção (não contém dados, só a descrição das rotas).
+- O limite de tentativas é por conta: alguém que erre a senha de propósito pode pausar o login de outra pessoa por 15 minutos. Foi a troca escolhida para proteger a senha; a pessoa volta a entrar sozinha depois da pausa.
 
 ## 12. Evidências de testes
 
@@ -146,6 +154,8 @@ Testes automatizados que comprovam as regras deste documento (28/11/2026):
 | Backend, `LgpdTest` (aceite no cadastro, exclusão auditada, máscara do e-mail, baixar meus dados, aceite pendente) | 26 testes | Todos passaram |
 | Backend completo (`mvn verify`) | 350 testes | 0 falhas |
 | Frontend completo (`npm test`), incluindo `ContaService`, nome do arquivo de download e nomes das ações do registro | 187 specs | 0 falhas |
+| Backend, `LimiteLoginTest` (senha errada no registro, pausa depois de 5 erros, pausa sem novas linhas, 4 erros ainda deixam entrar, tentativas antigas não contam, limite por conta, e-mail inexistente sem registro) (01/12/2026) | 7 testes | A CONFIRMAR |
+| Backend, `LogSemDadosPessoaisTest` (log de erro de banco sem o dado da pessoa) e `AdminTest` (perfil bloqueado não abre pelo endereço) (01/12/2026) | 4 testes | A CONFIRMAR |
 
 Exemplos do que os testes conferem: cadastro sem aceite ou com versão antiga é recusado e não grava nada; a exclusão grava `EXCLUIR_CONTA` com e-mail mascarado e outra pessoa não consegue excluir a conta (403); o arquivo de dados traz só as mentorias da própria pessoa, não traz o hash da senha nem o e-mail do admin; admin e pessoas sem login não baixam dados (403 e 401).
 

@@ -28,7 +28,9 @@ export type AcaoAuditoria =
   // LGPD: ações da própria pessoa
   | 'ACEITAR_TERMOS'
   | 'BAIXAR_DADOS'
-  | 'EXCLUIR_CONTA';
+  | 'EXCLUIR_CONTA'
+  // Segurança: senha errada no login
+  | 'LOGIN_FALHOU';
 
 export interface RegistroAuditoria {
   id: number;

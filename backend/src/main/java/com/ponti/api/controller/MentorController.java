@@ -118,7 +118,7 @@ public class MentorController {
     // READ (um)
     @GetMapping("/{id}")
     public MentorResposta buscar(@PathVariable Long id) {
-        return mentorService.buscar(id);
+        return mentorService.buscarPerfil(id);
     }
 
     // Mentores são criados pelo cadastro (POST /auth/cadastro/mentor), que cria também o login.
