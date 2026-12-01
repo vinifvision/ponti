@@ -1,6 +1,6 @@
 <div class="flex flex-wrap items-center justify-between gap-4">
   <div>
-    <h2 class="text-2xl font-medium">Atividades</h2>
+    <h2 class="text-xl font-medium sm:text-2xl">Atividades</h2>
     @if (atividades().length) {
       <p class="mt-1 text-gray-500">{{ aprovadas() }} de {{ atividades().length }} aprovadas</p>
     }
@@ -9,7 +9,7 @@
     <button
       type="button"
       (click)="novaAtividade()"
-      class="cursor-pointer rounded-lg bg-ponti-roxo px-8 py-2.5 font-medium text-white transition-colors hover:bg-ponti-roxo/90"
+      class="cursor-pointer rounded-lg bg-ponti-roxo px-8 py-2.5 font-medium text-white transition-colors hover:bg-ponti-roxo/90 max-sm:min-h-13 max-sm:w-full"
     >
       Nova atividade
     </button>
@@ -36,7 +36,7 @@
   <p class="mt-8 rounded-xl border border-dashed border-gray-300 p-8 text-center text-lg text-gray-600">{{ textoVazioDoFiltro() }}</p>
 } @else if (linhaDoTempo()) {
   <!-- Aba "Todas atividades": linha do tempo -->
-  <ol class="mt-8 flex flex-col" role="list">
+  <ol class="mt-6 flex flex-col sm:mt-8" role="list">
     @for (a of visiveis(); track a.id; let i = $index) {
       <app-passo-atividade
         [atividade]="a"
@@ -53,13 +53,14 @@
   </ol>
 
   <!-- Fim da linha do tempo -->
-  <div class="grid grid-cols-[3rem_minmax(0,1fr)] items-center gap-x-5 sm:gap-x-8">
+  <div class="hidden grid-cols-[3rem_minmax(0,1fr)] items-center gap-x-8 sm:grid">
     <div class="flex justify-center" aria-hidden="true"><span class="size-4 rounded-full bg-gray-200"></span></div>
     <p class="text-sm text-gray-500">Fim das atividades</p>
   </div>
+  <p class="pt-2 text-center text-sm text-gray-500 sm:hidden">Fim das atividades</p>
 } @else {
   <!-- Pendentes, Atrasadas e Devolvidas: só os cartões, sem linha do tempo -->
-  <ul class="mt-8 flex flex-col" role="list">
+  <ul class="mt-6 flex flex-col sm:mt-8" role="list">
     @for (a of visiveis(); track a.id; let i = $index) {
       <app-passo-atividade
         [atividade]="a"

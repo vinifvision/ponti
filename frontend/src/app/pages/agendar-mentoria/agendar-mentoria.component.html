@@ -1,4 +1,4 @@
-<section class="mx-auto max-w-6xl pb-12 pt-6">
+<section class="mx-auto max-w-6xl pb-6 pt-4 sm:pb-12 sm:pt-6">
   <button
     type="button"
     (click)="etapa() === 2 ? voltarParaCalendario() : voltar()"
@@ -95,13 +95,13 @@
                   type="button"
                   (click)="mudarMes(-1)"
                   [disabled]="!podeVoltarMes()"
-                  class="cursor-pointer rounded p-1 text-gray-800 disabled:cursor-default disabled:opacity-30"
+                  class="flex size-11 cursor-pointer items-center justify-center rounded-full text-gray-800 hover:bg-gray-100 disabled:cursor-default disabled:opacity-30"
                   aria-label="Mês anterior"
                 >
                   &#9664;
                 </button>
-                <span class="min-w-40 text-center text-lg font-medium">{{ tituloMes() }}</span>
-                <button type="button" (click)="mudarMes(1)" class="cursor-pointer rounded p-1 text-gray-800" aria-label="Próximo mês">
+                <span class="min-w-0 flex-1 text-center text-lg font-medium">{{ tituloMes() }}</span>
+                <button type="button" (click)="mudarMes(1)" class="flex size-11 cursor-pointer items-center justify-center rounded-full text-gray-800 hover:bg-gray-100" aria-label="Próximo mês">
                   &#9654;
                 </button>
               </div>
@@ -166,14 +166,15 @@
             </div>
 
             <!-- Resumo da escolha -->
-            <aside class="rounded-xl border border-ponti-lilas bg-ponti-lilas/10 p-5 shadow-sm lg:sticky lg:top-6" aria-label="Resumo da escolha">
-              <h2 class="text-lg font-semibold text-ponti-marinho">Sua mentoria</h2>
+            <!-- Celular: o resumo e o botão "Seguinte" ficam presos embaixo (sem a navbar), sempre ao alcance do polegar -->
+            <aside class="rounded-xl border border-ponti-lilas bg-ponti-lilas/10 p-5 shadow-sm lg:sticky lg:top-6 max-lg:sticky max-lg:bottom-0 max-lg:z-10 max-lg:-mx-4 max-lg:rounded-b-none max-lg:rounded-t-2xl max-lg:border-x-0 max-lg:border-b-0 max-lg:bg-white max-lg:px-4 max-lg:pb-[calc(1rem+env(safe-area-inset-bottom,0px))] max-lg:pt-3 max-lg:shadow-[0_-10px_28px_-12px_rgba(31,26,163,0.35)] sm:max-lg:-mx-8 sm:max-lg:px-8" aria-label="Resumo da escolha">
+              <h2 class="text-lg font-semibold text-ponti-marinho max-lg:sr-only">Sua mentoria</h2>
               @if (horarioSelecionado()) {
-                <p class="mt-3 text-xl font-medium">{{ textoSelecionado() }}</p>
+                <p class="mt-3 text-xl font-medium max-lg:mt-0 max-lg:text-base">{{ textoSelecionado() }}</p>
               } @else {
-                <p class="mt-3 text-gray-600">Nenhum horário escolhido ainda.</p>
+                <p class="mt-3 text-gray-600 max-lg:mt-0 max-lg:text-sm">Escolha um dia e um horário para continuar.</p>
               }
-              <p class="mt-3 text-sm text-gray-700">
+              <p class="mt-3 text-sm text-gray-700 max-lg:hidden">
                 Sessão de {{ duracao() }} pelo Google Meet. Depois do pagamento, o mentor confirma o horário e envia o link da reunião.
               </p>
               @if (erro()) {
@@ -183,7 +184,7 @@
                 type="button"
                 (click)="irParaPagamento()"
                 [disabled]="!horarioSelecionado()"
-                class="mt-5 flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg bg-ponti-roxo px-6 py-3 text-lg font-medium text-white transition hover:bg-ponti-roxo/90 disabled:cursor-default disabled:opacity-50"
+                class="mt-5 flex min-h-13 w-full cursor-pointer items-center justify-center gap-2 rounded-lg bg-ponti-roxo px-6 py-3 text-lg font-medium text-white transition hover:bg-ponti-roxo/90 disabled:cursor-default disabled:opacity-50 max-lg:mt-3"
               >
                 Seguinte <span aria-hidden="true">&rarr;</span>
               </button>
@@ -350,7 +351,7 @@
                 type="button"
                 (click)="agendar()"
                 [disabled]="enviando() || (!gratuita() && metodoPagamento() === 'CARTAO' && !cartaoCompleto())"
-                class="mt-5 flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg bg-ponti-roxo py-4 text-lg font-medium text-white transition hover:bg-ponti-roxo/90 disabled:cursor-default disabled:opacity-50"
+                class="mt-5 flex min-h-13 w-full cursor-pointer items-center justify-center gap-2 rounded-lg bg-ponti-roxo py-4 text-lg font-medium text-white transition hover:bg-ponti-roxo/90 disabled:cursor-default disabled:opacity-50"
               >
                 @if (enviando()) {
                   <span class="size-5 animate-spin rounded-full border-2 border-white/40 border-t-white" aria-hidden="true"></span>

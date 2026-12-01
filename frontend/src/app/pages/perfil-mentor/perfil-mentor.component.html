@@ -1,9 +1,9 @@
-<section class="mx-auto max-w-6xl pb-12 pt-6">
+<section class="mx-auto max-w-6xl pb-24 pt-3 md:pb-12 md:pt-6">
   @if (!proprio()) {
     <button
       type="button"
       (click)="voltar()"
-      class="flex cursor-pointer items-center gap-2 text-lg font-medium text-ponti-marinho hover:text-ponti-roxo sm:text-xl"
+      class="flex min-h-12 max-w-full cursor-pointer items-center gap-2 max-md:hidden text-base font-medium text-ponti-marinho hover:text-ponti-roxo sm:text-xl"
     >
       <app-icone nome="seta-esquerda" [tamanho]="22" />
       Mentores recomendados
@@ -17,12 +17,27 @@
   } @else {
     @if (mentor(); as m) {
       <!-- Cabeçalho: quem é, o essencial em selos e a ação principal sempre acima da dobra -->
-      <header class="mt-5 flex flex-col gap-6 rounded-2xl border border-gray-300 bg-white p-5 shadow-sm sm:p-6 lg:flex-row lg:items-center">
+      <!-- Mídia em destaque (celular): vídeo de apresentação logo abaixo do voltar -->
+      @if (video(); as url) {
+        <div class="mt-3 aspect-video w-full overflow-hidden rounded-2xl border border-gray-300 bg-black lg:hidden">
+          <iframe
+            [src]="url"
+            loading="lazy"
+            class="size-full"
+            [title]="'Vídeo de apresentação de ' + m.nome"
+            allow="accelerometer; encrypted-media; gyroscope; picture-in-picture"
+            allowfullscreen
+          ></iframe>
+        </div>
+      }
+
+      <header class="mt-3 flex flex-col gap-4 rounded-2xl border border-gray-300 bg-white p-4 shadow-sm sm:p-6 lg:mt-5 lg:flex-row lg:items-center lg:gap-6">
+        <div class="flex min-w-0 flex-1 items-start gap-4 lg:items-center lg:gap-6">
         @if (m.fotoUrl && !fotoQuebrou()) {
-          <img [src]="m.fotoUrl" (error)="fotoQuebrou.set(true)" [alt]="'Foto de ' + m.nome" class="size-32 shrink-0 rounded-xl border border-gray-300 object-cover sm:size-36" />
+          <img [src]="m.fotoUrl" (error)="fotoQuebrou.set(true)" [alt]="'Foto de ' + m.nome" class="size-24 shrink-0 rounded-xl border border-gray-300 object-cover sm:size-32 lg:size-36" />
         } @else {
           <div
-            class="flex size-32 shrink-0 items-center justify-center rounded-xl bg-ponti-lilas/40 text-4xl font-semibold text-ponti-marinho sm:size-36"
+            class="flex size-24 shrink-0 items-center justify-center rounded-xl bg-ponti-lilas/40 text-3xl font-semibold text-ponti-marinho sm:size-32 lg:size-36 lg:text-4xl"
             aria-hidden="true"
           >
             {{ iniciais() }}
@@ -30,7 +45,7 @@
         }
 
         <div class="flex min-w-0 flex-1 flex-col">
-          <h1 class="text-balance text-3xl font-bold text-ponti-marinho">{{ m.nome }}</h1>
+          <h1 class="text-balance break-words text-2xl font-bold leading-tight text-ponti-marinho sm:text-3xl">{{ m.nome }}</h1>
           @if (m.notaMedia; as nota) {
             <p class="mt-1 flex flex-wrap items-center gap-2 text-gray-700">
               <app-estrelas [nota]="nota" />
@@ -43,43 +58,44 @@
 
           <ul class="mt-4 flex flex-wrap gap-2" aria-label="Resumo do mentor">
             @if (m.areasAtuacao) {
-              <li class="inline-flex items-center gap-2 rounded-full bg-ponti-lilas/25 px-3 py-1 text-sm font-medium text-ponti-marinho">
+              <li class="inline-flex max-w-full items-center gap-2 break-words rounded-full bg-ponti-lilas/25 px-3 py-1 text-sm font-medium text-ponti-marinho">
                 <app-icone nome="maleta" [tamanho]="16" />
                 <span class="sr-only">Áreas de atuação:</span>
                 {{ m.areasAtuacao }}
               </li>
             }
             @if (m.ecossistemas) {
-              <li class="inline-flex items-center gap-2 rounded-full bg-ponti-lilas/25 px-3 py-1 text-sm font-medium text-ponti-marinho">
+              <li class="inline-flex max-w-full items-center gap-2 break-words rounded-full bg-ponti-lilas/25 px-3 py-1 text-sm font-medium text-ponti-marinho">
                 <app-icone nome="alvo" [tamanho]="16" />
                 <span class="sr-only">Setores:</span>
                 {{ m.ecossistemas }}
               </li>
             }
             @if (m.anosExperiencia !== null && m.anosExperiencia !== undefined) {
-              <li class="inline-flex items-center gap-2 rounded-full bg-gray-100 px-3 py-1 text-sm font-medium text-gray-700">
+              <li class="inline-flex max-w-full items-center gap-2 break-words rounded-full bg-gray-100 px-3 py-1 text-sm font-medium text-gray-700">
                 <app-icone nome="grafico" [tamanho]="16" />
                 {{ m.anosExperiencia }} {{ m.anosExperiencia === 1 ? 'ano' : 'anos' }} de experiência
               </li>
             }
             @if (m.cargoAtual) {
-              <li class="inline-flex items-center gap-2 rounded-full bg-gray-100 px-3 py-1 text-sm font-medium text-gray-700">
+              <li class="inline-flex max-w-full items-center gap-2 break-words rounded-full bg-gray-100 px-3 py-1 text-sm font-medium text-gray-700">
                 <app-icone nome="usuario" [tamanho]="16" />
                 <span class="sr-only">Cargo atual:</span>
                 {{ m.cargoAtual }}
               </li>
             }
             @if (local()) {
-              <li class="inline-flex items-center gap-2 rounded-full bg-gray-100 px-3 py-1 text-sm font-medium text-gray-700">
+              <li class="inline-flex max-w-full items-center gap-2 break-words rounded-full bg-gray-100 px-3 py-1 text-sm font-medium text-gray-700">
                 <span class="sr-only">Local:</span>
                 {{ local() }}
               </li>
             }
           </ul>
         </div>
+        </div>
 
-        <!-- Valor e ação -->
-        <div class="flex w-full shrink-0 flex-col gap-3 lg:w-60">
+        <!-- Valor e ação (no celular a ação principal fica na barra fixa de baixo) -->
+        <div class="hidden w-full shrink-0 flex-col gap-3 md:flex lg:w-60">
           <p class="rounded-xl bg-ponti-lilas/25 px-4 py-3 leading-tight text-ponti-marinho">
             <span class="block text-3xl font-bold text-ponti-roxo">{{ valor() }}</span>
             @if (duracao()) {
@@ -106,19 +122,20 @@
         </div>
       </header>
 
-      <div class="mt-6 grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
+      <div class="mt-4 grid items-start gap-4 sm:gap-6 lg:mt-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
         <!-- Coluna principal -->
-        <div class="flex min-w-0 flex-col gap-6">
+        <div class="flex min-w-0 flex-col gap-4 sm:gap-6">
           <!-- Sobre mim -->
-          <section class="rounded-2xl border border-gray-300 bg-white p-5 shadow-sm sm:p-6" aria-labelledby="titulo-sobre">
+          <section class="rounded-2xl border border-gray-300 bg-white p-4 shadow-sm sm:p-6" aria-labelledby="titulo-sobre">
             <h2 id="titulo-sobre" class="flex items-center gap-2 text-xl font-semibold text-ponti-marinho">
               <app-icone nome="usuario" [tamanho]="22" />
               Sobre mim
             </h2>
             @if (video(); as url) {
-              <div class="mt-4 aspect-video w-full overflow-hidden rounded-lg border border-gray-300 bg-black">
+              <div class="mt-4 hidden aspect-video w-full overflow-hidden rounded-lg border border-gray-300 bg-black lg:block">
                 <iframe
                   [src]="url"
+                  loading="lazy"
                   class="size-full"
                   [title]="'Vídeo de apresentação de ' + m.nome"
                   allow="accelerometer; encrypted-media; gyroscope; picture-in-picture"
@@ -126,7 +143,7 @@
                 ></iframe>
               </div>
             }
-            <p class="mt-4 max-w-prose whitespace-pre-line text-pretty text-base leading-relaxed text-gray-800 sm:text-lg">
+            <p class="mt-4 max-w-prose whitespace-pre-line text-pretty break-words text-base leading-relaxed text-gray-800 sm:text-lg">
               {{ m.bio || 'Este mentor ainda não adicionou uma descrição.' }}
             </p>
             @if (m.temas?.length) {
@@ -137,7 +154,7 @@
 
           <!-- Experiência -->
           @if (certificacoes().length) {
-            <section class="rounded-2xl border border-gray-300 bg-white p-5 shadow-sm sm:p-6" aria-labelledby="titulo-experiencia">
+            <section class="rounded-2xl border border-gray-300 bg-white p-4 shadow-sm sm:p-6" aria-labelledby="titulo-experiencia">
               <h2 id="titulo-experiencia" class="flex items-center gap-2 text-xl font-semibold text-ponti-marinho">
                 <app-icone nome="maleta" [tamanho]="22" />
                 Experiência e certificações
@@ -163,7 +180,7 @@
 
           <!-- Avaliações -->
           @if (avaliacoes().length) {
-            <section class="rounded-2xl border border-gray-300 bg-white p-5 shadow-sm sm:p-6" aria-labelledby="titulo-avaliacoes">
+            <section class="rounded-2xl border border-gray-300 bg-white p-4 shadow-sm sm:p-6" aria-labelledby="titulo-avaliacoes">
               <h2 id="titulo-avaliacoes" class="flex items-center gap-2 text-xl font-semibold text-ponti-marinho">
                 <app-icone nome="mensagem" [tamanho]="22" />
                 Avaliações das startups
@@ -195,7 +212,7 @@
         </div>
 
         <!-- Coluna lateral -->
-        <aside class="flex min-w-0 flex-col gap-6 lg:sticky lg:top-6" aria-label="Informações complementares">
+        <aside class="flex min-w-0 flex-col gap-4 sm:gap-6 lg:sticky lg:top-6" aria-label="Informações complementares">
           @if (ehStartup() && compat(); as c) {
             <app-compatibilidade class="block [&>div]:mt-0" [pontos]="c.pontos" [motivos]="c.motivos" />
           }
@@ -230,6 +247,35 @@
           </section>
         </aside>
       </div>
+
+      <!-- Celular: a bottom navbar some nesta tela; esta barra de ação ocupa o lugar dela (fixa, opaca, com área segura). O conteúdo tem folga embaixo no shell. -->
+      @if (proprio() || ehStartup()) {
+        <div class="fixed inset-x-0 bottom-0 z-30 border-t border-gray-200 bg-white md:hidden" style="padding-bottom: env(safe-area-inset-bottom, 0px)">
+          <div class="mx-auto flex max-w-md items-center gap-4 px-4 py-3">
+            <p class="min-w-0 leading-tight">
+              <span class="block truncate text-xl font-bold text-ponti-roxo">{{ valor() }}</span>
+              @if (duracao()) {
+                <span class="block truncate text-xs text-gray-600">por sessão de {{ duracao() }}</span>
+              }
+            </p>
+            @if (proprio()) {
+              <a
+                routerLink="/perfil/editar"
+                class="ml-auto flex min-h-13 flex-1 items-center justify-center rounded-xl bg-ponti-roxo px-6 text-base font-medium text-white transition-colors hover:bg-ponti-roxo/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ponti-marinho"
+              >
+                Editar perfil
+              </a>
+            } @else {
+              <a
+                [routerLink]="['/mentores', m.id, 'agendar']"
+                class="ml-auto flex min-h-13 flex-1 items-center justify-center rounded-xl bg-ponti-roxo px-6 text-base font-medium text-white transition-colors hover:bg-ponti-roxo/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ponti-marinho"
+              >
+                Agendar
+              </a>
+            }
+          </div>
+        </div>
+      }
     }
   }
 </section>

@@ -27,35 +27,17 @@
   }
 }
 
-/* Barra de rolagem na identidade da Ponti: fina, arredondada e roxa (marinho ao passar o mouse).
-   Chrome, Edge e Safari usam os pseudo-elementos abaixo; o Firefox usa as propriedades padrão. */
+/* Barras de rolagem invisíveis em todas as telas (a rolagem continua funcionando normalmente com o dedo, roda ou teclado).
+   Firefox usa scrollbar-width; Chrome, Edge e Safari usam o pseudo-elemento. */
 @layer base {
-  ::-webkit-scrollbar {
-    width: 12px;
-    height: 12px;
+  * {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
   }
-  ::-webkit-scrollbar-track {
-    background-color: #f6f6f6;
-  }
-  ::-webkit-scrollbar-thumb {
-    background-color: var(--color-ponti-roxo);
-    border: 3px solid transparent;
-    background-clip: padding-box;
-    border-radius: 5px;
-    transition: background-color 0.10s ease;
-  }
-  ::-webkit-scrollbar-thumb:hover {
-    background-color: var(--color-ponti-marinho);
-  }
-  ::-webkit-scrollbar-corner {
-    background: transparent;
-  }
-
-  @supports not selector(::-webkit-scrollbar) {
-    * {
-      scrollbar-width: thin;
-      scrollbar-color: var(--color-ponti-roxo) transparent;
-    }
+  *::-webkit-scrollbar {
+    display: none;
+    width: 0;
+    height: 0;
   }
 }
 
@@ -104,5 +86,117 @@
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+}
+
+/* ---------- Mobile estilo app ---------- */
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+  /* Sem barra de rolagem lateral no celular: nada passa da largura da tela */
+  html,
+  body {
+    overflow-x: hidden;
+  }
+  main {
+    overflow-wrap: break-word;
+  }
+  /* Toque sem atraso e sem o "flash" cinza do navegador */
+  a,
+  button,
+  select,
+  summary,
+  [role='button'],
+  [role='switch'] {
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+  /* 16px nos campos evita o zoom automático do iOS ao focar */
+  @media (max-width: 767px) {
+    input:not([type='checkbox']):not([type='radio']),
+    select,
+    textarea {
+      font-size: 16px;
+    }
+  }
+}
+
+/* Botões de toque (altura mínima 45px): reagem ao dedo com um leve "afundar" */
+@media (pointer: coarse) {
+  [class*='min-h-13'] {
+    transition-property: transform, background-color, border-color, color, opacity;
+    transition-duration: 0.15s;
+  }
+  [class*='min-h-13']:not(:disabled):active {
+    transform: scale(0.98);
+  }
+}
+
+/* A tela que entra (router-outlet) aparece suave no celular. Só opacidade: transform criaria um contêiner
+   para os elementos fixos (barra de ação do perfil) e eles pulariam de lugar. */
+@keyframes pagina-entra {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@media (max-width: 767px) {
+  router-outlet + * {
+    animation: pagina-entra 0.2s ease-out backwards;
+  }
+}
+
+/* ---------- Melhorias de UX mobile ---------- */
+/* Lista dos filtros: entra suave, colada ao campo */
+@keyframes lista-entra {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@layer components {
+  .lista-entra {
+    animation: lista-entra 0.15s ease-out;
+  }
+  /* Carregamento em "esqueleto": mostra o formato do conteúdo em vez de um texto solto */
+  .esqueleto {
+    background: linear-gradient(90deg, #eceaf6 25%, #f6f4fc 50%, #eceaf6 75%);
+    background-size: 200% 100%;
+    animation: esqueleto 1.2s ease-in-out infinite;
+  }
+}
+@keyframes esqueleto {
+  from {
+    background-position: 200% 0;
+  }
+  to {
+    background-position: -200% 0;
+  }
+}
+
+/* Nada de rolagem lateral na página:  filhos de grid podem encolher,
+   e mídia nunca passa da largura do contêiner. */
+@layer base {
+  html,
+  body {
+    max-width: 100%;
+    overscroll-behavior-x: none;
+  }
+  :where(.grid > *) {
+    min-width: 0;
+  }
+  img,
+  svg,
+  video,
+  canvas,
+  iframe {
+    max-width: 100%;
   }
 }

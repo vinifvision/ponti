@@ -2,6 +2,7 @@ import { Component, input } from '@angular/core';
 
 export type NomeIcone =
   | 'busca'
+  | 'filtros'
   | 'agenda'
   | 'agenda-relogio'
   | 'lista-checagem'
@@ -45,6 +46,9 @@ export type NomeIcone =
         @case ('busca') {
           <svg:circle cx="11" cy="11" r="8" />
           <svg:path d="m21 21-4.3-4.3" />
+        }
+        @case ('filtros') {
+          <svg:path d="M21 4h-7M10 4H3M21 12h-9M8 12H3M21 20h-5M12 20H3M14 2v4M8 10v4M16 18v4" />
         }
         @case ('agenda') {
           <svg:rect width="18" height="18" x="3" y="4" rx="2" />

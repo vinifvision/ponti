@@ -1,8 +1,8 @@
-<section class="mx-auto max-w-5xl pb-12 pt-6">
+<section class="mx-auto max-w-5xl pb-12 pt-4 md:pt-6">
   <div class="flex flex-wrap items-start justify-between gap-x-6 gap-y-4">
     <div class="min-w-0">
-      <h1 class="text-balance text-3xl font-medium sm:text-4xl">Acompanhamentos</h1>
-      <p class="mt-2 text-gray-500">
+      <h1 class="text-balance text-3xl font-medium max-md:hidden sm:text-4xl">Acompanhamentos</h1>
+      <p class="mt-2 text-gray-500 max-md:hidden">
         @if (ehMentor()) {
           As startups que você acompanha, com o que precisa da sua atenção.
         } @else {
@@ -16,7 +16,7 @@
       <button
         type="button"
         (click)="abrirNovoAcompanhamento()"
-        class="inline-flex shrink-0 cursor-pointer items-center gap-2 rounded-lg bg-ponti-roxo px-6 py-2.5 font-medium text-white transition-colors hover:bg-ponti-roxo/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ponti-roxo"
+        class="inline-flex shrink-0 cursor-pointer max-sm:min-h-13 max-sm:w-full max-sm:justify-center items-center gap-2 rounded-lg bg-ponti-roxo px-6 py-2.5 font-medium text-white transition-colors hover:bg-ponti-roxo/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ponti-roxo"
       >
         <app-icone nome="mais" [tamanho]="18" /> Novo acompanhamento
       </button>
@@ -28,9 +28,13 @@
   }
 
   @if (carregando()) {
-    <p class="mt-8 text-gray-500" role="status">Carregando acompanhamentos...</p>
+    <div class="mt-8 flex flex-col gap-4" role="status" aria-label="Carregando acompanhamentos">
+      @for (n of [1, 2, 3]; track n) {
+        <div class="esqueleto h-40 rounded-xl" aria-hidden="true"></div>
+      }
+    </div>
   } @else if (vazio() && !erro()) {
-    <div class="mt-8 rounded-xl border border-dashed border-gray-300 p-8 text-center">
+    <div class="mt-8 rounded-xl border border-dashed border-gray-300 p-6 text-center sm:p-8">
       @if (ehMentor()) {
         <p class="text-lg">Você ainda não tem acompanhamentos.</p>
         <p class="mt-2 text-gray-500">
@@ -57,7 +61,7 @@
     @switch (abaAtual()) {
       @case ('pendentes') {
         @if (grupos().pendentes.length) {
-          <ul class="mt-8 flex flex-col gap-4">
+          <ul class="mt-6 flex flex-col gap-4 sm:mt-8">
             @for (a of grupos().pendentes; track a.id) {
               <li>
                 <app-card-acompanhamento [acompanhamento]="a" [ehMentor]="ehMentor()" (aceitar)="aceitar($event)" (recusar)="recusar($event)" />
@@ -70,7 +74,7 @@
       }
       @case ('ativos') {
         @if (grupos().ativos.length) {
-          <ul class="mt-8 flex flex-col gap-4">
+          <ul class="mt-6 flex flex-col gap-4 sm:mt-8">
             @for (a of grupos().ativos; track a.id) {
               <li><app-card-acompanhamento [acompanhamento]="a" [ehMentor]="ehMentor()" /></li>
             }
@@ -81,7 +85,7 @@
       }
       @case ('encerrados') {
         @if (grupos().encerrados.length) {
-          <ul class="mt-8 flex flex-col gap-4">
+          <ul class="mt-6 flex flex-col gap-4 sm:mt-8">
             @for (a of grupos().encerrados; track a.id) {
               <li><app-card-acompanhamento [acompanhamento]="a" [ehMentor]="ehMentor()" /></li>
             }

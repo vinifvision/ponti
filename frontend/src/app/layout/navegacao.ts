@@ -21,18 +21,29 @@ export function itensDeNavegacao(tipo: TipoUsuario | null): ItemNavegacao[] {
         { rotulo: 'Acompanhamentos', rotuloCurto: 'Progresso', rota: '/acompanhamentos', icone: 'lista-checagem' },
         { rotulo: 'Mentorias', rotuloCurto: 'Mentorias', rota: '/mentorias', icone: 'agenda' },
         { rotulo: 'Minha agenda', rotuloCurto: 'Agenda', rota: '/agenda', icone: 'agenda-relogio' },
-        { rotulo: 'Meu perfil', rotuloCurto: 'Perfil', rota: '/perfil', icone: 'usuario' },
       ]
     : [
         { rotulo: 'Início', rotuloCurto: 'Início', rota: '/inicio', icone: 'grafico' },
         { rotulo: 'Encontrar Mentores', rotuloCurto: 'Buscar', rota: '/encontrar-mentores', icone: 'busca', relacionadas: ['/mentores'] },
         { rotulo: 'Acompanhamentos', rotuloCurto: 'Progresso', rota: '/acompanhamentos', icone: 'lista-checagem' },
         { rotulo: 'Mentorias', rotuloCurto: 'Mentorias', rota: '/mentorias', icone: 'agenda' },
-        { rotulo: 'Meu perfil', rotuloCurto: 'Perfil', rota: '/perfil', icone: 'usuario' },
       ];
 }
+
+// "Meu perfil" não é mais item de navegação: fica no menu do avatar (topo), junto com Configurações e Sair.
+export const ROTA_PERFIL = '/perfil';
 
 // A tela aberta (sem parâmetros) corresponde a este item?
 export function itemAtivo(item: ItemNavegacao, url: string): boolean {
   return [item.rota, ...(item.relacionadas ?? [])].some((rota) => url === rota || url.startsWith(rota + '/'));
+}
+
+// Telas em que a barra inferior some para não competir com a ação principal da própria tela:
+// perfis (barra de ação própria), agendamento/pagamento da mentoria (botão "Seguinte"/"Pagar" fixo embaixo).
+export function ocultaBarraInferior(url: string): boolean {
+  return (
+    url === ROTA_PERFIL ||
+    /^\/(mentores|startups)\/[^/]+\/perfil\/?$/.test(url) ||
+    /^\/mentores\/[^/]+\/agendar\/?$/.test(url)
+  );
 }

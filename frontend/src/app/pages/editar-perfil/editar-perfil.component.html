@@ -1,12 +1,12 @@
-<section class="mx-auto max-w-4xl pb-12 pt-6">
+<section class="mx-auto max-w-4xl pb-12 pt-4 md:pt-6">
   <div class="flex flex-wrap items-end justify-between gap-4">
     <div>
-      <h1 class="text-3xl font-medium sm:text-4xl">Editar perfil</h1>
-      <p class="mt-2 text-gray-500">
+      <h1 class="text-3xl font-medium max-md:hidden sm:text-4xl">Editar perfil</h1>
+      <p class="mt-2 text-gray-500 max-md:hidden">
         {{ ehMentor() ? 'É assim que as startups conhecem você. Um perfil completo recebe mais pedidos.' : 'É assim que os mentores conhecem a sua startup.' }}
       </p>
     </div>
-    <a routerLink="/perfil" class="rounded-lg border border-gray-300 px-4 py-2 font-medium text-gray-700 transition hover:bg-gray-50">
+    <a routerLink="/perfil" class="max-md:hidden rounded-lg border border-gray-300 px-4 py-2 font-medium text-gray-700 transition hover:bg-gray-50">
       Voltar ao meu perfil
     </a>
   </div>

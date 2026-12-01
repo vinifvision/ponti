@@ -7,7 +7,7 @@ import { Component, input } from '@angular/core';
   host: { class: 'block rounded-xl border border-gray-200 bg-white p-4' },
   template: `
     <p class="text-sm text-gray-500">{{ rotulo() }}</p>
-    <p class="mt-1 text-2xl font-semibold">{{ valor() }}</p>
+    <p class="mt-1 whitespace-nowrap text-2xl font-semibold tabular-nums">{{ valor() }}</p>
     <ng-content />
   `,
 })

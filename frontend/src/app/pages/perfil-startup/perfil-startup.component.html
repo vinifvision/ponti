@@ -1,9 +1,9 @@
-<section class="mx-auto max-w-6xl pb-12 pt-6">
+<section class="mx-auto max-w-6xl pb-24 pt-3 md:pb-12 md:pt-6">
   @if (!proprio()) {
     <button
       type="button"
       (click)="voltar()"
-      class="flex cursor-pointer items-center gap-2 text-lg font-medium text-ponti-marinho hover:text-ponti-roxo sm:text-xl"
+      class="flex min-h-12 max-w-full cursor-pointer items-center gap-2 max-md:hidden text-base font-medium text-ponti-marinho hover:text-ponti-roxo sm:text-xl"
     >
       <app-icone nome="seta-esquerda" [tamanho]="22" />
       Startups na plataforma
@@ -16,13 +16,15 @@
     <p class="mt-8 rounded-lg bg-red-50 p-4 text-red-700" role="alert">{{ erro() }}</p>
   } @else {
     @if (startup(); as s) {
+      <app-modal-proposta #proposta [startupId]="s.id ?? 0" [nomeStartup]="s.nome" />
       <!-- Cabeçalho: identidade em selos e a ação principal acima da dobra -->
-      <header class="mt-5 flex flex-col gap-6 rounded-2xl border border-gray-300 bg-white p-5 shadow-sm sm:p-6 lg:flex-row lg:items-center">
+      <header class="mt-3 flex flex-col gap-4 rounded-2xl border border-gray-300 bg-white p-4 shadow-sm sm:p-6 lg:mt-5 lg:flex-row lg:items-center lg:gap-6">
+        <div class="flex min-w-0 flex-1 items-start gap-4 lg:items-center lg:gap-6">
         @if (s.fotoUrl && !fotoQuebrou()) {
-          <img [src]="s.fotoUrl" (error)="fotoQuebrou.set(true)" [alt]="'Logo de ' + s.nome" class="size-32 shrink-0 rounded-xl border border-gray-300 object-cover sm:size-36" />
+          <img [src]="s.fotoUrl" (error)="fotoQuebrou.set(true)" [alt]="'Logo de ' + s.nome" class="size-24 shrink-0 rounded-xl border border-gray-300 object-cover sm:size-32 lg:size-36" />
         } @else {
           <div
-            class="flex size-32 shrink-0 items-center justify-center rounded-xl bg-ponti-lilas/40 text-4xl font-semibold text-ponti-marinho sm:size-36"
+            class="flex size-24 shrink-0 items-center justify-center rounded-xl bg-ponti-lilas/40 text-3xl font-semibold text-ponti-marinho sm:size-32 lg:size-36 lg:text-4xl"
             aria-hidden="true"
           >
             {{ iniciais() }}
@@ -30,16 +32,16 @@
         }
 
         <div class="flex min-w-0 flex-1 flex-col">
-          <h1 class="text-balance text-3xl font-bold text-ponti-marinho">{{ s.nome }}</h1>
+          <h1 class="text-balance break-words text-2xl font-bold leading-tight text-ponti-marinho sm:text-3xl">{{ s.nome }}</h1>
           <ul class="mt-4 flex flex-wrap gap-2" aria-label="Resumo da startup">
             @if (s.segmento) {
-              <li class="inline-flex items-center gap-2 rounded-full bg-ponti-lilas/25 px-3 py-1 text-sm font-medium text-ponti-marinho">
+              <li class="inline-flex max-w-full items-center gap-2 break-words rounded-full bg-ponti-lilas/25 px-3 py-1 text-sm font-medium text-ponti-marinho">
                 <app-icone nome="alvo" [tamanho]="16" />
                 <span class="sr-only">Segmento:</span>
                 {{ s.segmento }}
               </li>
             }
-            <li class="inline-flex items-center gap-2 rounded-full bg-ponti-lilas/25 px-3 py-1 text-sm font-medium text-ponti-marinho">
+            <li class="inline-flex max-w-full items-center gap-2 break-words rounded-full bg-ponti-lilas/25 px-3 py-1 text-sm font-medium text-ponti-marinho">
               <app-icone nome="grafico" [tamanho]="16" />
               <span class="sr-only">Maturidade:</span>
               @if (nivel(); as n) {
@@ -49,17 +51,18 @@
               }
             </li>
             @if (local()) {
-              <li class="inline-flex items-center gap-2 rounded-full bg-gray-100 px-3 py-1 text-sm font-medium text-gray-700">
+              <li class="inline-flex max-w-full items-center gap-2 break-words rounded-full bg-gray-100 px-3 py-1 text-sm font-medium text-gray-700">
                 <span class="sr-only">Local:</span>
                 {{ local() }}
               </li>
             }
           </ul>
         </div>
+        </div>
 
-        <!-- Ação conforme quem vê: dono edita, mentor sugere mentoria -->
+        <!-- Ação conforme quem vê: dono edita, mentor sugere mentoria (no celular a principal fica na barra fixa de baixo) -->
         @if (proprio()) {
-          <div class="flex w-full shrink-0 flex-col gap-3 lg:w-56">
+          <div class="hidden w-full shrink-0 flex-col gap-3 md:flex lg:w-56">
             <a
               routerLink="/perfil/editar"
               class="rounded-lg bg-ponti-roxo px-6 py-3 text-center text-lg font-medium text-white transition-colors hover:bg-ponti-roxo/90"
@@ -68,7 +71,7 @@
             </a>
           </div>
         } @else if (ehMentor()) {
-          <div class="flex w-full shrink-0 flex-col gap-3 lg:w-64">
+          <div class="hidden w-full shrink-0 flex-col gap-3 md:flex lg:w-64">
             <button
               type="button"
               (click)="convidar()"
@@ -98,15 +101,14 @@
               <p class="text-sm text-red-600" role="alert">{{ erroConvite() }}</p>
             }
           </div>
-          <app-modal-proposta #proposta [startupId]="s.id ?? 0" [nomeStartup]="s.nome" />
         }
       </header>
 
-      <div class="mt-6 grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
+      <div class="mt-4 grid items-start gap-4 sm:gap-6 lg:mt-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
         <!-- Coluna principal -->
-        <div class="flex min-w-0 flex-col gap-6">
+        <div class="flex min-w-0 flex-col gap-4 sm:gap-6">
           <!-- Sobre a startup -->
-          <section class="rounded-2xl border border-gray-300 bg-white p-5 shadow-sm sm:p-6" aria-labelledby="titulo-sobre">
+          <section class="rounded-2xl border border-gray-300 bg-white p-4 shadow-sm sm:p-6" aria-labelledby="titulo-sobre">
             <h2 id="titulo-sobre" class="flex items-center gap-2 text-xl font-semibold text-ponti-marinho">
               <app-icone nome="brilho" [tamanho]="22" />
               Sobre a startup
@@ -141,7 +143,7 @@
 
           <!-- Startup Pitch -->
           @if (video(); as url) {
-            <section class="rounded-2xl border border-gray-300 bg-white p-5 shadow-sm sm:p-6" aria-labelledby="titulo-pitch">
+            <section class="rounded-2xl border border-gray-300 bg-white p-4 shadow-sm sm:p-6" aria-labelledby="titulo-pitch">
               <h2 id="titulo-pitch" class="flex items-center gap-2 text-xl font-semibold text-ponti-marinho">
                 <app-icone nome="mensagem" [tamanho]="22" />
                 Startup Pitch
@@ -157,7 +159,7 @@
               </div>
             </section>
           } @else if (proprio()) {
-            <section class="rounded-2xl border border-gray-300 bg-white p-5 shadow-sm sm:p-6" aria-labelledby="titulo-pitch">
+            <section class="rounded-2xl border border-gray-300 bg-white p-4 shadow-sm sm:p-6" aria-labelledby="titulo-pitch">
               <h2 id="titulo-pitch" class="flex items-center gap-2 text-xl font-semibold text-ponti-marinho">
                 <app-icone nome="mensagem" [tamanho]="22" />
                 Startup Pitch
@@ -171,7 +173,7 @@
 
           <!-- Premiações -->
           @if (certificacoes().length) {
-            <section class="rounded-2xl border border-gray-300 bg-white p-5 shadow-sm sm:p-6" aria-labelledby="titulo-premiacoes">
+            <section class="rounded-2xl border border-gray-300 bg-white p-4 shadow-sm sm:p-6" aria-labelledby="titulo-premiacoes">
               <h2 id="titulo-premiacoes" class="flex items-center gap-2 text-xl font-semibold text-ponti-marinho">
                 <app-icone nome="check" [tamanho]="22" />
                 Premiações e certificações
@@ -194,7 +196,7 @@
               </ul>
             </section>
           } @else if (proprio()) {
-            <section class="rounded-2xl border border-gray-300 bg-white p-5 shadow-sm sm:p-6" aria-labelledby="titulo-premiacoes">
+            <section class="rounded-2xl border border-gray-300 bg-white p-4 shadow-sm sm:p-6" aria-labelledby="titulo-premiacoes">
               <h2 id="titulo-premiacoes" class="flex items-center gap-2 text-xl font-semibold text-ponti-marinho">
                 <app-icone nome="check" [tamanho]="22" />
                 Premiações e certificações
@@ -208,7 +210,7 @@
         </div>
 
         <!-- Coluna lateral -->
-        <aside class="flex min-w-0 flex-col gap-6 lg:sticky lg:top-6" aria-label="Informações complementares">
+        <aside class="flex min-w-0 flex-col gap-4 sm:gap-6 lg:sticky lg:top-6" aria-label="Informações complementares">
           @if (compat; as c) {
             @if (ehMentor() && !proprio()) {
               <app-compatibilidade class="block [&>div]:mt-0" [pontos]="c.pontos" [motivos]="c.motivos" />
@@ -337,6 +339,53 @@
           }
         </aside>
       </div>
+
+      <!-- Celular: a bottom navbar some nesta tela; esta barra de ação ocupa o lugar dela (fixa, opaca, com área segura). O conteúdo tem folga embaixo no shell. -->
+      @if (proprio() || ehMentor()) {
+        <div class="fixed inset-x-0 bottom-0 z-30 border-t border-gray-200 bg-white md:hidden" style="padding-bottom: env(safe-area-inset-bottom, 0px)">
+          <div class="mx-auto max-w-md px-4 py-3">
+            @if (proprio()) {
+              <a
+                routerLink="/perfil/editar"
+                class="flex min-h-13 w-full items-center justify-center rounded-xl bg-ponti-roxo px-6 text-base font-medium text-white transition-colors hover:bg-ponti-roxo/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ponti-marinho"
+              >
+                Editar perfil
+              </a>
+            } @else {
+              @if (erroConvite()) {
+                <p class="mb-2 text-sm text-red-600" role="alert">{{ erroConvite() }}</p>
+              }
+              @if (convite()?.status === 'PENDENTE') {
+                <button
+                  type="button"
+                  (click)="cancelarConvite()"
+                  [disabled]="cancelando()"
+                  class="mb-1 flex min-h-13 w-full cursor-pointer items-center justify-center rounded-xl text-sm font-medium text-red-600 transition-colors hover:bg-red-50 disabled:cursor-default disabled:text-gray-400"
+                >
+                  {{ cancelando() ? 'Cancelando...' : 'Cancelar sugestão' }}
+                </button>
+              }
+              <div class="grid grid-cols-2 gap-3">
+                <button
+                  type="button"
+                  (click)="proposta.abrir()"
+                  class="flex min-h-13 cursor-pointer items-center justify-center rounded-xl border border-ponti-roxo bg-white px-3 text-center text-sm font-medium leading-tight text-ponti-roxo transition-colors hover:bg-ponti-roxo/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ponti-roxo"
+                >
+                  Propor acompanhamento
+                </button>
+                <button
+                  type="button"
+                  (click)="convidar()"
+                  [disabled]="!!convite() || enviando()"
+                  class="flex min-h-13 cursor-pointer items-center justify-center rounded-xl bg-ponti-roxo px-3 text-center text-sm font-medium leading-tight text-white transition-colors hover:bg-ponti-roxo/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ponti-marinho disabled:cursor-default disabled:bg-gray-200 disabled:text-gray-600"
+                >
+                  {{ textoBotao() }}
+                </button>
+              </div>
+            }
+          </div>
+        </div>
+      }
     }
   }
 </section>

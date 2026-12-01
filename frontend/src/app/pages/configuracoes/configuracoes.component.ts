@@ -17,10 +17,10 @@ import { StartupService } from '../../startups/startup.service';
   standalone: true,
   imports: [FormsModule, RouterLink],
   template: `
-    <section class="mx-auto max-w-3xl pb-12 pt-6">
-      <h1 class="text-3xl font-medium sm:text-4xl">Configurações</h1>
+    <section class="mx-auto max-w-3xl pb-12 pt-4 md:pt-6">
+      <h1 class="text-3xl font-medium max-md:hidden sm:text-4xl">Configurações</h1>
 
-      <div class="mt-8 rounded-xl border border-gray-200 bg-white p-6">
+      <div class="mt-4 rounded-xl border border-gray-200 bg-white p-4 sm:p-6 md:mt-8">
         <h2 class="text-lg font-semibold">Conta</h2>
         <dl class="mt-4 grid gap-4 sm:grid-cols-2">
           <div><dt class="text-sm text-gray-500">E-mail de acesso</dt><dd class="font-medium">{{ email() }}</dd></div>

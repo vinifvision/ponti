@@ -1,6 +1,6 @@
-<section class="mx-auto max-w-5xl pb-12 pt-6">
-  <h1 class="text-balance text-3xl font-medium sm:text-4xl">Mentorias</h1>
-  <p class="mt-2 text-gray-500">
+<section class="mx-auto max-w-5xl pb-12 pt-4 md:pt-6">
+  <h1 class="text-balance text-2xl font-medium max-md:hidden sm:text-4xl">Mentorias</h1>
+  <p class="mt-2 text-gray-500 max-md:hidden">
     {{
       ehMentor()
         ? 'Confirme os pedidos das startups, acompanhe as próximas sessões e as sugestões que você enviou.'
@@ -13,26 +13,31 @@
   }
 
   @if (carregando()) {
-    <p class="mt-8 text-gray-500" role="status">Carregando mentorias...</p>
+    <div class="mt-8 flex flex-col gap-4" role="status" aria-label="Carregando mentorias">
+      @for (n of [1, 2, 3]; track n) {
+        <div class="esqueleto h-36 rounded-xl" aria-hidden="true"></div>
+      }
+    </div>
   } @else {
     <!-- Resumo -->
-    <div class="mt-8 grid grid-cols-3 gap-3">
+    <!-- Colunas com pesos diferentes: o cartão do valor em reais ganha mais largura para "R$ 1.040,00" caber em uma linha -->
+    <div class="mt-6 grid grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)_minmax(0,1.45fr)] gap-2 sm:mt-8 sm:grid-cols-3 sm:gap-3 [&>div]:min-w-0 [&>div]:p-3! sm:[&>div]:p-4!">
       <div class="rounded-xl border border-gray-200 bg-white p-4">
-        <p class="text-sm text-gray-500">Mentorias realizadas</p>
-        <p class="mt-1 text-2xl font-semibold">{{ realizadas().length }}</p>
+        <p class="text-xs text-gray-500 sm:text-sm">Mentorias realizadas</p>
+        <p class="mt-1 whitespace-nowrap text-lg font-semibold tabular-nums sm:text-2xl">{{ realizadas().length }}</p>
       </div>
       <div class="rounded-xl border border-gray-200 bg-white p-4">
-        <p class="text-sm text-gray-500">{{ ehMentor() ? 'Nota das startups' : 'Nota que você deu' }}</p>
-        <p class="mt-1 flex items-center gap-2 text-2xl font-semibold">
-          {{ notaMediaTexto() }}
+        <p class="text-xs text-gray-500 sm:text-sm">{{ ehMentor() ? 'Nota das startups' : 'Nota que você deu' }}</p>
+        <p class="mt-1 flex flex-wrap items-center gap-x-2 text-lg font-semibold tabular-nums sm:text-2xl">
+          <span class="whitespace-nowrap">{{ notaMediaTexto() }}</span>
           @if (notaMedia(); as n) {
             <app-estrelas [nota]="n" [tamanho]="16" />
           }
         </p>
       </div>
       <div class="rounded-xl border border-gray-200 bg-white p-4">
-        <p class="text-sm text-gray-500">{{ ehMentor() ? 'Recebido em mentorias' : 'Investido em mentorias' }}</p>
-        <p class="mt-1 text-2xl font-semibold">{{ totalPagoTexto() }}</p>
+        <p class="text-xs text-gray-500 sm:text-sm">{{ ehMentor() ? 'Recebido em mentorias' : 'Investido em mentorias' }}</p>
+        <p class="mt-1 whitespace-nowrap text-[clamp(0.95rem,4.6vw,1.25rem)] font-semibold tabular-nums sm:text-2xl">{{ totalPagoTexto() }}</p>
       </div>
     </div>
 
@@ -40,36 +45,36 @@
     <ng-template #listaSessoes let-lista>
         <ul class="mt-4 flex flex-col gap-4">
           @for (a of lista; track a.id) {
-            <li class="rounded-xl border border-gray-300 bg-white p-6">
-              <div class="flex items-start justify-between gap-3">
+            <li class="rounded-2xl border border-gray-300 bg-white p-4 sm:p-6">
+              <div class="flex items-start gap-3 sm:gap-4">
                 @if (outraParte(a)?.fotoUrl) {
-                    <img [src]="outraParte(a)?.fotoUrl" alt="" class="size-14 text-lg shrink-0 rounded-full border border-gray-200 object-cover" />
-                  } @else {
-                    <span class="flex size-14 text-lg shrink-0 items-center justify-center rounded-full bg-ponti-lilas/40 font-semibold text-ponti-marinho" aria-hidden="true">{{ iniciaisDe(outraParte(a)?.nome) }}</span>
-                  }
+                  <img [src]="outraParte(a)?.fotoUrl" alt="" class="size-12 shrink-0 rounded-full border border-gray-200 object-cover sm:size-14" />
+                } @else {
+                  <span class="flex size-12 shrink-0 items-center justify-center rounded-full bg-ponti-lilas/40 text-base font-semibold text-ponti-marinho sm:size-14 sm:text-lg" aria-hidden="true">{{ iniciaisDe(outraParte(a)?.nome) }}</span>
+                }
                 <div class="min-w-0 flex-1">
-                  <h3 class="text-xl font-bold">{{ outraParte(a)?.nome }}</h3>
+                  <h3 class="break-words text-lg font-bold leading-snug sm:text-xl">{{ outraParte(a)?.nome }}</h3>
                   @if (outraParte(a)?.descricao) {
-                    <p class="text-gray-600">{{ outraParte(a)?.descricao }}</p>
+                    <p class="break-words text-sm text-gray-600 sm:text-base">{{ outraParte(a)?.descricao }}</p>
                   }
-                  <p class="mt-2 font-medium text-ponti-marinho">{{ quando(a) }}</p>
-                  <p class="text-sm text-gray-600">{{ pagamento(a) }}</p>
-                  @if (a.statusPagamento === 'AGUARDANDO') {
-                    <p class="mt-2 text-sm text-amber-700">Pague o Pix para o pedido chegar ao mentor. Se não pagar em 15 minutos, o horário é liberado.</p>
-                  } @else if (a.status === 'PENDENTE') {
-                    <p class="mt-2 text-sm text-gray-500">O link do Google Meet aparece aqui quando o mentor confirmar.</p>
-                  }
+                  <span class="mt-2 inline-flex w-fit max-w-full rounded-full px-3 py-1 text-xs font-medium sm:text-sm" [class]="classe(a)">{{ rotulo(a) }}</span>
                 </div>
-                <span class="shrink-0 rounded-full px-4 py-1 text-sm font-medium" [class]="classe(a)">{{ rotulo(a) }}</span>
               </div>
-              <div class="mt-4 flex flex-wrap items-center gap-3">
+
+              <div class="mt-4 rounded-xl bg-gray-50 px-4 py-3">
+                <p class="font-medium text-ponti-marinho">{{ quando(a) }}</p>
+                <p class="text-sm text-gray-600">{{ pagamento(a) }}</p>
+              </div>
+              @if (a.statusPagamento === 'AGUARDANDO') {
+                <p class="mt-3 text-sm text-amber-700">Pague o Pix para o pedido chegar ao mentor. Se não pagar em 15 minutos, o horário é liberado.</p>
+              } @else if (a.status === 'PENDENTE') {
+                <p class="mt-3 text-sm text-gray-500">O link do Google Meet aparece aqui quando o mentor confirmar.</p>
+              }
+
+              <div class="mt-4 flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:gap-3">
                 @if (link(a); as url) {
                   <!-- Mentor e startup: um aviso sobre o tempo do Meet antes de abrir a reunião -->
-                  <button
-                    type="button"
-                    (click)="entrarNaReuniao(url)"
-                    class="cursor-pointer rounded-lg bg-ponti-roxo px-6 py-2 font-medium text-white transition hover:bg-ponti-roxo/90"
-                  >
+                  <button type="button" (click)="entrarNaReuniao(url)" class="flex min-h-13 w-full cursor-pointer items-center justify-center rounded-xl bg-ponti-roxo px-6 py-2 text-base font-medium text-white transition hover:bg-ponti-roxo/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ponti-marinho disabled:opacity-60 sm:w-auto">
                     Entrar na reunião
                   </button>
                 }
@@ -78,7 +83,7 @@
                     [href]="zap.link"
                     target="_blank"
                     rel="noopener noreferrer"
-                    class="rounded-lg border border-green-600 px-4 py-2 font-medium text-green-700 transition hover:bg-green-50"
+                    class="flex min-h-13 w-full items-center justify-center rounded-xl border border-green-600 px-4 py-2 text-center font-medium text-green-700 transition hover:bg-green-50 sm:w-auto"
                     [attr.aria-label]="'Conversar no WhatsApp: ' + zap.texto"
                   >
                     WhatsApp {{ zap.texto }}
@@ -89,7 +94,7 @@
                     type="button"
                     (click)="cancelar(a)"
                     [disabled]="agindoId() !== null"
-                    class="cursor-pointer px-2 py-2 text-sm font-semibold text-red-600 hover:underline disabled:opacity-60"
+                    class="flex min-h-13 w-full cursor-pointer items-center justify-center rounded-xl px-4 py-2 text-sm font-semibold text-red-600 hover:bg-red-50 disabled:opacity-60 sm:w-auto"
                   >
                     Cancelar mentoria
                   </button>
@@ -102,21 +107,21 @@
     <ng-template #listaSugestoes let-lista>
         <ul class="mt-4 flex flex-col gap-3">
           @for (c of lista; track c.id) {
-            <li class="flex items-start justify-between gap-3 rounded-xl border border-gray-200 bg-white p-4">
-              <div class="min-w-0">
+            <li class="flex flex-col gap-3 rounded-2xl border border-gray-200 bg-white p-4 sm:flex-row sm:items-start sm:justify-between">
+              <div class="min-w-0 break-words">
                 <p class="font-semibold">{{ c.startup?.nome }}</p>
                 @if (maturidade(c)) {
                   <p class="text-sm text-gray-600">{{ maturidade(c) }}</p>
                 }
               </div>
-              <div class="flex shrink-0 flex-col items-end gap-2">
+              <div class="flex shrink-0 flex-wrap items-center gap-2 sm:flex-col sm:items-end">
                 <span class="rounded-full bg-gray-100 px-3 py-1 text-xs font-medium text-gray-700">{{ rotuloSugestao(c) }}</span>
                 @if (c.status === 'PENDENTE') {
                   <button
                     type="button"
                     (click)="cancelarSugestao(c)"
                     [disabled]="agindoId() === c.id"
-                    class="cursor-pointer text-sm font-medium text-red-600 transition-colors hover:text-red-700 disabled:cursor-default disabled:text-gray-400"
+                    class="min-h-12 cursor-pointer text-sm font-medium text-red-600 transition-colors hover:text-red-700 disabled:cursor-default disabled:text-gray-400"
                   >
                     {{ agindoId() === c.id ? 'Cancelando...' : 'Cancelar sugestão' }}
                   </button>
@@ -142,41 +147,47 @@
           } @else {
           <ul class="mt-4 flex flex-col gap-4">
             @for (a of pedidos(); track a.id) {
-              <li class="rounded-xl border border-gray-300 bg-white p-6">
-                <div class="flex items-start justify-between gap-3">
+              <li class="rounded-2xl border border-gray-300 bg-white p-4 sm:p-6">
+                <div class="flex items-start gap-3 sm:gap-4">
                   @if (a.startup?.fotoUrl) {
-                    <img [src]="a.startup?.fotoUrl" alt="" class="size-14 text-lg shrink-0 rounded-full border border-gray-200 object-cover" />
+                    <img [src]="a.startup?.fotoUrl" alt="" class="size-12 shrink-0 rounded-full border border-gray-200 object-cover sm:size-14" />
                   } @else {
-                    <span class="flex size-14 text-lg shrink-0 items-center justify-center rounded-full bg-ponti-lilas/40 font-semibold text-ponti-marinho" aria-hidden="true">{{ iniciaisDe(a.startup?.nome) }}</span>
+                    <span class="flex size-12 shrink-0 items-center justify-center rounded-full bg-ponti-lilas/40 text-base font-semibold text-ponti-marinho sm:size-14 sm:text-lg" aria-hidden="true">{{ iniciaisDe(a.startup?.nome) }}</span>
                   }
+                  <!-- min-w-0 + quebra normal: o texto usa a largura toda e o selo de situação fica abaixo do nome, sem colidir -->
                   <div class="min-w-0 flex-1">
-                    <h3 class="text-xl font-bold">{{ a.startup?.nome }}</h3>
+                    <h3 class="break-words text-lg font-bold leading-snug sm:text-xl">{{ a.startup?.nome }}</h3>
                     @if (a.startup?.descricao) {
-                      <p class="text-gray-600">{{ a.startup?.descricao }}</p>
+                      <p class="break-words text-sm text-gray-600 sm:text-base">{{ a.startup?.descricao }}</p>
                     }
-                    <p class="mt-2 font-medium text-ponti-marinho">{{ quando(a) }}</p>
-                    <p class="text-sm text-gray-600">{{ pagamento(a) }}</p>
-                    @if (a.mensagem) {
-                      <p class="mt-3 rounded-lg bg-gray-50 p-3 text-gray-700">"{{ a.mensagem }}"</p>
-                    }
-                    @if (a.startup) {
-                      <a [routerLink]="['/startups', a.startup.id, 'perfil']" class="mt-2 inline-block text-sm font-semibold text-ponti-roxo hover:underline">
-                        Ver perfil da startup
-                      </a>
-                    }
+                    <span class="mt-2 inline-flex w-fit max-w-full rounded-full px-3 py-1 text-xs font-medium sm:text-sm" [class]="classe(a)">{{ rotulo(a) }}</span>
                   </div>
-                  <span class="shrink-0 rounded-full px-4 py-1 text-sm font-medium" [class]="classe(a)">{{ rotulo(a) }}</span>
                 </div>
 
-                <div class="mt-5 flex flex-col gap-3">
+                <div class="mt-4 rounded-xl bg-gray-50 px-4 py-3">
+                  <p class="font-medium text-ponti-marinho">{{ quando(a) }}</p>
+                  <p class="text-sm text-gray-600">{{ pagamento(a) }}</p>
+                </div>
+                @if (a.mensagem) {
+                  <p class="mt-3 break-words rounded-xl bg-gray-50 p-3 text-gray-700">"{{ a.mensagem }}"</p>
+                }
+                @if (a.startup) {
+                  <a [routerLink]="['/startups', a.startup.id, 'perfil']" class="mt-1 inline-flex min-h-12 items-center text-sm font-semibold text-ponti-roxo hover:underline">
+                    Ver perfil da startup
+                  </a>
+                }
+
+                <div class="mt-3 flex flex-col gap-3">
                   <label class="flex flex-col gap-1">
                     <span class="text-sm font-medium">Link da reunião no Google Meet</span>
                     <input
                       type="url"
+                      inputmode="url"
+                      autocomplete="off"
                       [name]="'link-' + a.id"
                       [(ngModel)]="links[a.id]"
                       placeholder="https://meet.google.com/abc-defg-hij"
-                      class="rounded-lg border border-gray-300 px-3 py-2 focus:border-ponti-roxo focus:outline-none focus:ring-2 focus:ring-ponti-roxo/30"
+                      class="min-h-13 w-full min-w-0 rounded-xl border border-gray-300 px-3 py-2 text-[16px] focus:border-ponti-roxo focus:outline-none focus:ring-2 focus:ring-ponti-roxo/30"
                     />
                   </label>
                   <p class="text-xs text-gray-500">
@@ -184,12 +195,12 @@
                     <a href="https://meet.google.com/new" target="_blank" rel="noopener noreferrer" class="underline">meet.google.com/new</a>
                     e cole o link aqui.
                   </p>
-                  <div class="flex gap-3">
+                  <div class="grid grid-cols-2 gap-3 sm:flex">
                     <button
                       type="button"
                       (click)="confirmar(a)"
                       [disabled]="agindoId() !== null"
-                      class="cursor-pointer rounded-lg bg-ponti-roxo px-6 py-2 font-medium text-white transition hover:brightness-95 disabled:opacity-60"
+                      class="flex min-h-13 cursor-pointer items-center justify-center rounded-xl bg-ponti-roxo px-6 py-2 font-medium text-white transition hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ponti-marinho disabled:opacity-60"
                     >
                       Confirmar
                     </button>
@@ -197,7 +208,7 @@
                       type="button"
                       (click)="recusar(a)"
                       [disabled]="agindoId() !== null"
-                      class="cursor-pointer rounded-lg border border-gray-300 bg-white px-6 py-2 font-medium text-gray-700 transition hover:bg-gray-50 disabled:opacity-60"
+                      class="flex min-h-13 cursor-pointer items-center justify-center rounded-xl border border-gray-300 bg-white px-6 py-2 font-medium text-gray-700 transition hover:bg-gray-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ponti-roxo disabled:opacity-60"
                     >
                       Recusar
                     </button>
@@ -223,27 +234,27 @@
             <h2 class="mt-8 text-2xl font-medium">Mentores sugeriram uma mentoria</h2>
           <ul class="mt-4 flex flex-col gap-4">
             @for (c of sugestoesPendentes(); track c.id) {
-              <li class="rounded-xl border border-ponti-lilas bg-ponti-lilas/10 p-6">
-                <h3 class="text-xl font-bold">{{ c.mentor?.nome }}</h3>
+              <li class="rounded-2xl border border-ponti-lilas bg-ponti-lilas/10 p-4 sm:p-6">
+                <h3 class="break-words text-lg font-bold sm:text-xl">{{ c.mentor?.nome }}</h3>
                 @if (c.mentor?.areasAtuacao) {
                   <p class="mt-1 text-gray-600">{{ c.mentor?.areasAtuacao }}</p>
                 }
                 <p class="mt-2 text-ponti-marinho">{{ valorDoMentor(c) }}</p>
-                <div class="mt-4 flex flex-wrap gap-3">
+                <div class="mt-4 flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:gap-3">
                   <a
                     [routerLink]="['/mentores', c.mentor?.id, 'agendar']"
-                    class="rounded-lg bg-ponti-roxo px-6 py-2 font-medium text-white transition hover:bg-ponti-roxo/90"
+                    class="flex min-h-13 items-center justify-center rounded-xl bg-ponti-roxo px-6 py-2 text-center font-medium text-white transition hover:bg-ponti-roxo/90"
                   >
                     Ver horários e agendar
                   </a>
-                  <a [routerLink]="['/mentores', c.mentor?.id, 'perfil']" class="rounded-lg border border-gray-300 bg-white px-6 py-2 font-medium text-gray-700 hover:bg-gray-50">
+                  <a [routerLink]="['/mentores', c.mentor?.id, 'perfil']" class="flex min-h-13 items-center justify-center rounded-xl border border-gray-300 bg-white px-6 py-2 text-center font-medium text-gray-700 hover:bg-gray-50">
                     Ver perfil
                   </a>
                   <button
                     type="button"
                     (click)="dispensarSugestao(c)"
                     [disabled]="agindoId() !== null"
-                    class="cursor-pointer px-2 py-2 text-sm font-semibold text-gray-500 hover:underline disabled:opacity-60"
+                    class="min-h-12 cursor-pointer px-2 py-2 text-sm font-semibold text-gray-500 hover:underline disabled:opacity-60"
                   >
                     Dispensar
                   </button>
@@ -281,8 +292,8 @@
           <h2 class="mt-8 text-2xl font-medium">Histórico</h2>
         <ul class="mt-4 flex flex-col gap-3">
           @for (a of historico(); track a.id) {
-            <li class="rounded-xl border border-gray-200 bg-white p-4">
-              <div class="flex items-start justify-between gap-3">
+            <li class="rounded-2xl border border-gray-200 bg-white p-4">
+              <div class="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between sm:gap-3">
                 <div class="flex min-w-0 items-start gap-3">
                   @if (outraParte(a)?.fotoUrl) {
                     <img [src]="outraParte(a)?.fotoUrl" alt="" class="size-11 text-sm shrink-0 rounded-full border border-gray-200 object-cover" />
@@ -295,7 +306,7 @@
                     <p class="text-sm text-gray-500">{{ pagamento(a) }}</p>
                   </div>
                 </div>
-                <span class="shrink-0 rounded-full px-3 py-1 text-xs font-medium" [class]="classe(a)">{{ rotulo(a) }}</span>
+                <span class="w-fit shrink-0 rounded-full px-3 py-1 text-xs font-medium" [class]="classe(a)">{{ rotulo(a) }}</span>
               </div>
 
               @if (a.avaliacao; as av) {
