@@ -50,6 +50,14 @@ public class MentorService {
                 .map(r::aplicar).toList();
     }
 
+    // Perfil aberto por outra pessoa (GET /mentores/{id}): mentor bloqueado pelo admin responde 404
+    public MentorResposta buscarPerfil(Long id) {
+        if (contasBloqueadas.mentorBloqueado(id)) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Mentor não encontrado(a)");
+        }
+        return buscar(id);
+    }
+
     public MentorResposta buscar(Long id) {
         return reputacao().aplicar(buscarEntidade(id));
     }

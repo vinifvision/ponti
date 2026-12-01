@@ -4,5 +4,7 @@ package com.ponti.api.model;
 public enum AcaoAuditoria {
     BLOQUEAR_USUARIO, DESBLOQUEAR_USUARIO,
     // LGPD: aceite dos termos no cadastro, download dos dados pela pessoa e exclusão da conta
-    ACEITAR_TERMOS, BAIXAR_DADOS, EXCLUIR_CONTA
+    ACEITAR_TERMOS, BAIXAR_DADOS, EXCLUIR_CONTA,
+    // Segurança: senha errada no login de uma conta que existe (ver LoginService)
+    LOGIN_FALHOU
 }

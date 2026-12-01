@@ -114,6 +114,10 @@ public class StartupController {
     // READ (um)
     @GetMapping("/{id}")
     public Startup buscar(@PathVariable Long id) {
+        // Startup bloqueada pelo admin: 404, como nas listas (onde ela some)
+        if (contasBloqueadas.startupBloqueada(id)) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Startup não encontrado(a)");
+        }
         return repository.findById(id).orElseThrow(() ->
                 new ResponseStatusException(HttpStatus.NOT_FOUND, "Startup não encontrado(a)"));
     }

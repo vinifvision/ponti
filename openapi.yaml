@@ -143,7 +143,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/Startup"
         "404":
-          description: Não encontrado
+          description: Não encontrado, ou conta bloqueada pelo administrador (some como nas listas)
     put:
       tags: [Startups]
       summary: Atualiza o perfil (só a própria startup)
@@ -229,7 +229,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/Mentor"
         "404":
-          description: Não encontrado
+          description: Não encontrado, ou conta bloqueada pelo administrador (some como nas listas)
     put:
       tags: [Mentores]
       summary: Atualiza o perfil (só o próprio mentor)
@@ -896,6 +896,11 @@ paths:
           description: E-mail ou senha inválidos (mesma resposta para os dois casos)
         "403":
           description: Conta bloqueada pelo administrador (só aparece com a senha certa)
+        "429":
+          description: >-
+            Muitas tentativas: 5 senhas erradas na mesma conta em 15 minutos pausam o login dessa conta
+            até a tentativa mais antiga sair da janela (vale mesmo com a senha certa). Cada senha errada
+            numa conta que existe fica no registro de auditoria como LOGIN_FALHOU.
   /auth/me:
     get:
       tags: [Auth]
@@ -2298,7 +2303,7 @@ components:
         id: { type: integer, format: int64 }
         autorUsuarioId: { type: integer, format: int64 }
         autorEmail: { type: string }
-        acao: { type: string, enum: [BLOQUEAR_USUARIO, DESBLOQUEAR_USUARIO, ACEITAR_TERMOS, BAIXAR_DADOS, EXCLUIR_CONTA] }
+        acao: { type: string, enum: [BLOQUEAR_USUARIO, DESBLOQUEAR_USUARIO, ACEITAR_TERMOS, BAIXAR_DADOS, EXCLUIR_CONTA, LOGIN_FALHOU] }
         alvoUsuarioId: { type: integer, format: int64, nullable: true }
         alvoDescricao: { type: string, nullable: true, example: "VetNorte (vetnorte@exemplo.com)" }
         motivo: { type: string, nullable: true }
