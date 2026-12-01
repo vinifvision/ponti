@@ -1,8 +1,8 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, OnInit, computed, inject, signal, viewChild } from '@angular/core';
-import { Observable, forkJoin } from 'rxjs';
+import { Component, OnDestroy, OnInit, computed, inject, signal, viewChild } from '@angular/core';
+import { Observable, forkJoin, map, of, switchMap, tap } from 'rxjs';
 import { FormsModule } from '@angular/forms';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { PerfilLogadoService } from '../../auth/perfil-logado.service';
 import { SessaoService } from '../../auth/sessao.service';
 import { mensagemDeErro } from '../../auth/mensagem-erro';
@@ -25,6 +25,8 @@ import { ProtegeSaida } from '../../shared/sair-sem-salvar.guard';
 // "Editar perfil" (rota /perfil/editar): a startup ou o mentor edita os próprios dados.
 // Quem chega aqui vem do botão "Editar perfil" da página do próprio perfil (/perfil).
 // Salva com PATCH, mandando só os campos do formulário (o resto do perfil não é tocado).
+// Nada vai para o servidor antes do "Salvar alterações": a foto escolhida no computador e as certificações
+// ficam pendentes até lá. "Cancelar" descarta tudo e volta ao perfil.
 // Se houver alterações não salvas, pede confirmação antes de sair da tela (troca de página no app,
 // botão voltar) e o navegador avisa ao fechar ou recarregar a aba.
 @Component({
@@ -34,12 +36,14 @@ import { ProtegeSaida } from '../../shared/sair-sem-salvar.guard';
   templateUrl: './editar-perfil.component.html',
   host: { '(window:beforeunload)': 'avisarAoFecharAba($event)' },
 })
-export class EditarPerfilComponent implements OnInit, ProtegeSaida {
+export class EditarPerfilComponent implements OnInit, OnDestroy, ProtegeSaida {
   private sessao = inject(SessaoService);
   private mentorService = inject(MentorService);
   private startupService = inject(StartupService);
   private perfilLogado = inject(PerfilLogadoService);
+  private router = inject(Router);
   private saida = viewChild.required(DialogoConfirmacaoComponent);
+  private certificacoes = viewChild(EditorCertificacoesComponent);
 
   // O nível de maturidade é só leitura aqui: muda pelo questionário (/perfil/maturidade)
   readonly nivelMaximo = NIVEL_MAXIMO;
@@ -48,6 +52,12 @@ export class EditarPerfilComponent implements OnInit, ProtegeSaida {
   readonly ufs = UFS;
   // Fica true se o link da foto não abrir: a prévia mostra as iniciais e um aviso
   fotoQuebrou = signal(false);
+  // Foto escolhida no computador: fica só na prévia até o "Salvar alterações"
+  fotoPendente = signal<File | null>(null);
+  previaFoto = signal<string | null>(null);
+  erroFoto = signal('');
+  // true depois do "Cancelar": sai sem perguntar
+  private descartando = false;
 
   ehMentor = computed(() => this.sessao.mentorId() !== null);
   carregando = signal(true);
@@ -116,6 +126,11 @@ export class EditarPerfilComponent implements OnInit, ProtegeSaida {
     return this.ehMentor() ? this.mentor.fotoUrl : this.startup.fotoUrl;
   }
 
+  // O que a prévia mostra: a foto escolhida no computador (ainda não enviada) ou o link do perfil
+  fotoExibida(): string | null | undefined {
+    return this.previaFoto() ?? this.foto();
+  }
+
   nome(): string {
     return (this.ehMentor() ? this.mentor.nome : this.startup.nome) ?? '';
   }
@@ -132,7 +147,7 @@ export class EditarPerfilComponent implements OnInit, ProtegeSaida {
     }
     // Foto ou logo: só link de site (http/https), igual ao cadastro
     const fotoDigitada = this.foto()?.trim();
-    if (fotoDigitada && !linkSeguro(fotoDigitada)) {
+    if (!this.fotoPendente() && fotoDigitada && !linkSeguro(fotoDigitada)) {
       this.erro.set('O link da foto não parece válido. Cole o link direto da imagem.');
       return;
     }
@@ -153,7 +168,8 @@ export class EditarPerfilComponent implements OnInit, ProtegeSaida {
       // Sem número não há o que compartilhar
       compartilharWhatsapp: !!this.whatsapp.trim() && this.compartilharWhatsapp,
     };
-    const pedido: Observable<{ nome: string; fotoUrl?: string | null }> =
+    // Montado só na hora de enviar, para já usar o link da foto que acabou de subir
+    const pedidoPerfil = (): Observable<{ nome: string; fotoUrl?: string | null }> =>
       mentorId !== null
         ? this.mentorService.atualizarParcial(mentorId, {
             nome: this.mentor.nome,
@@ -189,6 +205,23 @@ export class EditarPerfilComponent implements OnInit, ProtegeSaida {
             ...contato,
           });
 
+    // 1) Foto escolhida no computador (se houver): envia e usa o link devolvido pelo servidor
+    const arquivo = this.fotoPendente();
+    const envioFoto: Observable<unknown> = arquivo
+      ? (mentorId !== null ? this.mentorService.enviarFoto(mentorId, arquivo) : this.startupService.enviarFoto(startupId!, arquivo)).pipe(
+          tap(({ fotoUrl }) => {
+            if (this.ehMentor()) this.mentor.fotoUrl = fotoUrl;
+            else this.startup.fotoUrl = fotoUrl;
+            this.descartarFotoPendente();
+          }),
+        )
+      : of(null);
+    // 2) Dados do perfil  3) Certificações adicionadas ou removidas
+    const pedido = envioFoto.pipe(
+      switchMap(() => pedidoPerfil()),
+      switchMap((perfil) => (this.certificacoes()?.salvarPendencias() ?? of(undefined)).pipe(map(() => perfil))),
+    );
+
     pedido.subscribe({
       next: (perfil) => {
         this.salvando.set(false);
@@ -204,6 +237,46 @@ export class EditarPerfilComponent implements OnInit, ProtegeSaida {
     });
   }
 
+  // "Escolher foto do computador": guarda o arquivo e mostra a prévia. O envio acontece no "Salvar alterações".
+  escolherFoto(campo: HTMLInputElement) {
+    const arquivo = campo.files?.[0];
+    campo.value = ''; // permite escolher o mesmo arquivo de novo
+    if (!arquivo) return;
+    if (!['image/png', 'image/jpeg', 'image/webp'].includes(arquivo.type)) {
+      this.erroFoto.set('Use uma imagem PNG, JPG ou WEBP.');
+      return;
+    }
+    if (arquivo.size > 2 * 1024 * 1024) {
+      this.erroFoto.set('A imagem passa de 2 MB. Escolha uma menor.');
+      return;
+    }
+    this.erroFoto.set('');
+    this.descartarFotoPendente();
+    this.fotoPendente.set(arquivo);
+    // Link temporário só deste navegador, para a prévia
+    this.previaFoto.set(URL.createObjectURL(arquivo));
+    this.fotoQuebrou.set(false);
+  }
+
+  // Tira a foto escolhida (ainda não enviada) e libera a prévia da memória
+  descartarFotoPendente() {
+    const previa = this.previaFoto();
+    if (previa) URL.revokeObjectURL(previa);
+    this.previaFoto.set(null);
+    this.fotoPendente.set(null);
+  }
+
+  // "Cancelar": descarta tudo o que não foi salvo e volta ao perfil, sem perguntar
+  cancelar() {
+    this.descartando = true;
+    this.descartarFotoPendente();
+    this.router.navigate(['/perfil']);
+  }
+
+  ngOnDestroy() {
+    this.descartarFotoPendente();
+  }
+
   private situacaoAtual(): string {
     return fotografar(
       this.ehMentor()
@@ -213,13 +286,14 @@ export class EditarPerfilComponent implements OnInit, ProtegeSaida {
   }
 
   temAlteracoes(): boolean {
-    return !this.carregando() && this.situacaoSalva !== '' && this.situacaoAtual() !== this.situacaoSalva;
+    if (this.carregando() || this.situacaoSalva === '') return false;
+    return this.situacaoAtual() !== this.situacaoSalva || this.fotoPendente() !== null || !!this.certificacoes()?.temPendencias();
   }
 
   // Chamado pelo guard antes de trocar de página (links da navbar, "Voltar", botão voltar do navegador)
   podeSair(): boolean | Promise<boolean> {
     // Sem login (sessão vencida) não dá mais para salvar, então não adianta segurar a pessoa aqui
-    if (!this.sessao.logado() || !this.temAlteracoes()) return true;
+    if (this.descartando || !this.sessao.logado() || !this.temAlteracoes()) return true;
     return this.saida().perguntar();
   }
 

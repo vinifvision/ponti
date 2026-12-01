@@ -28,11 +28,13 @@ public class MentorService {
     private final AgendamentoRepository agendamentoRepository;
     private final Clock relogio;
     private final ContasBloqueadas contasBloqueadas;
+    private final FotoPerfilService fotoPerfilService;
 
     public MentorService(MentorRepository mentorRepository, AvaliacaoRepository avaliacaoRepository,
                          AgendamentoRepository agendamentoRepository, Clock relogio,
-                         ContasBloqueadas contasBloqueadas) {
+                         ContasBloqueadas contasBloqueadas, FotoPerfilService fotoPerfilService) {
         this.contasBloqueadas = contasBloqueadas;
+        this.fotoPerfilService = fotoPerfilService;
         this.mentorRepository = mentorRepository;
         this.avaliacaoRepository = avaliacaoRepository;
         this.agendamentoRepository = agendamentoRepository;
@@ -46,6 +48,14 @@ public class MentorService {
         return mentorRepository.findAll().stream()
                 .filter(m -> !bloqueados.contains(m.getId()))
                 .map(r::aplicar).toList();
+    }
+
+    // Perfil aberto por outra pessoa (GET /mentores/{id}): mentor bloqueado pelo admin responde 404
+    public MentorResposta buscarPerfil(Long id) {
+        if (contasBloqueadas.mentorBloqueado(id)) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Mentor não encontrado(a)");
+        }
+        return buscar(id);
     }
 
     public MentorResposta buscar(Long id) {
@@ -65,7 +75,15 @@ public class MentorService {
         if (dados.anosExperiencia() != null) m.setAnosExperiencia(dados.anosExperiencia());
         if (dados.valorSessao() != null) m.setValorSessao(dados.valorSessao());
         if (dados.duracaoSessaoMinutos() != null) m.setDuracaoSessaoMinutos(dados.duracaoSessaoMinutos());
-        if (dados.fotoUrl() != null) m.setFotoUrl(vazioViraNulo(dados.fotoUrl()));
+        if (dados.fotoUrl() != null) {
+            String nova = vazioViraNulo(dados.fotoUrl());
+            // Trocou a foto enviada por um link (ou apagou): o arquivo antigo sai do armazenamento
+            if (m.getFotoArquivo() != null && !java.util.Objects.equals(nova, m.getFotoUrl())) {
+                fotoPerfilService.apagar(m.getFotoArquivo());
+                m.setFotoArquivo(null);
+            }
+            m.setFotoUrl(nova);
+        }
         if (dados.videoUrl() != null) m.setVideoUrl(vazioViraNulo(dados.videoUrl()));
         if (dados.linkedinUrl() != null) m.setLinkedinUrl(vazioViraNulo(dados.linkedinUrl()));
         if (dados.cidade() != null) m.setCidade(vazioViraNulo(dados.cidade()));

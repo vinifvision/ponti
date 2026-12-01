@@ -7,7 +7,13 @@
   <base href="/">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#c8a2fd">
-  <link rel="icon" type="image/x-icon" href="favicon.ico">
+  <!-- Logo minimizada da Ponti (a mesma da navbar no celular). O FaviconService troca por uma versão com bolinha quando há notificações não lidas. -->
+  <link rel="icon" type="image/svg+xml" href="logo-mini.svg">
+  <!-- PWA: manifest (app instalável) e ícone da tela inicial do iPhone. -->
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Ponti">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">

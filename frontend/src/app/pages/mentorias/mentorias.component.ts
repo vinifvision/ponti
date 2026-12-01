@@ -1,14 +1,16 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { NgTemplateOutlet } from '@angular/common';
-import { Component, OnInit, computed, inject, input, signal } from '@angular/core';
+import { Component, OnInit, computed, inject, input, signal, viewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { AgendaService } from '../../agenda/agenda.service';
 import { SessaoService } from '../../auth/sessao.service';
 import { mensagemDeErro } from '../../auth/mensagem-erro';
 import { ConviteService } from '../../convites/convite.service';
+import { NotificacaoService } from '../../notificacoes/notificacao.service';
 import { Agendamento, ConviteDetalhe, StatusAgendamento } from '../../models';
 import { AbasListaComponent } from '../../shared/abas-lista/abas-lista.component';
+import { AvisoMeetComponent } from '../../shared/aviso-meet/aviso-meet.component';
 import { AbaLista, escolherAba } from '../../shared/abas-lista/abas-lista.utils';
 import { dataHoraCompleta, hora, jaPassou } from '../../shared/data.utils';
 import { descreverMaturidade } from '../../shared/maturidade.utils';
@@ -36,16 +38,20 @@ const ROTULOS_ABAS: Record<AbaMentoria, string> = {
 @Component({
   selector: 'app-mentorias',
   standalone: true,
-  imports: [FormsModule, RouterLink, EstrelasComponent, NgTemplateOutlet, AbasListaComponent],
+  imports: [FormsModule, RouterLink, EstrelasComponent, NgTemplateOutlet, AbasListaComponent, AvisoMeetComponent],
   templateUrl: './mentorias.component.html',
 })
 export class MentoriasComponent implements OnInit {
   private agendaService = inject(AgendaService);
   private conviteService = inject(ConviteService);
   private sessao = inject(SessaoService);
+  private notificacoes = inject(NotificacaoService);
 
   // Vem da URL (?aba=...) por withComponentInputBinding
   aba = input<string>();
+
+  // Aviso sobre o tempo das reuniões do Google Meet (ao confirmar e ao entrar)
+  private avisoMeet = viewChild.required(AvisoMeetComponent);
 
   ehMentor = computed(() => this.sessao.tipo() === 'MENTOR');
   agendamentos = signal<Agendamento[]>([]);
@@ -159,7 +165,13 @@ export class MentoriasComponent implements OnInit {
       this.erro.set('Cole o link da reunião do Google Meet (começa com https://) para confirmar.');
       return;
     }
-    this.agir(a.id, this.agendaService.confirmar(a.id, link));
+    // Depois de confirmar, o mentor recebe o aviso sobre o limite de tempo do Meet
+    this.agir(a.id, this.agendaService.confirmar(a.id, link), () => this.avisoMeet().avisarConfirmacao(a.startup?.nome));
+  }
+
+  // Antes de abrir o Meet, explica o limite de tempo (quem já leu e marcou "não mostrar" entra direto)
+  entrarNaReuniao(url: string) {
+    this.avisoMeet().entrar(url, this.ehMentor() ? 'MENTOR' : 'STARTUP');
   }
 
   recusar(a: Agendamento) {
@@ -168,7 +180,15 @@ export class MentoriasComponent implements OnInit {
 
   cancelar(a: Agendamento) {
     if (!confirm('Cancelar esta mentoria?')) return;
-    this.agir(a.id, this.agendaService.cancelar(a.id));
+    // Quem cancela não precisa ser avisado do próprio cancelamento (só a outra parte recebe a notificação)
+    // O registro vem ANTES da requisição: nem a consulta que cruzar com ela vai tratar o cancelamento como externo
+    this.notificacoes.registrarCancelamentoProprio(a.id);
+    this.agir(
+      a.id,
+      this.agendaService.cancelar(a.id),
+      () => this.notificacoes.atualizar(),
+      () => this.notificacoes.desfazerCancelamentoProprio(a.id),
+    );
   }
 
   dispensarSugestao(c: ConviteDetalhe) {
@@ -223,7 +243,12 @@ export class MentoriasComponent implements OnInit {
     return iniciais(nome ?? '');
   }
 
-  private agir(id: number, requisicao: ReturnType<AgendaService['recusar']>) {
+  private agir(
+    id: number,
+    requisicao: ReturnType<AgendaService['recusar']>,
+    aoConcluir?: () => void,
+    aoFalhar?: () => void,
+  ) {
     if (this.agindoId() !== null) return;
     this.agindoId.set(id);
     this.erro.set('');
@@ -231,11 +256,13 @@ export class MentoriasComponent implements OnInit {
       next: () => {
         this.agindoId.set(null);
         this.carregar();
+        aoConcluir?.();
       },
       error: (e: HttpErrorResponse) => {
         this.agindoId.set(null);
         this.erro.set(mensagemDeErro(e, 'Não foi possível concluir a ação. Tente novamente.'));
         this.carregar();
+        aoFalhar?.();
       },
     });
   }

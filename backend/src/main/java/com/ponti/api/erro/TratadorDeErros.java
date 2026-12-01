@@ -3,6 +3,7 @@ package com.ponti.api.erro;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
+import org.hibernate.exception.ConstraintViolationException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -83,7 +84,7 @@ public class TratadorDeErros extends ResponseEntityExceptionHandler {
     // O detalhe técnico vai só para o log, nunca para a resposta.
     @ExceptionHandler(DataIntegrityViolationException.class)
     public ResponseEntity<Object> integridade(DataIntegrityViolationException ex, WebRequest request) {
-        log.warn("Violação de integridade em {}: {}", rota(request), ex.getMostSpecificCause().getMessage());
+        log.warn("Violação de integridade em {}: {}", rota(request), resumoSemDados(ex));
         ProblemDetail problema = Problemas.criar(HttpStatus.CONFLICT,
                 "Não foi possível salvar porque já existe um registro igual. Atualize a página e confira.", rota(request));
         return ResponseEntity.status(HttpStatus.CONFLICT).body(problema);
@@ -130,6 +131,24 @@ public class TratadorDeErros extends ResponseEntityExceptionHandler {
 
     private static Map<String, String> campo(FieldError erro) {
         return Map.of("campo", erro.getField(), "mensagem", String.valueOf(erro.getDefaultMessage()));
+    }
+
+    // LGPD: a mensagem do banco costuma trazer o valor repetido (ex.: "Key (email)=(ana@gmail.com) already
+    // exists"). No log fica só o nome da regra quebrada ou o tipo do erro, nunca o dado da pessoa.
+    static String resumoSemDados(Throwable ex) {
+        for (Throwable causa = ex; causa != null; causa = causa.getCause()) {
+            if (causa instanceof ConstraintViolationException violacao && violacao.getConstraintName() != null) {
+                return "regra " + violacao.getConstraintName();
+            }
+            if (causa.getCause() == causa) {
+                break;
+            }
+        }
+        Throwable raiz = ex;
+        while (raiz.getCause() != null && raiz.getCause() != raiz) {
+            raiz = raiz.getCause();
+        }
+        return raiz.getClass().getSimpleName();
     }
 
     private static String rota(WebRequest request) {

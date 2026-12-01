@@ -17,8 +17,8 @@
     <form (ngSubmit)="salvar()" class="mt-8 grid gap-8">
       <!-- Foto e nome -->
       <div class="flex flex-col gap-6 rounded-xl border border-gray-200 bg-white p-6 sm:flex-row sm:items-center">
-        @if (foto() && !fotoQuebrou()) {
-          <img (error)="fotoQuebrou.set(true)" [src]="foto()" alt="Pré-visualização da foto" class="size-28 shrink-0 rounded-xl border border-gray-200 object-cover" />
+        @if (fotoExibida() && !fotoQuebrou()) {
+          <img (error)="fotoQuebrou.set(true)" [src]="fotoExibida()" alt="Pré-visualização da foto" class="size-28 shrink-0 rounded-xl border border-gray-200 object-cover" />
         } @else {
           <span class="flex size-28 shrink-0 items-center justify-center rounded-xl bg-ponti-lilas/40 text-3xl font-semibold text-ponti-marinho" aria-hidden="true">{{ iniciais() }}</span>
         }
@@ -30,8 +30,8 @@
             </label>
             <label class="grid gap-1">
               <span class="text-sm font-medium text-gray-700">Link da foto</span>
-              <input name="foto" maxlength="500" [(ngModel)]="mentor.fotoUrl" (ngModelChange)="fotoQuebrou.set(false)" placeholder="https://..." class="campo" />
-            <span class="text-xs text-gray-500">Cole o link direto da imagem (termina em .png, .jpg ou .webp).</span>
+              <input name="foto" maxlength="500" [(ngModel)]="mentor.fotoUrl" (ngModelChange)="fotoQuebrou.set(false); descartarFotoPendente()" placeholder="https://..." class="campo" />
+            <span class="text-xs text-gray-500">Ou cole o link direto da imagem (termina em .png, .jpg ou .webp).</span>
             @if (fotoQuebrou()) {
               <span class="text-xs text-red-600" role="alert">Não conseguimos abrir essa imagem. Confira se o link é da imagem, e não de uma página.</span>
             }
@@ -43,12 +43,34 @@
             </label>
             <label class="grid gap-1">
               <span class="text-sm font-medium text-gray-700">Link do logo</span>
-              <input name="foto" maxlength="500" [(ngModel)]="startup.fotoUrl" (ngModelChange)="fotoQuebrou.set(false)" placeholder="https://..." class="campo" />
-            <span class="text-xs text-gray-500">Cole o link direto da imagem (termina em .png, .jpg ou .webp).</span>
+              <input name="foto" maxlength="500" [(ngModel)]="startup.fotoUrl" (ngModelChange)="fotoQuebrou.set(false); descartarFotoPendente()" placeholder="https://..." class="campo" />
+            <span class="text-xs text-gray-500">Ou cole o link direto da imagem (termina em .png, .jpg ou .webp).</span>
             @if (fotoQuebrou()) {
               <span class="text-xs text-red-600" role="alert">Não conseguimos abrir essa imagem. Confira se o link é da imagem, e não de uma página.</span>
             }
             </label>
+          }
+
+          <!-- Escolher a foto do computador (só vai para o servidor no "Salvar alterações") -->
+          <div class="flex flex-wrap items-center gap-3">
+            <input #arquivoFoto type="file" accept="image/png,image/jpeg,image/webp" class="hidden" (change)="escolherFoto(arquivoFoto)" />
+            <button
+              type="button"
+              (click)="arquivoFoto.click()"
+              class="cursor-pointer rounded-lg border border-ponti-roxo px-4 py-2 font-medium text-ponti-roxo transition hover:bg-ponti-lilas/20 disabled:cursor-default disabled:opacity-60"
+            >
+              {{ ehMentor() ? 'Escolher foto do computador' : 'Escolher logo do computador' }}
+            </button>
+            <span class="text-xs text-gray-500">PNG, JPG ou WEBP, até 2 MB.</span>
+          </div>
+          @if (erroFoto()) {
+            <p class="text-sm text-red-600" role="alert">{{ erroFoto() }}</p>
+          }
+          @if (fotoPendente()) {
+            <p class="text-sm text-ponti-marinho" role="status">
+              Nova imagem escolhida. Ela só será salva quando você clicar em "Salvar alterações".
+              <button type="button" (click)="descartarFotoPendente()" class="cursor-pointer font-medium text-ponti-roxo underline">Desfazer</button>
+            </p>
           }
         </div>
       </div>
@@ -242,13 +264,21 @@
         <p class="rounded-lg bg-red-50 p-4 text-red-700" role="alert">{{ erro() }}</p>
       }
 
-      <div class="flex items-center gap-4">
+      <div class="flex flex-wrap items-center gap-4">
         <button
           type="submit"
           [disabled]="salvando()"
           class="cursor-pointer rounded-lg bg-ponti-roxo px-8 py-3 text-lg font-medium text-white transition hover:bg-ponti-roxo/90 disabled:opacity-60"
         >
           {{ salvando() ? 'Salvando...' : 'Salvar alterações' }}
+        </button>
+        <button
+          type="button"
+          (click)="cancelar()"
+          [disabled]="salvando()"
+          class="cursor-pointer rounded-lg border border-gray-300 px-8 py-3 text-lg font-medium text-gray-700 transition hover:bg-gray-50 disabled:cursor-default disabled:opacity-60"
+        >
+          Cancelar
         </button>
         @if (sucesso()) {
           <span class="flex items-center gap-2 font-medium text-green-700" role="status">

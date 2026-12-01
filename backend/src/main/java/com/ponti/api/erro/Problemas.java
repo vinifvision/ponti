@@ -33,6 +33,7 @@ public final class Problemas {
             case PAYMENT_REQUIRED -> "Pagamento recusado";
             case UNPROCESSABLE_ENTITY -> "Não foi possível concluir";
             case PAYLOAD_TOO_LARGE -> "Arquivo grande demais";
+            case TOO_MANY_REQUESTS -> "Muitas tentativas";
             default -> status.is5xxServerError() ? "Erro interno" : status.getReasonPhrase();
         };
     }

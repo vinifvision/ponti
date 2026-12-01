@@ -118,7 +118,7 @@ public class MentorController {
     // READ (um)
     @GetMapping("/{id}")
     public MentorResposta buscar(@PathVariable Long id) {
-        return mentorService.buscar(id);
+        return mentorService.buscarPerfil(id);
     }
 
     // Mentores são criados pelo cadastro (POST /auth/cadastro/mentor), que cria também o login.
@@ -133,6 +133,7 @@ public class MentorController {
         // O WhatsApp e a autorização não vêm no JSON (@JsonIgnore); sem isto o PUT os apagaria
         body.setWhatsapp(atual.getWhatsapp());
         body.setCompartilharWhatsapp(atual.isCompartilharWhatsapp());
+        body.setFotoArquivo(atual.getFotoArquivo());
         return repository.save(body);
     }
 

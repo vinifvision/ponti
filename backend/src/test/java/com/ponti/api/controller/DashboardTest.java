@@ -146,11 +146,37 @@ class DashboardTest {
                     .andExpect(jsonPath("$.destaques[0].chave").value("startups"))
                     .andExpect(jsonPath("$.destaques[0].atual").value(3))
                     .andExpect(jsonPath("$.destaques[0].anterior").value(1))
-                    .andExpect(jsonPath("$.destaques[2].chave").value("matches"))
-                    .andExpect(jsonPath("$.destaques[2].atual").value(1))
-                    .andExpect(jsonPath("$.destaques[2].anterior").value(1))
-                    .andExpect(jsonPath("$.destaques[3].chave").value("mentorias"))
-                    .andExpect(jsonPath("$.destaques[3].atual").value(1));
+                    .andExpect(jsonPath("$.destaques[3].chave").value("matches"))
+                    .andExpect(jsonPath("$.destaques[3].atual").value(1))
+                    .andExpect(jsonPath("$.destaques[3].anterior").value(1))
+                    .andExpect(jsonPath("$.destaques[4].chave").value("mentorias"))
+                    .andExpect(jsonPath("$.destaques[4].atual").value(1));
+        }
+
+        // Período: convite S2->M2 (há 9 dias) e pedidos S1->M1 (há 4) e S2->M2 (há 5).
+        // Anterior: convite S4->M2 (há 38 dias). Os pedidos ao M3 (há 72 e 80 dias) ficam fora dos dois.
+        @Test
+        void contaOsInteressesDoPeriodoEDoAnterior() throws Exception {
+            dashboard()
+                    .andExpect(jsonPath("$.destaques[2].chave").value("interesses"))
+                    .andExpect(jsonPath("$.destaques[2].atual").value(3))
+                    .andExpect(jsonPath("$.destaques[2].anterior").value(1));
+        }
+
+        // Conexões: S1-M1 (pedido confirmado), S4-M2 (convite aceito) e S4-M3 (dois pedidos, conta 1 vez)
+        @Test
+        void mostraOsTotaisDaPlataformaHoje() throws Exception {
+            dashboard()
+                    .andExpect(jsonPath("$.plataforma.startups").value(4))
+                    .andExpect(jsonPath("$.plataforma.mentores").value(3))
+                    .andExpect(jsonPath("$.plataforma.conexoes").value(3));
+        }
+
+        @Test
+        void contaBloqueadaNaoEntraNosTotais() throws Exception {
+            u2.bloquear("Teste", Instant.now());
+            usuarioRepository.save(u2);
+            dashboard().andExpect(jsonPath("$.plataforma.startups").value(3));
         }
     }
 

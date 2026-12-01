@@ -13,6 +13,8 @@ import { PerfilStartupComponent } from './pages/perfil-startup/perfil-startup.co
 import { PerfilMentorComponent } from './pages/perfil-mentor/perfil-mentor.component';
 import { AgendarMentoriaComponent } from './pages/agendar-mentoria/agendar-mentoria.component';
 import { MentoriasComponent } from './pages/mentorias/mentorias.component';
+import { InicioComponent } from './pages/inicio/inicio.component';
+import { NotificacoesComponent } from './pages/notificacoes/notificacoes.component';
 import { MinhaAgendaComponent } from './pages/minha-agenda/minha-agenda.component';
 import { EncontrarMentoresComponent } from './pages/encontrar-mentores/encontrar-mentores.component';
 import { RecuperarSenhaComponent } from './pages/recuperar-senha/recuperar-senha.component';
@@ -75,8 +77,10 @@ export const routes: Routes = [
       { path: 'agenda', component: MinhaAgendaComponent, canActivate: [tipoGuard('MENTOR')], title: 'Minha agenda | Ponti' },
 
       // Telas dos dois tipos
+      { path: 'inicio', component: InicioComponent, title: 'Início | Ponti' },
       { path: 'mentorias', component: MentoriasComponent, title: 'Mentorias | Ponti' },
       { path: 'convites', pathMatch: 'full', redirectTo: 'mentorias' },
+      { path: 'notificacoes', component: NotificacoesComponent, title: 'Notificações | Ponti' },
       {
         path: 'acompanhamentos',
         loadChildren: () => import('./acompanhamentos/acompanhamentos.routes').then((m) => m.ACOMPANHAMENTOS_ROUTES),

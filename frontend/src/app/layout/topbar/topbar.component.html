@@ -104,18 +104,8 @@
       </div>
     </div>
 
-    <a
-      routerLink="/mentorias"
-      class="relative ml-auto shrink-0 rounded-full p-2 text-ponti-marinho transition-colors hover:bg-ponti-lilas/30 md:ml-0"
-      [attr.aria-label]="rotuloNotificacao()"
-    >
-      <app-icone nome="sino" [tamanho]="26" />
-      @if (temNotificacao()) {
-        <span class="absolute right-2 top-2 size-2.5 rounded-full bg-ponti-amarelo ring-2 ring-white">
-          <span class="sr-only">{{ rotuloNotificacao() }}</span>
-        </span>
-      }
-    </a>
+    <!-- Sino: bolinha de aviso + popover de pré-visualização (hover ou clique) -->
+    <app-sino-notificacoes (abriu)="aoAbrirSino()" />
 
     <div class="relative shrink-0">
       <button
@@ -125,8 +115,8 @@
         aria-haspopup="menu"
         [attr.aria-expanded]="menuAberto()"
       >
-        @if (usuario().foto) {
-          <img [src]="usuario().foto" alt="" class="size-11 rounded-full border border-gray-200 object-cover" />
+        @if (usuario().foto && usuario().foto !== fotoQuebrada()) {
+          <img [src]="usuario().foto" (error)="fotoQuebrada.set(usuario().foto)" alt="" class="size-11 rounded-full border border-gray-200 object-cover" />
         } @else {
           <span class="size-11 rounded-full bg-gray-200" aria-hidden="true"></span>
         }

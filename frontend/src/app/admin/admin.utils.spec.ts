@@ -8,13 +8,17 @@ describe('estiloAcao', () => {
       expect(estilo.ponto).toMatch(/^bg-/);
       expect(estilo.etiqueta).toContain('text-');
     }
-    expect(Object.keys(ACOES_AUDITORIA).length).toBe(5);
+    expect(Object.keys(ACOES_AUDITORIA).length).toBe(6);
   });
 
   it('mostra as ações da LGPD com nomes em português', () => {
     expect(estiloAcao('ACEITAR_TERMOS').rotulo).toBe('Aceitou os termos');
     expect(estiloAcao('BAIXAR_DADOS').rotulo).toBe('Baixou os dados');
     expect(estiloAcao('EXCLUIR_CONTA').rotulo).toBe('Excluiu a conta');
+  });
+
+  it('mostra a senha errada no login com nome em português', () => {
+    expect(estiloAcao('LOGIN_FALHOU').rotulo).toBe('Errou a senha');
   });
 
   it('ação desconhecida não quebra a tela', () => {
@@ -68,6 +72,7 @@ describe('decisoes', () => {
     return {
       periodo: { inicio: '2026-10-29', fim: '2026-11-27', anteriorInicio: '2026-09-29', anteriorFim: '2026-10-28' },
       destaques: [],
+      plataforma: { startups: 19, mentores: 14, conexoes: 12 },
       funil: {
         etapas: [
           { etapa: 'CADASTRO', rotulo: 'Cadastro', quantidade: 9, taxaDaAnterior: null, taxaDoInicio: 100, quantidadeAnterior: 7, taxaDaAnteriorNoPeriodoAnterior: null },

@@ -1,6 +1,6 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Location } from '@angular/common';
-import { Component, DestroyRef, OnInit, computed, inject, input, signal } from '@angular/core';
+import { Component, DestroyRef, OnInit, WritableSignal, computed, inject, input, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { AgendaService } from '../../agenda/agenda.service';
@@ -8,7 +8,7 @@ import { SessaoService } from '../../auth/sessao.service';
 import { mensagemDeErro } from '../../auth/mensagem-erro';
 import { MentorService } from '../../mentores/mentor.service';
 import { Agendamento, MetodoPagamento, Mentor } from '../../models';
-import { bandeiraDoCartao, formatarNumeroCartao, formatarValidade, numeroCartaoValido, somenteDigitos } from '../../shared/cartao.utils';
+import { bandeiraDoCartao, formatarNumeroCartao, formatarValidade, numeroCartaoValido, somenteDigitos, validadeCartaoValida } from '../../shared/cartao.utils';
 import { EstrelasComponent } from '../../shared/estrelas/estrelas.component';
 import { PixQrComponent } from '../../shared/pix-qr/pix-qr.component';
 import { dataHoraCompleta, dataIso, dataPorExtenso, hora, lerDataHora, nomeDoMes } from '../../shared/data.utils';
@@ -72,9 +72,14 @@ export class AgendarMentoriaComponent implements OnInit {
     () =>
       numeroCartaoValido(this.cartaoNumero()) &&
       this.cartaoNome().trim().length >= 3 &&
-      /^(0[1-9]|1[0-2])\/\d{2}$/.test(this.cartaoValidade()) &&
+      validadeCartaoValida(this.cartaoValidade()) &&
       /^\d{3,4}$/.test(this.cartaoCvv()),
   );
+  // Validade completa (MM/AA) mas com mês inexistente ou já vencida
+  validadeInvalida = computed(() => this.cartaoValidade().length === 5 && !validadeCartaoValida(this.cartaoValidade()));
+  // O aviso do CVV só aparece depois que a pessoa sai do campo
+  cvvTocado = signal(false);
+  cvvIncompleto = computed(() => this.cvvTocado() && this.cartaoCvv().length < 3);
   numeroInvalido = computed(() => somenteDigitos(this.cartaoNumero()).length >= 13 && !numeroCartaoValido(this.cartaoNumero()));
 
   // Pix
@@ -289,16 +294,23 @@ export class AgendarMentoriaComponent implements OnInit {
     );
   }
 
-  digitarNumero(valor: string) {
-    this.cartaoNumero.set(formatarNumeroCartao(valor));
+  digitarNumero(valor: string, campo: HTMLInputElement) {
+    this.aplicarNoCampo(campo, this.cartaoNumero, formatarNumeroCartao(valor));
   }
 
-  digitarValidade(valor: string) {
-    this.cartaoValidade.set(formatarValidade(valor));
+  digitarValidade(valor: string, campo: HTMLInputElement) {
+    this.aplicarNoCampo(campo, this.cartaoValidade, formatarValidade(valor));
   }
 
-  digitarCvv(valor: string) {
-    this.cartaoCvv.set(somenteDigitos(valor).slice(0, 4));
+  digitarCvv(valor: string, campo: HTMLInputElement) {
+    this.aplicarNoCampo(campo, this.cartaoCvv, somenteDigitos(valor).slice(0, 4));
+  }
+
+  // Guarda o texto formatado e devolve ao campo. Precisa escrever no campo direto: quando o texto
+  // formatado fica igual ao anterior (ex.: 5º dígito do CVV), o signal não muda e a tela não se atualiza.
+  private aplicarNoCampo(campo: HTMLInputElement, alvo: WritableSignal<string>, valor: string) {
+    alvo.set(valor);
+    if (campo.value !== valor) campo.value = valor;
   }
 
   preencherCartaoDeTeste(recusado = false) {

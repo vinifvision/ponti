@@ -46,4 +46,11 @@ export class MentorService extends CrudService<Mentor> {
   atualizarParcial(id: number, campos: Partial<Mentor> & ContatoParcial): Observable<Mentor> {
     return this.http.patch<Mentor>(`${this.url}/${id}`, campos);
   }
+
+  // POST /{tipo}/{id}/foto -> envia a foto como arquivo (PNG, JPG ou WEBP, até 2 MB). Devolve o novo fotoUrl.
+  enviarFoto(id: number, arquivo: File): Observable<{ fotoUrl: string }> {
+    const dados = new FormData();
+    dados.append('arquivo', arquivo);
+    return this.http.post<{ fotoUrl: string }>(`${this.url}/${id}/foto`, dados);
+  }
 }

@@ -29,6 +29,10 @@ public class Startup {
     @Size(max = 500)
     @Column(length = 500)
     private String fotoUrl;
+    // Caminho da foto enviada como arquivo (no armazenamento). Nunca sai na API: a foto é vista por fotoUrl.
+    @JsonIgnore
+    @Column(length = 300)
+    private String fotoArquivo;
 
     @Column(length = 2000)
     private String atuacoes;
@@ -102,6 +106,8 @@ public class Startup {
     public void setVideoPitchUrl(String videoPitchUrl) { this.videoPitchUrl = videoPitchUrl; }
     public String getFotoUrl() { return fotoUrl; }
     public void setFotoUrl(String fotoUrl) { this.fotoUrl = fotoUrl; }
+    public String getFotoArquivo() { return fotoArquivo; }
+    public void setFotoArquivo(String fotoArquivo) { this.fotoArquivo = fotoArquivo; }
     public String getAtuacoes() { return atuacoes; }
     public void setAtuacoes(String atuacoes) { this.atuacoes = atuacoes; }
     public String getSegmento() { return segmento; }

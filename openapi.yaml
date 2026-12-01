@@ -17,7 +17,7 @@ info:
     `PONTI_ADMIN_EMAIL` e `PONTI_ADMIN_SENHA` (não existe senha no código). Só ela usa as rotas
     `/admin`; startups e mentores recebem 403 nelas, e o admin recebe 403 nas outras.
     Contas bloqueadas pelo admin não entram (403 no login) e o token que tinham deixa de valer (401).
-  version: 1.6.0
+  version: 1.8.0
 servers:
   - url: http://localhost:8080
     description: Servidor local
@@ -143,7 +143,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/Startup"
         "404":
-          description: Não encontrado
+          description: Não encontrado, ou conta bloqueada pelo administrador (some como nas listas)
     put:
       tags: [Startups]
       summary: Atualiza o perfil (só a própria startup)
@@ -229,7 +229,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/Mentor"
         "404":
-          description: Não encontrado
+          description: Não encontrado, ou conta bloqueada pelo administrador (some como nas listas)
     put:
       tags: [Mentores]
       summary: Atualiza o perfil (só o próprio mentor)
@@ -896,6 +896,11 @@ paths:
           description: E-mail ou senha inválidos (mesma resposta para os dois casos)
         "403":
           description: Conta bloqueada pelo administrador (só aparece com a senha certa)
+        "429":
+          description: >-
+            Muitas tentativas: 5 senhas erradas na mesma conta em 15 minutos pausam o login dessa conta
+            até a tentativa mais antiga sair da janela (vale mesmo com a senha certa). Cada senha errada
+            numa conta que existe fica no registro de auditoria como LOGIN_FALHOU.
   /auth/me:
     get:
       tags: [Auth]
@@ -932,6 +937,24 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/MeusDados"
+  /conta/painel:
+    get:
+      tags: [Conta]
+      summary: Números da tela Início de quem está logado (startup ou mentor)
+      description: >-
+        Não recebe id: os números são sempre de quem está logado (o id vem do token), então ninguém vê os de outra pessoa.
+        Match = convite aceito ou pedido confirmado. Mentoria realizada = pedido confirmado cujo horário já terminou.
+        O admin recebe 403 (ele usa o /admin/dashboard).
+      security:
+        - bearerAuth: []
+      responses:
+        "401": { $ref: "#/components/responses/SemLogin" }
+        "403": { $ref: "#/components/responses/SemPermissao" }
+        "200":
+          description: Números do perfil
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/PainelPerfil" }
   /conta/aceite-termos:
     post:
       tags: [Conta]
@@ -1408,6 +1431,68 @@ paths:
         "401": { $ref: "#/components/responses/SemLogin" }
         "403": { $ref: "#/components/responses/SemPermissao" }
         "404": { description: Não encontrado }
+  /mentores/{id}/foto:
+    post:
+      tags: [Mentores]
+      summary: Envia a foto de perfil do mentor (só o próprio mentor)
+      description: "PNG, JPG ou WEBP, até 2 MB. O tipo é conferido pelo conteúdo do arquivo. Troca o fotoUrl do perfil para a rota pública GET /fotos/mentores/{id}."
+      parameters: [{ $ref: "#/components/parameters/Id" }]
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [arquivo]
+              properties:
+                arquivo: { type: string, format: binary }
+      responses:
+        "200":
+          description: Foto salva
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/FotoResposta" }
+        "400": { $ref: "#/components/responses/Invalido" }
+        "401": { $ref: "#/components/responses/SemLogin" }
+        "403": { $ref: "#/components/responses/SemPermissao" }
+  /startups/{id}/foto:
+    post:
+      tags: [Startups]
+      summary: Envia a logo ou foto da startup (só a própria startup)
+      description: "PNG, JPG ou WEBP, até 2 MB. O tipo é conferido pelo conteúdo do arquivo. Troca o fotoUrl do perfil para a rota pública GET /fotos/startups/{id}."
+      parameters: [{ $ref: "#/components/parameters/Id" }]
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [arquivo]
+              properties:
+                arquivo: { type: string, format: binary }
+      responses:
+        "200":
+          description: Foto salva
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/FotoResposta" }
+        "400": { $ref: "#/components/responses/Invalido" }
+        "401": { $ref: "#/components/responses/SemLogin" }
+        "403": { $ref: "#/components/responses/SemPermissao" }
+  /fotos/{tipo}/{id}:
+    get:
+      tags: [Mentores, Startups]
+      summary: Mostra a foto de perfil enviada como arquivo (pública)
+      description: >
+        Usada direto no <img>. Redireciona (302) para um link temporário do arquivo no armazenamento.
+        Trocar a foto por um link (PATCH com outro fotoUrl) ou excluir a conta apaga o arquivo.
+      security: []
+      parameters:
+        - { name: tipo, in: path, required: true, schema: { type: string, enum: [mentores, startups] } }
+        - { $ref: "#/components/parameters/Id" }
+      responses:
+        "302": { description: Redireciona para o arquivo da foto }
+        "404": { description: Sem foto enviada como arquivo }
   /arquivos-locais:
     get:
       tags: [Acompanhamentos]
@@ -1466,6 +1551,10 @@ components:
         application/problem+json:
           schema: { $ref: "#/components/schemas/Erro" }
   schemas:
+    FotoResposta:
+      type: object
+      properties:
+        fotoUrl: { type: string, example: "https://ponti-api.onrender.com/fotos/mentores/3?v=1764540000000" }
     MentorRecomendado:
       type: object
       properties:
@@ -2214,11 +2303,43 @@ components:
         id: { type: integer, format: int64 }
         autorUsuarioId: { type: integer, format: int64 }
         autorEmail: { type: string }
-        acao: { type: string, enum: [BLOQUEAR_USUARIO, DESBLOQUEAR_USUARIO, ACEITAR_TERMOS, BAIXAR_DADOS, EXCLUIR_CONTA] }
+        acao: { type: string, enum: [BLOQUEAR_USUARIO, DESBLOQUEAR_USUARIO, ACEITAR_TERMOS, BAIXAR_DADOS, EXCLUIR_CONTA, LOGIN_FALHOU] }
         alvoUsuarioId: { type: integer, format: int64, nullable: true }
         alvoDescricao: { type: string, nullable: true, example: "VetNorte (vetnorte@exemplo.com)" }
         motivo: { type: string, nullable: true }
         criadoEm: { type: string, format: date-time }
+    PainelPerfil:
+      type: object
+      description: >-
+        "Outro lado" é o mentor, para a startup, e a startup, para o mentor. notaMedia vem nula para a startup e para
+        o mentor sem avaliações. mentoriasPorMes traz sempre 6 meses, do mais antigo ao atual.
+      properties:
+        perfil: { type: string, enum: [STARTUP, MENTOR] }
+        nome: { type: string, example: "AgroLink" }
+        interessesEnviados: { type: integer, description: "Convites e pedidos de mentoria que você mandou", example: 4 }
+        interessesRecebidos: { type: integer, description: "Convites e pedidos que você recebeu", example: 1 }
+        esperandoSuaResposta: { type: integer, example: 1 }
+        esperandoOutroLado: { type: integer, example: 1 }
+        matches: { type: integer, example: 2 }
+        conexoes: { type: integer, description: "Com quantas pessoas diferentes houve match", example: 1 }
+        mentoriasRealizadas: { type: integer, example: 1 }
+        proximaMentoria:
+          type: object
+          nullable: true
+          properties:
+            agendamentoId: { type: integer, format: int64 }
+            inicio: { type: string, format: date-time, example: "2026-12-04T14:00:00" }
+            comQuem: { type: string, example: "Juliana Farias" }
+        acompanhamentosAtivos: { type: integer, example: 1 }
+        notaMedia: { type: number, nullable: true, example: 4.5 }
+        avaliacoes: { type: integer, example: 2 }
+        mentoriasPorMes:
+          type: array
+          items:
+            type: object
+            properties:
+              mes: { type: string, example: "2026-12" }
+              quantidade: { type: integer, example: 1 }
     MeusDados:
       type: object
       properties:
@@ -2277,10 +2398,17 @@ components:
           items:
             type: object
             properties:
-              chave: { type: string, enum: [startups, mentores, matches, mentorias] }
+              chave: { type: string, enum: [startups, mentores, interesses, matches, mentorias] }
               rotulo: { type: string }
               atual: { type: integer, format: int64 }
               anterior: { type: integer, format: int64 }
+        plataforma:
+          type: object
+          description: Foto de agora (não depende do período). Contas bloqueadas não entram; conexoes = pares startup e mentor diferentes que já tiveram match.
+          properties:
+            startups: { type: integer, example: 19 }
+            mentores: { type: integer, example: 14 }
+            conexoes: { type: integer, example: 12 }
         funil:
           type: object
           description: Das startups cadastradas no período, quantas chegaram a cada etapa (até hoje).
