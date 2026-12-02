@@ -9,7 +9,7 @@ import { AuthCabecalhoComponent } from '../../layout/auth-layout/auth-cabecalho.
   imports: [RouterLink, AuthCabecalhoComponent],
   template: `
     <section class="flex w-full max-w-[30rem] flex-col items-center">
-      <app-auth-cabecalho voltarPara="/bem-vindo" />
+      <app-auth-cabecalho voltarPara="/" />
 
       <h1 class="mt-12 text-4xl font-semibold text-auth-marinho">Faça seu cadastro</h1>
       <p class="mt-2 text-center text-xl">Cadastre-se como uma Startup ou Mentor</p>
