@@ -9,15 +9,17 @@ import { RouterLink, RouterOutlet } from '@angular/router';
   imports: [RouterLink, RouterOutlet],
   template: `
     <div class="flex min-h-screen bg-white font-sans text-gray-900">
+      <!-- Painel fixo: fica parado na metade esquerda enquanto o formulário rola.
+           (O sticky não funciona aqui por causa do overflow-x do html/body no styles.css.) -->
       <aside
-        class="sticky top-0 hidden h-screen w-1/2 shrink-0 flex-col items-center justify-center self-start rounded-r-[3rem] bg-auth-lilas text-auth-marinho lg:flex"
+        class="fixed inset-y-0 left-0 hidden w-1/2 flex-col items-center justify-center rounded-r-[3rem] bg-auth-lilas text-auth-marinho lg:flex"
         aria-hidden="true"
       >
         <img src="logo.svg" alt="" class="w-3/5" />
         <p class="mt-3 whitespace-nowrap text-[2.3vw] font-light">Conectando a Inovação</p>
       </aside>
 
-      <main class="relative flex min-w-0 flex-1 flex-col items-center px-6 pb-12 pt-[18vh] sm:px-12">
+      <main class="relative flex min-h-screen min-w-0 flex-1 flex-col items-center px-6 pb-12 pt-[18vh] sm:px-12 lg:ml-[50%]">
         <router-outlet />
 
         <!-- LGPD: links discretos para os termos em todas as telas públicas -->
